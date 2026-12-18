@@ -326,17 +326,16 @@ void main() {
 
     // The line every subtitle opens with (lib/data/subtitles/opening_line.dart) is in the copy
     // the engine draws, and only there: the test above times the same file by its real lines.
-    testWidgets('the file mpv is handed opens with the line; from ten seconds on it is the downloaded file, line for line', (t) async {
+    testWidgets('the file mpv is handed opens with the line, beside the downloaded file, every line of it kept', (t) async {
       file = srt(retimed(own, 2.4, 22));
       await open(t);
       final call = Bed.videoCalls.firstWhere((c) => c.startsWith('command') && c.contains('sub-add'));
       final path = RegExp(r'sub-add, (.+?\.srt)').firstMatch(call)!.group(1)!;
       final handed = (await t.runAsync(() => File(path).readAsString()))!;
       final was = SubtitleCues.parse(file).cues, now = SubtitleCues.parse(handed).cues;
-      expect(was.where((c) => c.start < 10), isNotEmpty, reason: 'the downloaded file has lines in its first ten seconds, to be replaced');
+      expect(was.where((c) => c.start < 10), isNotEmpty, reason: 'the downloaded file has lines in its first ten seconds, which stay');
       expect('${now.first}', '${const SubtitleCue(0, 10, OpeningLine.text)}', reason: 'the opening line, 0:00 to 0:10');
-      expect(now.skip(1).where((c) => c.start < 10), isEmpty);
-      expect([for (final c in now.skip(1)) '$c'], [for (final c in was.where((c) => c.start >= 10)) '$c'], reason: 'same times, same words');
+      expect([for (final c in now.skip(1)) '$c'], [for (final c in was) '$c'], reason: 'every line kept: same times, same words');
       await close(t);
     }, variant: desktop);
 

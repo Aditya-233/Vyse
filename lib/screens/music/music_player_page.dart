@@ -474,10 +474,15 @@ class _Info extends StatelessWidget {
         onTap: track.artistId.isEmpty
             ? null
             : () {
-                Navigator.of(context).maybePop();
+                // (opened from the navigator under the player: the player's own context is gone
+                // once it has closed, and the artist then never opened, so the press only
+                // minimized the player: a tester, 2026-12-14)
+                final nav = Navigator.of(context);
+                final under = nav.context;
+                nav.maybePop();
                 // Lands in whichever tab is showing; good enough for a jump to the artist.
                 Future.delayed(const Duration(milliseconds: 380), () {
-                  if (context.mounted) openArtist(context, track.artistId, track.artist);
+                  if (under.mounted) openArtist(under, track.artistId, track.artist);
                 });
               },
         builder: (context, hovered, _) => Text(track.artist,

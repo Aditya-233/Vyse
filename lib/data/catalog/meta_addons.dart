@@ -379,6 +379,35 @@ abstract final class MetaAddons {
   /// Whether any catalog that is on takes a search.
   static bool get searchable => catalogs.any((r) => r.catalog.search);
 
+  /// Your addons with a catalog that is on and takes a search, in your order. The Search page
+  /// asks each on its own ([searchIn]) and gives each a row: a slow addon holds up only its own
+  /// row (the user, 2026-12-14: "search takes ages to load ... make each addon have its own
+  /// slider that loads in its own time").
+  static List<Addon> get searchAddons {
+    final out = <Addon>[];
+    for (final r in catalogs) {
+      if (r.catalog.search && !out.any((a) => a.manifestUrl == r.addon.manifestUrl)) out.add(r.addon);
+    }
+    return out;
+  }
+
+  /// What [a]'s catalogs that are on and take a search find for [q], asked together: the best
+  /// match of each catalog in turn, then the second of each..., each title once. A catalog that
+  /// fails or takes longer than [limit] is left out (its page may still come in: it is kept).
+  static Future<List<Media>> searchIn(Addon a, String q, {Duration limit = const Duration(seconds: 20)}) async {
+    final refs = [for (final r in catalogs) if (r.catalog.search && r.addon.manifestUrl == a.manifestUrl) r];
+    final lists = await Future.wait([
+      for (final r in refs)
+        page(r.addon, r.catalog, search: q.trim()).timeout(limit).then(Unreleased.searching, onError: (Object _) => <Media>[]),
+    ]);
+    final seen = <String>{};
+    return [
+      for (var i = 0; lists.any((l) => i < l.length); i++)
+        for (final l in lists)
+          if (i < l.length && seen.add(l[i].key)) l[i],
+    ];
+  }
+
   /// Every catalog that is on and takes a search, asked for [q] together: each title with the
   /// kind of catalog that found it (movie, series, anime…). Titles in more than one come once (in
   /// the first to list them); an addon that fails is left out.

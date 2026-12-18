@@ -340,7 +340,7 @@ void main() {
     await done(t);
   }, variant: screen);
 
-  testWidgets('Search: with TMDB off only the addons are asked; with TMDB on both are, and a title both have shows once', (t) async {
+  testWidgets('Search: with TMDB off only the addons are asked, a row each; with TMDB on both are, and a title both have shows once', (t) async {
     await start(t, addons: [lantern, kite], tmdb: false);
     // (a search of its own for each screen: TMDB's answers are kept for the run)
     final q = OnScreens.current == Screens.tv ? 'long night' : 'the long night';
@@ -354,7 +354,8 @@ void main() {
     expect(since(at), contains('GET https://kite.test/catalog/anime/kite-search/search=$asked.json'));
     expect(since(at).where((r) => r.contains('api.themoviedb.org')), isEmpty);
     expect(find.text('Lantern Only Film'), findsWidgets);
-    expect(find.widgetWithText(ShelfHeader, 'Anime'), findsOneWidget, reason: "Kite's finds have a row of their own");
+    expect(find.widgetWithText(ShelfHeader, 'Lantern'), findsOneWidget, reason: 'each addon has a row of its own, under its name');
+    expect(find.widgetWithText(ShelfHeader, 'Kite'), findsOneWidget);
     await Bed.picture(t, 'meta_addons/search_addons_only');
 
     Addons.setEnabled(Addon.tmdb, true);
@@ -374,6 +375,31 @@ void main() {
     final keys = {for (final e in longNights.evaluate()) ((e.widget as dynamic).media as Media).key};
     expect(keys, {'movie/1000'}, reason: 'the film both found shows once, as TMDB\'s');
     expect(find.text('Lantern Only Film'), findsWidgets);
+    await done(t);
+  }, variant: screen);
+
+  // (the user, 2026-12-14: "search takes ages to load ... make each addon have its own slider
+  // that loads in its own time, so we dont wait ages")
+  testWidgets("Search: a slow addon holds up neither TMDB's results nor another addon's row, and its own row comes when it answers", (t) async {
+    await start(t, addons: [lantern, kite]);
+    final q = OnScreens.current == Screens.tv ? 'slow kite' : 'the slow kite';
+    Bed.http.delay = (uri) => uri.host == 'kite.test' && uri.path.contains('search=') ? const Duration(seconds: 8) : Duration.zero;
+    addTearDown(() => Bed.http.delay = null);
+    await Bed.pumpShell(t);
+    await Bed.push(t, const SearchPage());
+    await t.enterText(find.byType(TextField).first, q);
+    for (var i = 0; i < 20; i++) {
+      await t.pump(const Duration(milliseconds: 100));
+    }
+    expect(find.widgetWithText(ShelfHeader, 'Movies'), findsOneWidget, reason: "TMDB's results, without waiting for Kite");
+    expect(find.widgetWithText(ShelfHeader, 'Lantern'), findsOneWidget, reason: "Lantern's row, without waiting for Kite");
+    expect(find.text('Lantern Only Film'), findsWidgets);
+    expect(find.widgetWithText(ShelfHeader, 'Kite'), findsOneWidget, reason: 'its row is there, still loading');
+    expect(find.text('Sky Lanterns'), findsNothing);
+    for (var i = 0; i < 70; i++) {
+      await t.pump(const Duration(milliseconds: 100));
+    }
+    expect(find.text('Sky Lanterns'), findsWidgets, reason: 'Kite answered: its row filled in');
     await done(t);
   }, variant: screen);
 

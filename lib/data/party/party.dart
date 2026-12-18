@@ -216,9 +216,13 @@ class ImageLinks {
 
   /// Where to load [url] from at about [width]×[height] pixels.
   static String sized(String url, {int? width, int? height}) {
-    final host = Uri.tryParse(url)?.host.toLowerCase() ?? '';
+    final uri = Uri.tryParse(url);
+    final host = uri?.host.toLowerCase() ?? '';
     // the app's own avatar sources need no proxy
     if (host == 'image.tmdb.org' || host.endsWith('.nflxso.net')) return url;
+    // Imgur turns the picture proxy away (HTTP 429: a tester's working i.imgur.com link was
+    // "That link doesn't open as an image", 2026-12-14): Imgur's own smaller copy instead
+    if (host == 'i.imgur.com' && uri != null) return _imgur(uri, (width ?? 0) > (height ?? 0) ? width! : (height ?? 0));
     return Uri.https('wsrv.nl', '/', {
       'url': url,
       if (width != null) 'w': '$width',
@@ -227,6 +231,16 @@ class ImageLinks {
       'output': 'webp',
       'n': '-1', // keep GIFs animated
     }).toString();
+  }
+
+  /// An Imgur picture at about [size] pixels: Imgur's own copy (m: 320, l: 640, h: 1024 pixels on
+  /// the long side, the picture's shape kept), or the link as it is (a GIF, which those copies
+  /// would stop, or a link that isn't one picture).
+  static String _imgur(Uri uri, int size) {
+    final m = RegExp(r'^/([A-Za-z0-9]{5,8})\.(png|jpe?g|webp)$', caseSensitive: false).firstMatch(uri.path);
+    if (m == null) return uri.toString();
+    final copy = size <= 0 ? '' : (size <= 320 ? 'm' : (size <= 640 ? 'l' : (size <= 1024 ? 'h' : '')));
+    return Uri.https('i.imgur.com', '/${m[1]}$copy.${m[2]}').toString();
   }
 }
 
