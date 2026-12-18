@@ -159,7 +159,7 @@ class _UpdateDialogState extends State<_UpdateDialog> {
                   child: Container(
                     constraints: BoxConstraints(maxHeight: (size.height * .34).clamp(90, 280)),
                     padding: const EdgeInsets.fromLTRB(14, 12, 10, 12),
-                    decoration: BoxDecoration(color: VyseColors.ink.withValues(alpha: .04), borderRadius: BorderRadius.circular(10)),
+                    decoration: BoxDecoration(color: VyseColors.ink.withValues(alpha: .04), borderRadius: BorderRadius.circular(14)),
                     child: _scrollbarOnTv(
                       tv,
                       SingleChildScrollView(
@@ -221,9 +221,9 @@ class _UpdateDialogState extends State<_UpdateDialog> {
           // while it's fetching or installing there's nothing behind the box to go back to
           canPop: !up.busy || stage == UpdateStage.checking,
           child: Dialog(
-            backgroundColor: VyseColors.surface,
+            backgroundColor: VyseColors.surfaceHi,
             insetPadding: EdgeInsets.symmetric(horizontal: size.width < 520 ? 16 : 24, vertical: 24),
-            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16), side: BorderSide(color: VyseColors.stroke)),
+            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(30)),
             child: Focus(
               canRequestFocus: false,
               skipTraversal: true,
@@ -299,7 +299,7 @@ class _PhoneCode extends StatelessWidget {
     width: _size,
     height: _size,
     padding: const EdgeInsets.all(10),
-    decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(12)),
+    decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(16)),
     child: QrImageView(
       data: url,
       errorCorrectionLevel: QrErrorCorrectLevel.M,

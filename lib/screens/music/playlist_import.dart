@@ -283,10 +283,10 @@ class _SaveDialogState extends State<_SaveDialog> {
   Widget build(BuildContext context) {
     final had = widget.before.fold<int>(0, (s, p) => s + p.tracks.length);
     final name = _name.text.trim().isEmpty ? widget.name : _name.text.trim();
-    final border = OutlineInputBorder(borderRadius: BorderRadius.circular(12), borderSide: BorderSide(color: VyseColors.stroke));
+    final border = OutlineInputBorder(borderRadius: BorderRadius.circular(16), borderSide: BorderSide(color: VyseColors.stroke));
     return AlertDialog(
       backgroundColor: const Color(0xFF101118),
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20), side: BorderSide(color: VyseColors.stroke)),
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(30)),
       title: Text(_update ? 'Update your copy' : 'Save to my playlists', style: const TextStyle(fontWeight: FontWeight.w800)),
       content: SizedBox(
         width: 400,
@@ -304,7 +304,7 @@ class _SaveDialogState extends State<_SaveDialog> {
               contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
               border: border,
               enabledBorder: border,
-              focusedBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(12), borderSide: BorderSide(color: accentOf(context))),
+              focusedBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(16), borderSide: BorderSide(color: accentOf(context))),
             ),
           ),
           const SizedBox(height: 6),

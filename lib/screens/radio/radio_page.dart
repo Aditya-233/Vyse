@@ -12,6 +12,7 @@ import '../../models/radio/radio_station.dart';
 import '../../widgets/common.dart';
 import '../../widgets/page_scrollbar.dart';
 import '../../widgets/section_chrome.dart';
+import '../../widgets/ambient.dart';
 
 /// Live internet radio: SomaFM's channels, Radio Browser's stations by genre, a search of
 /// both, and your favorites, recent stations and own streams. The station playing sits at the
@@ -128,7 +129,7 @@ class _RadioPageState extends State<RadioPage> {
     final top = Layout.topChrome(context) + (phone ? 12 : 34);
 
     return ColoredBox(
-      color: VyseColors.bg,
+      color: Ambient.base(context),
       child: Stack(children: [
         const Positioned(top: -220, right: -160, child: PageGlow()),
         PageScrollbar(
@@ -416,8 +417,7 @@ class _NowPlaying extends StatelessWidget {
       padding: EdgeInsets.all(phone ? 12 : 14),
       decoration: BoxDecoration(
         color: VyseColors.surface,
-        borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: VyseColors.accent.withValues(alpha: .45)),
+        borderRadius: BorderRadius.circular(22),
       ),
       child: phone
           ? Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
@@ -517,8 +517,7 @@ class _StationTile extends StatelessWidget {
         padding: const EdgeInsets.fromLTRB(12, 10, 6, 10),
         decoration: BoxDecoration(
           color: active || hovered ? VyseColors.surfaceHi : VyseColors.surface,
-          borderRadius: BorderRadius.circular(14),
-          border: Border.all(color: active ? VyseColors.accent : VyseColors.stroke),
+          borderRadius: BorderRadius.circular(18),
         ),
         child: Row(children: [
           Stack(alignment: Alignment.center, children: [
@@ -527,7 +526,7 @@ class _StationTile extends StatelessWidget {
               Container(
                 width: 56,
                 height: 56,
-                decoration: BoxDecoration(borderRadius: BorderRadius.circular(10), color: Colors.black.withValues(alpha: .5)),
+                decoration: BoxDecoration(borderRadius: BorderRadius.circular(14), color: Colors.black.withValues(alpha: .5)),
                 child: Icon(playing ? Icons.graphic_eq_rounded : Icons.play_arrow_rounded, color: VyseColors.accent, size: 26),
               ),
           ]),
@@ -645,8 +644,8 @@ class _AddStreamDialogState extends State<_AddStreamDialog> {
 
   @override
   Widget build(BuildContext context) => AlertDialog(
-    backgroundColor: VyseColors.surface,
-    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+    backgroundColor: VyseColors.surfaceHi,
+    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(30)),
     title: const Text('Add a stream', style: TextStyle(fontSize: 18, fontWeight: FontWeight.w800)),
     content: SizedBox(
       width: 400,

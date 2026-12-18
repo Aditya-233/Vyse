@@ -20,6 +20,7 @@ import 'music_detail_pages.dart' show openMusicPlayer;
 import 'music_page.dart';
 import 'music_pages.dart';
 import 'music_ui.dart';
+import '../../widgets/ambient.dart';
 
 /// Tells music pages they sit inside the desktop music frame (its top bar has the back button
 /// and the search box, its bottom bar the player).
@@ -155,7 +156,7 @@ class _MusicShellState extends State<MusicShell> {
       child: DpadBackScope(
        onBack: _back,
        child: ColoredBox(
-        color: VyseColors.bg,
+        color: Ambient.base(context),
         child: Column(children: [
           Expanded(
             child: Row(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
@@ -328,9 +329,9 @@ class _SearchPillState extends State<_SearchPill> {
           offset: const Offset(0, 50),
           child: Material(
             color: VyseColors.bg,
-            elevation: 12,
+            elevation: 0,
             shadowColor: Colors.black,
-            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14), side: BorderSide(color: VyseColors.stroke)),
+            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(18)),
             child: Padding(
               padding: const EdgeInsets.symmetric(vertical: 6),
               child: Column(mainAxisSize: MainAxisSize.min, children: [
@@ -377,7 +378,6 @@ class _SearchPillState extends State<_SearchPill> {
         decoration: BoxDecoration(
           borderRadius: BorderRadius.circular(99),
           color: VyseColors.ink.withValues(alpha: focused ? .1 : .065),
-          border: Border.all(color: focused ? VyseColors.strokeHi : VyseColors.stroke),
         ),
         child: Row(children: [
           const SizedBox(width: 16),
@@ -415,7 +415,7 @@ class _SearchPillState extends State<_SearchPill> {
             Container(
               margin: const EdgeInsets.only(right: 10),
               padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 3),
-              decoration: BoxDecoration(borderRadius: BorderRadius.circular(6), color: VyseColors.ink.withValues(alpha: .08)),
+              decoration: BoxDecoration(borderRadius: BorderRadius.circular(10), color: VyseColors.ink.withValues(alpha: .08)),
               child: Text('Ctrl Space', style: TextStyle(fontSize: 11, color: VyseColors.textDim, fontWeight: FontWeight.w600)),
             ),
         ]),
@@ -450,9 +450,8 @@ class _SidebarState extends State<_Sidebar> {
     width: 268,
     margin: EdgeInsets.fromLTRB(Layout.railCollapsed + 8, widget.top + 10, 0, 10),
     decoration: BoxDecoration(
-      borderRadius: BorderRadius.circular(16),
+      borderRadius: BorderRadius.circular(22),
       color: VyseColors.ink.withValues(alpha: .035),
-      border: Border.all(color: VyseColors.stroke),
     ),
     child: ListenableBuilder(
       listenable: MusicLibrary.changes,
@@ -510,9 +509,8 @@ class _SidebarState extends State<_Sidebar> {
               builder: (context, hovered, _) => Container(
                 height: 40,
                 decoration: BoxDecoration(
-                  borderRadius: BorderRadius.circular(10),
+                  borderRadius: BorderRadius.circular(14),
                   color: VyseColors.ink.withValues(alpha: hovered ? .07 : .02),
-                  border: Border.all(color: VyseColors.ink.withValues(alpha: hovered ? .3 : .14)),
                 ),
                 child: Row(mainAxisAlignment: MainAxisAlignment.center, children: [
                   Icon(Icons.add_circle_outline_rounded, size: 18, color: VyseColors.textDim),
@@ -569,7 +567,7 @@ class _Segments extends StatelessWidget {
   Widget build(BuildContext context) => Container(
     height: 40,
     padding: const EdgeInsets.all(3),
-    decoration: BoxDecoration(borderRadius: BorderRadius.circular(12), color: VyseColors.ink.withValues(alpha: .05), border: Border.all(color: VyseColors.stroke)),
+    decoration: BoxDecoration(borderRadius: BorderRadius.circular(16), color: VyseColors.ink.withValues(alpha: .05)),
     child: Row(children: [
       for (final (v, icon, label) in [(false, Icons.queue_music_rounded, 'Playlists'), (true, Icons.album_rounded, 'Albums')])
         Expanded(
@@ -578,7 +576,7 @@ class _Segments extends StatelessWidget {
             builder: (context, hovered, _) => AnimatedContainer(
               duration: const Duration(milliseconds: 180),
               decoration: BoxDecoration(
-                borderRadius: BorderRadius.circular(9),
+                borderRadius: BorderRadius.circular(13),
                 color: albums == v ? VyseColors.ink.withValues(alpha: .13) : Colors.transparent,
               ),
               child: Row(mainAxisAlignment: MainAxisAlignment.center, children: [
@@ -606,7 +604,7 @@ class _SideRow extends StatelessWidget {
     builder: (context, hovered, _) => AnimatedContainer(
       duration: const Duration(milliseconds: 120),
       padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 6),
-      decoration: BoxDecoration(borderRadius: BorderRadius.circular(10), color: VyseColors.ink.withValues(alpha: hovered ? .06 : 0)),
+      decoration: BoxDecoration(borderRadius: BorderRadius.circular(14), color: VyseColors.ink.withValues(alpha: hovered ? .06 : 0)),
       child: Row(children: [
         art,
         const SizedBox(width: 12),
@@ -648,7 +646,6 @@ class MusicBar extends StatelessWidget {
                   padding: EdgeInsets.fromLTRB(Layout.railCollapsed + 16, 0, 22, 0),
                   decoration: BoxDecoration(
                     color: VyseColors.bg,
-                    border: Border(top: BorderSide(color: VyseColors.stroke)),
                   ),
                   child: Row(children: [
                     // the song
@@ -694,8 +691,7 @@ class MusicBar extends StatelessWidget {
                                 height: 44,
                                 decoration: BoxDecoration(
                                   shape: BoxShape.circle,
-                                  gradient: LinearGradient(colors: [accentOf(context), accentHotOf(context)]),
-                                  boxShadow: [BoxShadow(color: accentHotOf(context).withValues(alpha: .4), blurRadius: 16, offset: const Offset(0, 4))],
+                                  color: accentOf(context),
                                 ),
                                 child: p.resolving || p.buffering
                                     ? Padding(padding: const EdgeInsets.all(12), child: CircularProgressIndicator(strokeWidth: 2.2, color: onAccentOf(context)))
@@ -863,7 +859,7 @@ class _QueuePanel extends StatelessWidget {
     return Container(
       width: 340,
       margin: EdgeInsets.fromLTRB(0, top + 10, 10, 10),
-      decoration: BoxDecoration(borderRadius: BorderRadius.circular(16), color: VyseColors.ink.withValues(alpha: .035), border: Border.all(color: VyseColors.stroke)),
+      decoration: BoxDecoration(borderRadius: BorderRadius.circular(22), color: VyseColors.ink.withValues(alpha: .035)),
       child: ListenableBuilder(
         listenable: p,
         builder: (context, _) {
@@ -881,7 +877,7 @@ class _QueuePanel extends StatelessWidget {
               builder: (context, hovered, _) => Container(
                 height: 56,
                 padding: const EdgeInsets.symmetric(horizontal: 8),
-                decoration: BoxDecoration(borderRadius: BorderRadius.circular(10), color: VyseColors.ink.withValues(alpha: hovered ? .06 : 0)),
+                decoration: BoxDecoration(borderRadius: BorderRadius.circular(14), color: VyseColors.ink.withValues(alpha: hovered ? .06 : 0)),
                 child: Row(children: [
                   Artwork(url: t.coverUrl, size: 40, radius: 6),
                   const SizedBox(width: 12),
@@ -942,13 +938,13 @@ class _QueuePanel extends StatelessWidget {
                 if (now != null)
                   Container(
                     padding: const EdgeInsets.all(8),
-                    decoration: BoxDecoration(borderRadius: BorderRadius.circular(12), color: accentOf(context).withValues(alpha: .1)),
+                    decoration: BoxDecoration(borderRadius: BorderRadius.circular(16), color: accentOf(context).withValues(alpha: .1)),
                     child: Row(children: [
                       Stack(children: [
                         Artwork(url: now.coverUrl, size: 44, radius: 6),
                         Positioned.fill(
                           child: Container(
-                            decoration: BoxDecoration(color: Colors.black54, borderRadius: BorderRadius.circular(6)),
+                            decoration: BoxDecoration(color: Colors.black54, borderRadius: BorderRadius.circular(10)),
                             child: Center(child: Equalizer(active: p.playing)),
                           ),
                         ),

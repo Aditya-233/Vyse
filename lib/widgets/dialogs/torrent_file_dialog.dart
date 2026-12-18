@@ -26,9 +26,9 @@ Future<int?> askTorrentFile(BuildContext context, List<TorrentFileChoice> files,
     builder: (ctx) {
       final size = MediaQuery.sizeOf(ctx);
       return Dialog(
-        backgroundColor: VyseColors.surface,
+        backgroundColor: VyseColors.surfaceHi,
         insetPadding: EdgeInsets.symmetric(horizontal: size.width < 520 ? 14 : 24, vertical: 24),
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16), side: BorderSide(color: VyseColors.stroke)),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(30)),
         clipBehavior: Clip.antiAlias,
         child: ConstrainedBox(
           constraints: BoxConstraints(maxWidth: 560, maxHeight: size.height * .78),

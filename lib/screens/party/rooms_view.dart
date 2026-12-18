@@ -71,7 +71,7 @@ class PartyRoomsPanel extends StatelessWidget {
           children: [
             Expanded(
               child: Text(
-                'ROOMS — ${rooms.length}',
+                'Rooms  ${rooms.length}',
                 style: TextStyle(fontSize: 11, fontWeight: FontWeight.w800, letterSpacing: .7, color: VyseColors.textDim),
               ),
             ),
@@ -139,7 +139,7 @@ class _RoomRow extends StatelessWidget {
           padding: const EdgeInsets.fromLTRB(8, 7, 8, 7),
           decoration: BoxDecoration(
             color: mine ? VyseColors.accent.withValues(alpha: hovered ? .2 : .14) : VyseColors.ink.withValues(alpha: hovered ? .06 : 0),
-            borderRadius: BorderRadius.circular(8),
+            borderRadius: BorderRadius.circular(12),
           ),
           child: Opacity(
             opacity: full ? .5 : 1,
@@ -291,12 +291,8 @@ class _CreateRoomState extends State<_CreateRoom> {
                   duration: const Duration(milliseconds: 150),
                   padding: const EdgeInsets.all(12),
                   decoration: BoxDecoration(
-                    borderRadius: BorderRadius.circular(12),
+                    borderRadius: BorderRadius.circular(16),
                     color: VyseColors.ink.withValues(alpha: _private == priv ? .1 : (hovered ? .05 : .03)),
-                    border: Border.all(
-                      color: _private == priv ? VyseColors.accent.withValues(alpha: .7) : VyseColors.stroke,
-                      width: _private == priv ? 1.5 : 1,
-                    ),
                   ),
                   child: Row(
                     children: [
@@ -360,8 +356,8 @@ Future<int?> showRoomSizeDialog(BuildContext context, PartyRoom room) {
     context: context,
     builder: (ctx) => StatefulBuilder(
       builder: (ctx, set) => AlertDialog(
-        backgroundColor: VyseColors.surface,
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+        backgroundColor: VyseColors.surfaceHi,
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(30)),
         title: const Text('Room size', style: TextStyle(fontSize: 18, fontWeight: FontWeight.w800)),
         content: SizedBox(width: 340, child: RoomSizeStepper(value: n, least: room.size, onChanged: (v) => set(() => n = v))),
         actions: [
@@ -474,11 +470,10 @@ class PartySheet extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Dialog(
-    backgroundColor: VyseColors.bg,
+    backgroundColor: VyseColors.surfaceHi,
     insetPadding: const EdgeInsets.all(20),
     shape: RoundedRectangleBorder(
-      borderRadius: BorderRadius.circular(20),
-      side: BorderSide(color: VyseColors.stroke),
+      borderRadius: BorderRadius.circular(26),
     ),
     child: ConstrainedBox(
       constraints: const BoxConstraints(maxWidth: 460),
@@ -575,11 +570,11 @@ class PartyField extends StatelessWidget {
           fillColor: VyseColors.ink.withValues(alpha: .05),
           contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 14),
           enabledBorder: OutlineInputBorder(
-            borderRadius: BorderRadius.circular(14),
+            borderRadius: BorderRadius.circular(18),
             borderSide: BorderSide(color: VyseColors.ink.withValues(alpha: .06)),
           ),
           focusedBorder: OutlineInputBorder(
-            borderRadius: BorderRadius.circular(14),
+            borderRadius: BorderRadius.circular(18),
             borderSide: BorderSide(color: VyseColors.accent.withValues(alpha: .7), width: 1.5),
           ),
         ),

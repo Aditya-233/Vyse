@@ -20,6 +20,7 @@ import '../../widgets/page_scrollbar.dart';
 import '../../widgets/section_chrome.dart';
 import 'novel_details_page.dart';
 import 'novel_sources_page.dart';
+import '../../widgets/ambient.dart';
 
 Future<void> openNovel(
   BuildContext context,
@@ -271,7 +272,7 @@ class _NovelsPageState extends State<NovelsPage> {
       // (over the phone's navbar, not under it)
       useRootNavigator: true,
       isScrollControlled: true,
-      backgroundColor: VyseColors.surface,
+      backgroundColor: VyseColors.surfaceHi,
       shape: const RoundedRectangleBorder(borderRadius: BorderRadius.vertical(top: Radius.circular(20))),
       builder: (_) => _FiltersSheet(title: widget.source!.name, fields: _filterFields, values: _filterValues, defaults: _defaultFilters(_filterFields)),
     );
@@ -295,7 +296,7 @@ class _NovelsPageState extends State<NovelsPage> {
     final s = widget.source;
 
     return ColoredBox(
-      color: VyseColors.bg,
+      color: Ambient.base(context),
       child: Stack(children: [
         const Positioned(top: -220, right: -160, child: PageGlow()),
         PageScrollbar(
@@ -772,9 +773,8 @@ class _NovelCard extends StatelessWidget {
               child: Container(
                 padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 3),
                 decoration: BoxDecoration(
-                  borderRadius: BorderRadius.circular(6),
+                  borderRadius: BorderRadius.circular(10),
                   color: Colors.black.withValues(alpha: .78),
-                  border: Border.all(color: VyseColors.accent.withValues(alpha: .65)),
                 ),
                 child: Text(sourceBadge!, style: TextStyle(fontSize: 10, fontWeight: FontWeight.w700, color: VyseColors.accent)),
               ),
@@ -830,7 +830,7 @@ class _SeeAll extends StatelessWidget {
         label: 'See all',
         onTap: () => Navigator.of(context).push(ShellRoute(child: open())),
         builder: (hovered) => ColoredBox(
-          color: hovered ? VyseColors.surfaceHi : const Color(0xFF0D0F18),
+          color: hovered ? VyseColors.surfaceHi : const Color(0xFF0D0D0F),
           child: Column(mainAxisAlignment: MainAxisAlignment.center, children: [
             Icon(Icons.arrow_forward_rounded, size: 26, color: hovered ? VyseColors.text : VyseColors.textDim),
             const SizedBox(height: 8),

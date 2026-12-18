@@ -18,6 +18,8 @@ import '../../widgets/common.dart';
 import '../../widgets/section_chrome.dart';
 import 'chat_view.dart';
 import 'party_widgets.dart';
+import '../../core/look.dart';
+import '../../widgets/ambient.dart';
 
 /// Opens the conversation with [partner] in the current tab.
 void openDm(NavigatorState nav, PartyProfile partner) {
@@ -67,15 +69,10 @@ class MiniChatPanel extends StatelessWidget {
     width: size.width,
     height: size.height,
     decoration: BoxDecoration(
-      borderRadius: BorderRadius.circular(18),
-      boxShadow: const [BoxShadow(color: Color(0xB3000000), blurRadius: 34, offset: Offset(0, 14))],
-    ),
-    foregroundDecoration: BoxDecoration(
-      borderRadius: BorderRadius.circular(18),
-      border: Border.all(color: VyseColors.ink.withValues(alpha: .12)),
+      borderRadius: BorderRadius.circular(24),
     ),
     child: ClipRRect(
-      borderRadius: BorderRadius.circular(18),
+      borderRadius: BorderRadius.circular(24),
       // it lays out as the narrow page it is, with no screen edges or keyboard of its own
       child: MediaQuery(
         data: MediaQuery.of(context).copyWith(size: size, padding: EdgeInsets.zero, viewPadding: EdgeInsets.zero, viewInsets: EdgeInsets.zero),
@@ -114,8 +111,6 @@ class MiniChatBubble extends StatelessWidget {
                     decoration: BoxDecoration(
                       shape: BoxShape.circle,
                       color: VyseColors.surfaceHi,
-                      border: Border.all(color: VyseColors.ink.withValues(alpha: .16)),
-                      boxShadow: const [BoxShadow(color: Color(0x99000000), blurRadius: 18, offset: Offset(0, 6))],
                     ),
                     child: Center(child: PartyAvatar(url: live.avatarUrl, name: live.name, size: size - 14)),
                   ),
@@ -131,7 +126,7 @@ class MiniChatBubble extends StatelessWidget {
                   height: 20,
                   padding: const EdgeInsets.symmetric(horizontal: 5),
                   alignment: Alignment.center,
-                  decoration: BoxDecoration(color: const Color(0xFFF23F43), borderRadius: BorderRadius.circular(10), border: Border.all(color: VyseColors.bg, width: 2)),
+                  decoration: BoxDecoration(color: const Color(0xFFF23F43), borderRadius: BorderRadius.circular(14), border: Border.all(color: VyseColors.bg, width: 2)),
                   child: Text(unread > 9 ? '9+' : '$unread', style: const TextStyle(fontSize: 10.5, fontWeight: FontWeight.w800, color: Colors.white, height: 1)),
                 ),
               ),
@@ -144,7 +139,7 @@ class MiniChatBubble extends StatelessWidget {
                 builder: (context, hovered, _) => Container(
                   width: 22,
                   height: 22,
-                  decoration: BoxDecoration(shape: BoxShape.circle, color: hovered ? const Color(0xFF3A3C4A) : VyseColors.surfaceHi, border: Border.all(color: VyseColors.bg, width: 2)),
+                  decoration: BoxDecoration(shape: BoxShape.circle, color: hovered ? const Color(0xFF3A3A3F) : VyseColors.surfaceHi, border: Border.all(color: VyseColors.bg, width: 2)),
                   child: const Icon(Icons.close_rounded, size: 12, color: Colors.white),
                 ),
               ),
@@ -326,7 +321,6 @@ class _DmPageState extends State<DmPage> {
     padding: const EdgeInsets.fromLTRB(12, 8, 4, 8),
     decoration: BoxDecoration(
       color: VyseColors.surface,
-      border: Border(bottom: BorderSide(color: VyseColors.stroke)),
     ),
     child: Row(
       children: [
@@ -393,7 +387,7 @@ class _DmPageState extends State<DmPage> {
     final softKeys = hasSoftKeyboard || (!floating && phone);
     final p = widget.partner;
     return Material(
-      color: VyseColors.bg,
+      color: Ambient.base(context),
       child: LayoutBuilder(
         builder: (context, page) => Column(
         children: [
@@ -404,7 +398,7 @@ class _DmPageState extends State<DmPage> {
           Container(
             padding: EdgeInsets.fromLTRB(side - 8, Layout.windowChrome(context) + (phone ? 6 : 14), right, 12),
             decoration: BoxDecoration(
-              border: Border(bottom: BorderSide(color: VyseColors.stroke)),
+              color: Look.fill,
             ),
             child: Row(
               children: [
@@ -529,8 +523,7 @@ class _DmPageState extends State<DmPage> {
               padding: const EdgeInsets.fromLTRB(16, 4, 6, 4),
               decoration: BoxDecoration(
                 color: partyCard,
-                borderRadius: BorderRadius.circular(16),
-                border: Border.all(color: VyseColors.stroke),
+                borderRadius: BorderRadius.circular(22),
               ),
               child: Row(
                 crossAxisAlignment: CrossAxisAlignment.end,
@@ -609,7 +602,7 @@ class _Intro extends StatelessWidget {
         const SizedBox(height: 12),
         Container(
           padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 9),
-          decoration: BoxDecoration(color: VyseColors.ink.withValues(alpha: .05), borderRadius: BorderRadius.circular(10)),
+          decoration: BoxDecoration(color: VyseColors.ink.withValues(alpha: .05), borderRadius: BorderRadius.circular(14)),
           child: Row(
             mainAxisSize: MainAxisSize.min,
             children: [
@@ -697,10 +690,8 @@ class _Bubble extends StatelessWidget {
                 padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 9),
                 decoration: BoxDecoration(
                   borderRadius: radius,
-                  gradient: mine ? LinearGradient(colors: [VyseColors.accent, VyseColors.accentHot]) : null,
-                  color: mine ? null : (toMe ? Color.alphaBlend(VyseColors.accent.withValues(alpha: .14), VyseColors.surfaceHi) : VyseColors.surfaceHi),
+                  color: mine ? VyseColors.accent : (toMe ? Color.alphaBlend(VyseColors.accent.withValues(alpha: .14), VyseColors.surfaceHi) : VyseColors.surfaceHi),
                   // their reply to you: lit up
-                  border: toMe ? Border.all(color: VyseColors.accent, width: 1.5) : null,
                 ),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,

@@ -33,7 +33,7 @@ class _TelegramSettingsViewState extends State<TelegramSettingsView> {
   Widget build(BuildContext context) => Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
         Container(
           padding: const EdgeInsets.all(20),
-          decoration: BoxDecoration(borderRadius: BorderRadius.circular(18), color: VyseColors.surface, border: Border.all(color: VyseColors.stroke)),
+          decoration: BoxDecoration(borderRadius: BorderRadius.circular(24), color: VyseColors.surface),
           child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
             const TgMark(size: 48),
             const SizedBox(width: 16),
@@ -61,9 +61,9 @@ class _TelegramSettingsViewState extends State<TelegramSettingsView> {
 Future<void> showTelegramOptions(BuildContext context) => showDialog<void>(
       context: context,
       builder: (ctx) => Dialog(
-        backgroundColor: VyseColors.bg,
+        backgroundColor: VyseColors.surfaceHi,
         insetPadding: const EdgeInsets.all(24),
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(22), side: BorderSide(color: VyseColors.stroke)),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(30)),
         child: ConstrainedBox(
           constraints: const BoxConstraints(maxWidth: 560),
           child: SingleChildScrollView(
@@ -136,8 +136,8 @@ class TgOptions extends StatelessWidget {
     final yes = await showDialog<bool>(
       context: context,
       builder: (ctx) => AlertDialog(
-        backgroundColor: VyseColors.surface,
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+        backgroundColor: VyseColors.surfaceHi,
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(30)),
         title: const Text('Sign out of Telegram?', style: TextStyle(fontSize: 18, fontWeight: FontWeight.w800)),
         content: Text('VyseTV forgets this sign-in and what you were watching. Your chats stay in Telegram.', style: TextStyle(fontSize: 13.5, color: VyseColors.textDim)),
         actions: [
@@ -167,7 +167,7 @@ class _Row extends StatelessWidget {
     return Container(
       margin: const EdgeInsets.only(bottom: 10),
       padding: const EdgeInsets.fromLTRB(16, 14, 14, 14),
-      decoration: BoxDecoration(borderRadius: BorderRadius.circular(16), color: VyseColors.ink.withValues(alpha: .04), border: Border.all(color: VyseColors.stroke)),
+      decoration: BoxDecoration(borderRadius: BorderRadius.circular(22), color: VyseColors.ink.withValues(alpha: .04)),
       child: LayoutBuilder(
         builder: (context, box) {
           final narrow = box.maxWidth < 420 || Layout.isPhone(context);

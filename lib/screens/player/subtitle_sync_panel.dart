@@ -6,6 +6,7 @@ import '../../core/theme.dart';
 import '../../widgets/common.dart';
 import 'player_menus.dart' show tvMenus;
 import 'tv_menus.dart';
+import '../../core/look.dart';
 
 class SyncCue {
   const SyncCue(this.start, this.end, this.text);
@@ -240,7 +241,7 @@ class _SubtitleSyncPanelState extends State<SubtitleSyncPanel> {
       contentPadding: const EdgeInsets.symmetric(vertical: 11),
       filled: true,
       fillColor: Colors.white.withValues(alpha: .06),
-      border: OutlineInputBorder(borderRadius: BorderRadius.circular(20), borderSide: BorderSide.none),
+      border: OutlineInputBorder(borderRadius: BorderRadius.circular(26), borderSide: BorderSide.none),
     ),
   );
 
@@ -334,7 +335,7 @@ class _SubtitleSyncPanelState extends State<SubtitleSyncPanel> {
       height: 40,
       padding: const EdgeInsets.symmetric(horizontal: 14),
       decoration: BoxDecoration(
-        borderRadius: BorderRadius.circular(20),
+        borderRadius: BorderRadius.circular(26),
         color: _follow ? VyseColors.accent.withValues(alpha: .16) : Colors.white.withValues(alpha: hovered ? .1 : .06),
       ),
       child: Row(mainAxisSize: MainAxisSize.min, children: [
@@ -482,7 +483,7 @@ class _SubtitleSyncPanelState extends State<SubtitleSyncPanel> {
               : LinearGradient(
                   begin: Alignment.centerRight,
                   end: Alignment.centerLeft,
-                  colors: const [Color(0xF705070D), Color(0xEB05070D), Color(0x0005070D)],
+                  colors: const [Color(0xF7000000), Color(0xE6000000), Color(0x00000000)],
                   stops: compact ? const [0, .92, 1] : const [0, .78, 1],
                 ),
         ),
@@ -525,13 +526,9 @@ class _CueRow extends StatelessWidget {
         margin: EdgeInsets.symmetric(vertical: compact ? 1 : 2),
         padding: compact ? const EdgeInsets.fromLTRB(10, 4, 8, 4) : const EdgeInsets.fromLTRB(16, 11, 12, 11),
         decoration: BoxDecoration(
-          borderRadius: BorderRadius.circular(14),
-          // the rail's lit capsule on the spoken line
-          gradient: active
-              ? LinearGradient(colors: [VyseColors.accent.withValues(alpha: .2), VyseColors.accent.withValues(alpha: .04)])
-              : null,
-          color: active ? null : Colors.white.withValues(alpha: hovered ? .05 : 0),
-          border: Border.all(color: active ? VyseColors.accent.withValues(alpha: .25) : Colors.transparent),
+          borderRadius: BorderRadius.circular(18),
+          // the spoken line, lit
+          color: active ? Look.fillStrong : Colors.white.withValues(alpha: hovered ? .07 : 0),
         ),
         child: Row(children: [
           if (compact) ...[
@@ -598,7 +595,7 @@ class _CueRow extends StatelessWidget {
               duration: const Duration(milliseconds: 120),
               child: Container(
                 padding: const EdgeInsets.symmetric(horizontal: 11, vertical: 7),
-                decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(16)),
+                decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(22)),
                 child: Text(
                   'Sync  ${_signed(delta)}',
                   style: const TextStyle(
@@ -661,7 +658,7 @@ class _Nudge extends StatelessWidget {
         duration: const Duration(milliseconds: 140),
         padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 6),
         decoration: BoxDecoration(
-          borderRadius: BorderRadius.circular(14),
+          borderRadius: BorderRadius.circular(18),
           color: Colors.white.withValues(alpha: onTap == null ? .02 : (hovered ? .12 : .06)),
         ),
         child: Text(

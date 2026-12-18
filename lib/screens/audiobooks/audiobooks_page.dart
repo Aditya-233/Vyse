@@ -5,7 +5,6 @@ import 'package:flutter/material.dart';
 
 import '../../core/layout.dart';
 import '../../core/nav.dart';
-import '../../core/theme.dart';
 import '../../data/audiobooks/audiobook_player.dart';
 import '../../models/audiobook/audiobook_model.dart';
 import '../../widgets/audiobook_widgets.dart';
@@ -14,6 +13,7 @@ import '../../widgets/media_rows.dart';
 import '../../widgets/page_scrollbar.dart';
 import '../../widgets/section_chrome.dart';
 import 'audiobook_details_page.dart';
+import '../../widgets/ambient.dart';
 
 Future<void> openAudiobook(BuildContext context, Audiobook b) =>
     Navigator.of(context).push(ShellRoute(child: AudiobookDetailsPage(book: b)));
@@ -86,7 +86,7 @@ class _AudiobooksPageState extends State<AudiobooksPage> {
     final top = Layout.topChrome(context) + (phone ? 12 : 34);
 
     return ColoredBox(
-      color: VyseColors.bg,
+      color: Ambient.base(context),
       child: Stack(children: [
         const Positioned(top: -220, right: -160, child: PageGlow()),
         PageScrollbar(

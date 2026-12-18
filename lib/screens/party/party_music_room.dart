@@ -195,7 +195,7 @@ Future<void> showPartyMusicPicker(BuildContext context) {
       context: context,
       isScrollControlled: true,
       useSafeArea: true,
-      backgroundColor: VyseColors.bg,
+      backgroundColor: VyseColors.surfaceHi,
       shape: const RoundedRectangleBorder(borderRadius: BorderRadius.vertical(top: Radius.circular(22))),
       builder: (_) => const FractionallySizedBox(heightFactor: .86, child: body),
     );
@@ -204,9 +204,9 @@ Future<void> showPartyMusicPicker(BuildContext context) {
     context: context,
     barrierColor: Colors.black.withValues(alpha: .6),
     builder: (_) => Dialog(
-      backgroundColor: VyseColors.bg,
+      backgroundColor: VyseColors.surfaceHi,
       insetPadding: const EdgeInsets.all(24),
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(22), side: BorderSide(color: VyseColors.stroke)),
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(30)),
       child: ConstrainedBox(constraints: const BoxConstraints(maxWidth: 520, maxHeight: 620), child: body),
     ),
   );
@@ -279,7 +279,7 @@ class _PickerState extends State<_Picker> {
             filled: true,
             fillColor: VyseColors.ink.withValues(alpha: .06),
             contentPadding: const EdgeInsets.symmetric(vertical: 12),
-            border: OutlineInputBorder(borderRadius: BorderRadius.circular(14), borderSide: BorderSide.none),
+            border: OutlineInputBorder(borderRadius: BorderRadius.circular(18), borderSide: BorderSide.none),
           ),
         ),
         const SizedBox(height: 8),
@@ -321,7 +321,7 @@ class _Found extends StatelessWidget {
     builder: (context, hovered, _) => AnimatedContainer(
       duration: const Duration(milliseconds: 140),
       padding: const EdgeInsets.fromLTRB(8, 7, 4, 7),
-      decoration: BoxDecoration(borderRadius: BorderRadius.circular(12), color: VyseColors.ink.withValues(alpha: hovered ? .07 : 0)),
+      decoration: BoxDecoration(borderRadius: BorderRadius.circular(16), color: VyseColors.ink.withValues(alpha: hovered ? .07 : 0)),
       child: Row(
         children: [
           Artwork(url: track.coverUrl, size: 46, radius: 8),

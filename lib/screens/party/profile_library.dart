@@ -252,7 +252,7 @@ class _Poster extends StatelessWidget {
               top: 6,
               child: Container(
                 padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
-                decoration: BoxDecoration(borderRadius: BorderRadius.circular(6), color: Colors.black.withValues(alpha: .65)),
+                decoration: BoxDecoration(borderRadius: BorderRadius.circular(10), color: Colors.black.withValues(alpha: .65)),
                 child: Text(m.anime ? 'Anime' : (m.isTv ? 'Show' : 'Movie'), style: const TextStyle(fontSize: 10, fontWeight: FontWeight.w800)),
               ),
             ),

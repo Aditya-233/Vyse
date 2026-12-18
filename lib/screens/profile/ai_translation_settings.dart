@@ -115,8 +115,8 @@ class _AiTranslationTabState extends State<_AiTranslationTab> {
     final added = await showDialog<GlossaryEntry>(
       context: context,
       builder: (ctx) => AlertDialog(
-        backgroundColor: VyseColors.surface,
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+        backgroundColor: VyseColors.surfaceHi,
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(30)),
         title: const Text('Add a term', style: TextStyle(fontSize: 18, fontWeight: FontWeight.w800)),
         content: SizedBox(
           width: 360,
@@ -452,7 +452,7 @@ class _PickMenu<T> extends StatelessWidget {
     itemBuilder: (_) => [for (final o in options) PopupMenuItem(value: o, height: 38, child: Text(label(o)))],
     child: Container(
       padding: const EdgeInsets.fromLTRB(16, 10, 10, 10),
-      decoration: BoxDecoration(color: VyseColors.ink.withValues(alpha: .07), borderRadius: BorderRadius.circular(10)),
+      decoration: BoxDecoration(color: VyseColors.ink.withValues(alpha: .07), borderRadius: BorderRadius.circular(14)),
       child: Row(mainAxisSize: MainAxisSize.min, children: [
         Text(label(value), style: const TextStyle(fontSize: 13.5, fontWeight: FontWeight.w700)),
         const SizedBox(width: 6),
@@ -493,7 +493,7 @@ class _OfflineGgufSection extends StatelessWidget {
             Container(
               padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
               decoration: BoxDecoration(
-                borderRadius: BorderRadius.circular(10),
+                borderRadius: BorderRadius.circular(14),
                 color: (runtimeOk ? const Color(0xFF3DDC97) : _danger).withValues(alpha: .14),
                 border: Border.all(color: (runtimeOk ? const Color(0xFF3DDC97) : _danger).withValues(alpha: .4)),
               ),
@@ -524,9 +524,8 @@ class _OfflineGgufSection extends StatelessWidget {
                   margin: const EdgeInsets.only(bottom: 8),
                   padding: const EdgeInsets.all(12),
                   decoration: BoxDecoration(
-                    borderRadius: BorderRadius.circular(12),
+                    borderRadius: BorderRadius.circular(16),
                     color: VyseColors.surfaceHi.withValues(alpha: isSelected ? .95 : .6),
-                    border: Border.all(color: isSelected ? VyseColors.accent : VyseColors.stroke),
                   ),
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,

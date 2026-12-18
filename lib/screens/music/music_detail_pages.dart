@@ -8,7 +8,6 @@ import '../../core/layout.dart';
 import '../../core/nav.dart';
 import '../../core/platform/platform_detector.dart';
 import '../../core/theme.dart';
-import '../../core/lean.dart';
 import '../../data/music/music_player.dart';
 import '../../models/music/music_track.dart';
 import '../../services/music/music_service.dart';
@@ -19,6 +18,7 @@ import '../../widgets/page_scrollbar.dart';
 import '../../widgets/section_chrome.dart';
 import 'music_pages.dart';
 import 'music_player_page.dart';
+import '../../widgets/ambient.dart';
 
 // Music is YouTube Music now: albums, playlists and artists open its pages.
 Future<void> openAlbum(BuildContext context, String id, {String? title, String? cover}) => openYtAlbum(context, id, title: title, art: cover);
@@ -161,9 +161,9 @@ class _MusicCollectionPageState extends State<MusicCollectionPage> {
         final cover = c?.cover ?? widget.cover;
         final total = c?.tracks.fold<int>(0, (s, t) => s + t.durationSeconds) ?? 0;
         return Material(
-          color: VyseColors.bg,
+          color: Ambient.base(context),
           child: Stack(children: [
-            Positioned.fill(child: _BlurredBackdrop(url: cover, scroll: _scroll)),
+            Positioned.fill(child: LitBy(art: cover, child: const SizedBox.expand())),
             PageScrollbar(
               controller: _scroll,
               child: CustomScrollView(controller: _scroll, slivers: [
@@ -183,8 +183,7 @@ class _MusicCollectionPageState extends State<MusicCollectionPage> {
                         FadeSlideIn(
                           child: Container(
                             decoration: BoxDecoration(
-                              borderRadius: BorderRadius.circular(12),
-                              boxShadow: [BoxShadow(color: Colors.black.withValues(alpha: .55), blurRadius: 34, offset: const Offset(0, 16))],
+                              borderRadius: BorderRadius.circular(16),
                             ),
                             child: Artwork(url: cover, size: phone ? 200 : 232, radius: 12),
                           ),
@@ -198,7 +197,7 @@ class _MusicCollectionPageState extends State<MusicCollectionPage> {
                             child: Column(
                               crossAxisAlignment: phone ? CrossAxisAlignment.center : CrossAxisAlignment.start,
                               children: [
-                                Text(widget.kind.toUpperCase(),
+                                Text(widget.kind,
                                     style: TextStyle(fontSize: 11, fontWeight: FontWeight.w800, letterSpacing: 1.2, color: VyseColors.accent)),
                                 const SizedBox(height: 8),
                                 Text(c?.title ?? widget.title ?? '',
@@ -316,9 +315,9 @@ class _MusicArtistPageState extends State<MusicArtistPage> {
         final a = d?.artist;
         final tracks = d?.topTracks ?? const <MusicTrack>[];
         return Material(
-          color: VyseColors.bg,
+          color: Ambient.base(context),
           child: Stack(children: [
-            Positioned.fill(child: _BlurredBackdrop(url: a?.pictureUrl, scroll: _scroll)),
+            Positioned.fill(child: LitBy(art: a?.pictureUrl, child: const SizedBox.expand())),
             PageScrollbar(
               controller: _scroll,
               child: CustomScrollView(controller: _scroll, slivers: [
@@ -336,7 +335,6 @@ class _MusicArtistPageState extends State<MusicArtistPage> {
                         child: Container(
                           decoration: BoxDecoration(
                             shape: BoxShape.circle,
-                            boxShadow: [BoxShadow(color: Colors.black.withValues(alpha: .5), blurRadius: 30, offset: const Offset(0, 12))],
                           ),
                           child: Artwork(url: a?.pictureUrl, size: phone ? 110 : 190, circle: true),
                         ),
@@ -474,57 +472,6 @@ Widget playlistTile(BuildContext context, MusicPlaylist p) => CoverTile(
       }),
     );
 
-/// Same recipe as the details pages: the artwork blurred and muted under the whole page, fading
-/// to the background at the bottom and darkening further as you scroll.
-class _BlurredBackdrop extends StatelessWidget {
-  const _BlurredBackdrop({required this.url, required this.scroll});
-  final String? url;
-  final ScrollController scroll;
-
-  // Takes the edge off loud covers (all-yellow, all-red) so the page stays dark.
-  static const _muteM = <double>[
-    .62, .31, .07, 0, 0, //
-    .16, .77, .07, 0, 0, //
-    .16, .31, .53, 0, 0, //
-    0, 0, 0, 1, 0,
-  ];
-  static const _mute = ColorFilter.matrix(_muteM);
-
-  @override
-  Widget build(BuildContext context) {
-    final bg = VyseColors.bg;
-    return IgnorePointer(
-      child: Stack(fit: StackFit.expand, children: [
-        // Lean (a TV): the artwork as a wash of its colours, muted and dimmed in the same draw.
-        // A live blur is an off-screen copy of the screen blurred again for every frame (ArtWash).
-        if (Lean.on)
-          ScrollVeil(scroll: scroll, base: .7, builder: (context, dim) => ArtWash(url: url, sigma: 50, filter: ArtWash.matrixThenVeil(_muteM, dim)))
-        else ...[
-          if (url != null)
-            ClipRect(
-              child: ImageFiltered(
-                imageFilter: ImageFilter.blur(sigmaX: 50, sigmaY: 50, tileMode: TileMode.clamp),
-                child: ColorFiltered(colorFilter: _mute, child: Transform.scale(scale: 1.2, child: NetImage(url: url))),
-              ),
-            ),
-          ColoredBox(color: bg.withValues(alpha: .7)),
-        ],
-        // (each laid only as far as it reaches: Scrim)
-        Scrim.left(alphas: [.75, .2, 0], stops: [0, .45, .8]),
-        Scrim.bottom(alphas: [1, .6, 0], stops: [0, .35, .7]),
-        // (lean: the wash's own veil deepens with the scroll instead, ScrollVeil)
-        if (!Lean.on)
-          ListenableBuilder(
-          listenable: scroll,
-          builder: (context, _) {
-            final t = scroll.hasClients ? (scroll.offset / 500).clamp(0.0, 1.0) : 0.0;
-            return ColoredBox(color: bg.withValues(alpha: .55 * t));
-          },
-        ),
-      ]),
-    );
-  }
-}
 
 class _TrackSkeleton extends StatelessWidget {
   const _TrackSkeleton();

@@ -179,8 +179,7 @@ class ThinProgress extends StatelessWidget {
       widthFactor: value,
       child: Container(
         decoration: BoxDecoration(
-          gradient: LinearGradient(colors: [VyseColors.accent, VyseColors.accentHot]),
-          boxShadow: [BoxShadow(color: VyseColors.accent.withValues(alpha: .6), blurRadius: 6)],
+          color: VyseColors.accent,
         ),
       ),
     ),
@@ -213,8 +212,7 @@ class _Pill extends StatelessWidget {
     alignment: Alignment.center,
     decoration: BoxDecoration(
       color: VyseColors.accent,
-      borderRadius: BorderRadius.circular(11),
-      boxShadow: [BoxShadow(color: Colors.black.withValues(alpha: .4), blurRadius: 8)],
+      borderRadius: BorderRadius.circular(15),
     ),
     child: child,
   );
@@ -328,7 +326,6 @@ class ServerWideCard extends StatelessWidget {
                     decoration: BoxDecoration(
                       shape: BoxShape.circle,
                       color: VyseColors.ink.withValues(alpha: .92),
-                      boxShadow: [BoxShadow(color: Colors.black.withValues(alpha: .4), blurRadius: 18)],
                     ),
                     child: const Icon(Icons.play_arrow_rounded, color: Colors.black, size: 32),
                   ),

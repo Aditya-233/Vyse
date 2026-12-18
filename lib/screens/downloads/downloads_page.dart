@@ -23,6 +23,7 @@ import '../../widgets/dialogs/torrent_file_dialog.dart' show bytesLabel;
 import '../manga/manga_reader_page.dart' show openReader;
 import '../music/music_detail_pages.dart' show openMusicPlayer;
 import '../search/open_link.dart';
+import '../../widgets/ambient.dart';
 
 /// Downloads: what you saved from the player's More menu, and manga from a series' Download
 /// (one card a series, opening its chapters). What's still coming shows how far it is; what's
@@ -113,8 +114,8 @@ class _DownloadsPageState extends State<DownloadsPage> {
       context: context,
       useRootNavigator: true,
       builder: (ctx) => AlertDialog(
-        backgroundColor: VyseColors.surface,
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+        backgroundColor: VyseColors.surfaceHi,
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(30)),
         title: const Text('Where it is', style: TextStyle(fontSize: 18, fontWeight: FontWeight.w800)),
         content: SizedBox(width: 380, child: SelectableText(path, style: TextStyle(color: VyseColors.textDim, height: 1.45, fontSize: 13))),
         actions: [
@@ -138,8 +139,8 @@ class _DownloadsPageState extends State<DownloadsPage> {
       context: context,
       useRootNavigator: true,
       builder: (ctx) => AlertDialog(
-        backgroundColor: VyseColors.surface,
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+        backgroundColor: VyseColors.surfaceHi,
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(30)),
         title: const Text('Delete these chapters?', style: TextStyle(fontSize: 18, fontWeight: FontWeight.w800)),
         content: SizedBox(
           width: 380,
@@ -167,8 +168,8 @@ class _DownloadsPageState extends State<DownloadsPage> {
       context: context,
       useRootNavigator: true,
       builder: (ctx) => AlertDialog(
-        backgroundColor: VyseColors.surface,
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+        backgroundColor: VyseColors.surfaceHi,
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(30)),
         title: Text(done ? 'Delete this download?' : 'Stop and remove this download?', style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w800)),
         content: SizedBox(
           width: 380,
@@ -199,7 +200,7 @@ class _DownloadsPageState extends State<DownloadsPage> {
     final desktop = (Platform.isWindows || Platform.isMacOS || Platform.isLinux) && !LinuxTv.isTv; // (an LG or a Samsung TV says it is Linux)
 
     return ColoredBox(
-      color: VyseColors.bg,
+      color: Ambient.base(context),
       child: ListenableBuilder(
         listenable: Downloads.instance,
         builder: (context, _) {
@@ -373,7 +374,7 @@ class _DownloadCard extends StatelessWidget {
     final mobile = Platform.isAndroid || Platform.isIOS;
 
     final poster = ClipRRect(
-      borderRadius: BorderRadius.circular(8),
+      borderRadius: BorderRadius.circular(12),
       child: SizedBox(
         width: phone ? 52 : 60,
         height: phone ? 78 : 90,
@@ -443,8 +444,7 @@ class _DownloadCard extends StatelessWidget {
       padding: EdgeInsets.all(phone ? 12 : 14),
       decoration: BoxDecoration(
         color: VyseColors.surface,
-        borderRadius: BorderRadius.circular(14),
-        border: Border.all(color: VyseColors.stroke),
+        borderRadius: BorderRadius.circular(18),
       ),
       child: phone
           ? Column(
@@ -497,13 +497,12 @@ class _Action extends StatelessWidget {
           height: 38,
           padding: EdgeInsets.symmetric(horizontal: label == null ? 10 : 14),
           decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(11),
+            borderRadius: BorderRadius.circular(15),
             color: primary
                 ? (hovered ? Colors.white : const Color(0xFFF1F1F5))
                 : danger && hovered
                 ? const Color(0xFFFF4D4F).withValues(alpha: .16)
                 : VyseColors.ink.withValues(alpha: hovered ? .14 : .07),
-            border: primary ? null : Border.all(color: VyseColors.ink.withValues(alpha: .08)),
           ),
           child: Row(
             mainAxisSize: MainAxisSize.min,
@@ -546,7 +545,7 @@ class _MangaSeriesCard extends StatelessWidget {
     ].join('  ·  ');
 
     final poster = ClipRRect(
-      borderRadius: BorderRadius.circular(8),
+      borderRadius: BorderRadius.circular(12),
       child: SizedBox(
         width: phone ? 52 : 60,
         height: phone ? 78 : 90,
@@ -586,7 +585,7 @@ class _MangaSeriesCard extends StatelessWidget {
     ];
     return Container(
       padding: EdgeInsets.all(phone ? 12 : 14),
-      decoration: BoxDecoration(color: VyseColors.surface, borderRadius: BorderRadius.circular(14), border: Border.all(color: VyseColors.stroke)),
+      decoration: BoxDecoration(color: VyseColors.surface, borderRadius: BorderRadius.circular(18)),
       child: phone
           ? Column(crossAxisAlignment: CrossAxisAlignment.stretch, mainAxisSize: MainAxisSize.min, children: [
               Row(crossAxisAlignment: CrossAxisAlignment.start, children: [poster, const SizedBox(width: 12), Expanded(child: text)]),
@@ -629,7 +628,7 @@ class _MangaSavedPageState extends State<_MangaSavedPage> {
     final right = pageRight(context);
     final top = Layout.topChrome(context) + (phone ? 12 : 34);
     return ColoredBox(
-      color: VyseColors.bg,
+      color: Ambient.base(context),
       child: ListenableBuilder(
         listenable: Downloads.instance,
         builder: (context, _) {
@@ -669,7 +668,7 @@ class _MangaSavedPageState extends State<_MangaSavedPage> {
                         constraints: const BoxConstraints(maxWidth: 900),
                         child: Container(
                           padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
-                          decoration: BoxDecoration(color: VyseColors.surface, borderRadius: BorderRadius.circular(12), border: Border.all(color: VyseColors.stroke)),
+                          decoration: BoxDecoration(color: VyseColors.surface, borderRadius: BorderRadius.circular(16)),
                           child: Row(children: [
                             Expanded(
                               child: Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisSize: MainAxisSize.min, children: [

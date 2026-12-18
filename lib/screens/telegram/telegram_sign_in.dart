@@ -29,8 +29,7 @@ class TgMark extends StatelessWidget {
         height: size,
         decoration: BoxDecoration(
           borderRadius: BorderRadius.circular(size * .3),
-          gradient: LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight, colors: [VyseColors.accent, VyseColors.accentHot]),
-          boxShadow: Lean.on ? null : [BoxShadow(color: VyseColors.accent.withValues(alpha: .3), blurRadius: 24, offset: const Offset(0, 8))],
+          color: VyseColors.accent,
         ),
         child: Stack(alignment: Alignment.center, children: [
           Icon(Icons.chat_bubble_rounded, size: size * .58, color: VyseColors.onAccent),
@@ -89,9 +88,8 @@ class _TgSignInCardState extends State<TgSignInCard> {
             constraints: const BoxConstraints(maxWidth: 860),
             padding: EdgeInsets.all(Layout.isPhone(context) ? 18 : 28),
             decoration: BoxDecoration(
-              borderRadius: BorderRadius.circular(22),
+              borderRadius: BorderRadius.circular(28),
               color: VyseColors.surface,
-              border: Border.all(color: VyseColors.stroke),
             ),
             child: AnimatedSize(
               duration: Lean.time(const Duration(milliseconds: 220)),
@@ -163,7 +161,7 @@ class _TgSignInCardState extends State<TgSignInCard> {
       width: 232,
       height: 232,
       padding: const EdgeInsets.all(14),
-      decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(18)),
+      decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(24)),
       child: QrImageView(
         data: link,
         errorCorrectionLevel: QrErrorCorrectLevel.M,
@@ -228,8 +226,8 @@ class _TgSignInCardState extends State<TgSignInCard> {
             filled: true,
             fillColor: VyseColors.ink.withValues(alpha: .05),
             contentPadding: const EdgeInsets.symmetric(vertical: 14),
-            enabledBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(14), borderSide: BorderSide(color: VyseColors.ink.withValues(alpha: .08))),
-            focusedBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(14), borderSide: BorderSide(color: VyseColors.accent.withValues(alpha: .7), width: 1.5)),
+            enabledBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(18), borderSide: BorderSide(color: VyseColors.ink.withValues(alpha: .08))),
+            focusedBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(18), borderSide: BorderSide(color: VyseColors.accent.withValues(alpha: .7), width: 1.5)),
           ),
         ),
       );

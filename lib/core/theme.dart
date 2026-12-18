@@ -5,7 +5,6 @@ import 'package:dynamic_color/dynamic_color.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
-import 'package:google_fonts/google_fonts.dart';
 
 import '../data/app_settings.dart';
 import 'platform/platform_detector.dart' show PlatformDetector;
@@ -36,8 +35,10 @@ class VyseColors {
   static Color get bg => _s.surface;
   static Color get surface => _s.surfaceContainer;
   static Color get surfaceHi => _s.surfaceContainerHigh;
-  static Color get stroke => _s.onSurface.withValues(alpha: .08);
-  static Color get strokeHi => _s.onSurface.withValues(alpha: .2);
+  /// Outlines: none. Surfaces are told apart by their light (core/look.dart); what still asks for
+  /// a stroke gets a clear one, so it keeps its size.
+  static const stroke = Color(0x00000000);
+  static const strokeHi = Color(0x00000000);
   static Color get text => _s.onSurface;
   static Color get textDim => _s.onSurfaceVariant;
   static Color get textFaint => _s.outline;
@@ -64,18 +65,6 @@ class VyseColors {
   /// Text and icons on an accent fill.
   static Color get onAccent => _s.onPrimary;
 
-  /// A page's soft haze at the top. VyseTV's own style: amber into violet, as it always was
-  /// (fainter in a light app). Solid: in the accent, none for the default theme, and none in the
-  /// TV look.
-  static RadialGradient? haze(double alpha) {
-    if (!AppSettings.solidStyle) {
-      final a = light ? alpha * .6 : alpha;
-      return RadialGradient(colors: [const Color(0xFFFF8A1A).withValues(alpha: a), violet.withValues(alpha: a * .5), violet.withValues(alpha: 0)], stops: const [0, .45, 1]);
-    }
-    if (!AppSettings.theme.glow || light || tvLook) return null;
-    return RadialGradient(colors: [accent.withValues(alpha: alpha), accent.withValues(alpha: alpha * .4), accent.withValues(alpha: 0)], stops: const [0, .45, 1]);
-  }
-
   /// Errors and warnings: a soft red, whatever the theme.
   static const alert = Color(0xFFFF6B5B);
 
@@ -95,8 +84,8 @@ abstract final class VyseDark {
   static const bg = BrandColors.dark;
   static const surface = Color(0xFF1E1E1E);
   static const surfaceHi = Color(0xFF262626);
-  static const stroke = Color(0x14FFFFFF);
-  static const strokeHi = Color(0x33FFFFFF);
+  static const stroke = Color(0x00000000);
+  static const strokeHi = Color(0x00000000);
   static const text = BrandColors.ink;
   static const textDim = Color(0xFFBDBDBD);
   static const textFaint = Color(0xFF8E8E8E);
@@ -125,12 +114,29 @@ String? get appFont => defaultTargetPlatform == TargetPlatform.windows ? 'Segoe 
 ColorScheme schemeFor(Brightness brightness, {ColorScheme? system}) {
   final picked = AppSettings.theme;
   if (!AppSettings.solidStyle) return glowScheme(picked.color, brightness);
-  if (picked.id != 'vyse') return ColorScheme.fromSeed(seedColor: picked.color, brightness: brightness);
-  return system ?? monoScheme(brightness);
+  if (picked.id != 'vyse') return _onBlack(ColorScheme.fromSeed(seedColor: picked.color, brightness: brightness));
+  return _onBlack(system ?? monoScheme(brightness));
 }
 
-/// VyseTV's own colours with [accent]: the deep navy (light: the near-white) the app always had,
-/// the accent on its controls, and the accent's tint where Material 3 fills a selected control.
+/// [s] with its accents, on the app's own neutral surfaces: whatever the theme, a background is
+/// black (or the artwork's light), never a colour.
+ColorScheme _onBlack(ColorScheme s) {
+  final base = s.brightness == Brightness.dark ? blackScheme : monoScheme(Brightness.light);
+  return s.copyWith(
+    surface: base.surface,
+    onSurface: base.onSurface,
+    onSurfaceVariant: base.onSurfaceVariant,
+    surfaceContainerLowest: base.surfaceContainerLowest,
+    surfaceContainerLow: base.surfaceContainerLow,
+    surfaceContainer: base.surfaceContainer,
+    surfaceContainerHigh: base.surfaceContainerHigh,
+    surfaceContainerHighest: base.surfaceContainerHighest,
+    outline: base.outline,
+    outlineVariant: base.outlineVariant,
+  );
+}
+
+/// VyseTV's own colours with [accent]: black (light: near-white), and the accent on its controls.
 ColorScheme glowScheme(Color accent, Brightness brightness) {
   final tone = ColorScheme.fromSeed(seedColor: accent, brightness: brightness);
   if (brightness == Brightness.light) {
@@ -145,45 +151,44 @@ ColorScheme glowScheme(Color accent, Brightness brightness) {
       inversePrimary: tone.inversePrimary,
     );
   }
-  return navyScheme.copyWith(
+  return blackScheme.copyWith(
     primary: accent,
     onPrimary: accent.computeLuminance() > .3 ? Colors.black : Colors.white,
     primaryContainer: tone.primaryContainer,
     onPrimaryContainer: tone.onPrimaryContainer,
-    secondaryContainer: Color.alphaBlend(accent.withValues(alpha: .18), navyScheme.surfaceContainer),
-    onSecondaryContainer: navyScheme.onSurface,
+    onSecondaryContainer: blackScheme.onSurface,
     inversePrimary: tone.inversePrimary,
   );
 }
 
-/// VyseTV's navy: the colours the app was drawn in before the themes could colour all of it
-/// (with its amber, the Vyse theme).
-const navyScheme = ColorScheme(
+/// VyseTV's black: neutral surfaces, each a step of light over the last, so the only colour on a
+/// page is its artwork's.
+const blackScheme = ColorScheme(
   brightness: Brightness.dark,
   primary: Color(0xFFFFA53A),
   onPrimary: Color(0xFF000000),
   primaryContainer: Color(0xFF5A3A12),
   onPrimaryContainer: Color(0xFFFFDDB5),
-  secondary: Color(0xFF7A5CFF),
-  onSecondary: Color(0xFFFFFFFF),
-  secondaryContainer: Color(0xFF2A2350),
-  onSecondaryContainer: Color(0xFFE4DDFF),
+  secondary: Color(0xFFD6D6DB),
+  onSecondary: Color(0xFF000000),
+  secondaryContainer: Color(0xFF29292D),
+  onSecondaryContainer: Color(0xFFF6F6F8),
   tertiary: Color(0xFFFFC23A),
   onTertiary: Color(0xFF000000),
   error: Color(0xFFFF6B5B),
   onError: Color(0xFF000000),
-  surface: Color(0xFF07080F),
-  onSurface: Color(0xFFF4F5FB),
-  onSurfaceVariant: Color(0xFFA3A8C3),
-  surfaceContainerLowest: Color(0xFF05060B),
-  surfaceContainerLow: Color(0xFF0B0D19),
-  surfaceContainer: Color(0xFF0E1020),
-  surfaceContainerHigh: Color(0xFF171A2E),
-  surfaceContainerHighest: Color(0xFF20243B),
-  outline: Color(0xFF61668A),
-  outlineVariant: Color(0xFF2A2E48),
-  inverseSurface: Color(0xFFF4F5FB),
-  onInverseSurface: Color(0xFF07080F),
+  surface: Color(0xFF000000),
+  onSurface: Color(0xFFF6F6F8),
+  onSurfaceVariant: Color(0xFFB1B1B8),
+  surfaceContainerLowest: Color(0xFF000000),
+  surfaceContainerLow: Color(0xFF0D0D0F),
+  surfaceContainer: Color(0xFF141416),
+  surfaceContainerHigh: Color(0xFF1D1D20),
+  surfaceContainerHighest: Color(0xFF29292D),
+  outline: Color(0xFF85858D),
+  outlineVariant: Color(0xFF2C2C30),
+  inverseSurface: Color(0xFFF6F6F8),
+  onInverseSurface: Color(0xFF000000),
   inversePrimary: Color(0xFF8A4F00),
   scrim: Color(0xFF000000),
   shadow: Color(0xFF000000),
@@ -304,8 +309,8 @@ ThemeData _classicTheme(ColorScheme s) {
   final base = ThemeData(
     brightness: s.brightness,
     useMaterial3: true,
-    // google_fonts 9 speaks material_ui's TextTheme, so take just the family (this also starts the download).
-    fontFamily: GoogleFonts.inter().fontFamily,
+    // (in the app's own files, every weight of it: assets/fonts)
+    fontFamily: 'Inter',
     scaffoldBackgroundColor: s.surface,
     colorScheme: s,
     splashFactory: NoSplash.splashFactory,
@@ -317,10 +322,25 @@ ThemeData _classicTheme(ColorScheme s) {
       waitDuration: tooltipWait(),
       decoration: BoxDecoration(
         color: s.surfaceContainerHigh,
-        borderRadius: BorderRadius.circular(8),
-        border: Border.all(color: s.onSurface.withValues(alpha: .08)),
+        borderRadius: BorderRadius.circular(12),
       ),
-      textStyle: TextStyle(color: s.onSurface, fontSize: 12),
+      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 7),
+      textStyle: TextStyle(color: s.onSurface, fontSize: 12, fontWeight: FontWeight.w500),
+    ),
+    dialogTheme: DialogThemeData(
+      backgroundColor: s.surfaceContainerHigh,
+      elevation: 0,
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(30)),
+    ),
+    bottomSheetTheme: BottomSheetThemeData(
+      backgroundColor: s.surfaceContainerHigh,
+      elevation: 0,
+      shape: const RoundedRectangleBorder(borderRadius: BorderRadius.vertical(top: Radius.circular(34))),
+    ),
+    popupMenuTheme: PopupMenuThemeData(
+      color: s.surfaceContainerHigh,
+      elevation: 0,
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(22)),
     ),
   );
 }
@@ -364,11 +384,12 @@ ColorScheme monoScheme(Brightness brightness) => brightness == Brightness.dark
 /// font to download, one font less in a TV's memory).
 ThemeData _tvTheme() {
   final picked = AppSettings.theme;
-  // (VyseTV's own style: the navy and the theme's accent, here too)
-  final scheme = AppSettings.solidStyle ? tvColorScheme(seed: picked.id == 'vyse' ? null : picked.color) : glowScheme(picked.color, Brightness.dark);
+  // (VyseTV's own style: its black, its typeface and the accent, here too)
+  final scheme = AppSettings.solidStyle ? _onBlack(tvColorScheme(seed: picked.id == 'vyse' ? null : picked.color)) : glowScheme(picked.color, Brightness.dark);
   final base = ThemeData(
     useMaterial3: true,
     colorScheme: scheme,
+    fontFamily: AppSettings.solidStyle ? null : 'Inter',
     // nothing lights up under a pointer parked on the screen: the remote is in charge
     hoverColor: Colors.transparent,
     splashFactory: NoSplash.splashFactory,

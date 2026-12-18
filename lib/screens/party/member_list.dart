@@ -214,7 +214,7 @@ class _Header extends StatelessWidget {
   Widget build(BuildContext context) => Padding(
     padding: const EdgeInsets.fromLTRB(8, 16, 8, 6),
     child: Text(
-      text.toUpperCase(),
+      text,
       style: TextStyle(fontSize: 11, fontWeight: FontWeight.w800, letterSpacing: .7, color: VyseColors.textDim),
     ),
   );
@@ -239,7 +239,7 @@ class _MemberRow extends StatelessWidget {
         padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 6),
         decoration: BoxDecoration(
           color: VyseColors.ink.withValues(alpha: hovered ? .06 : 0),
-          borderRadius: BorderRadius.circular(8),
+          borderRadius: BorderRadius.circular(12),
         ),
         child: Opacity(
           opacity: dim && !hovered ? .45 : 1,
@@ -315,8 +315,7 @@ class _ActivityCard extends StatelessWidget {
         padding: const EdgeInsets.all(10),
         decoration: BoxDecoration(
           color: VyseColors.ink.withValues(alpha: hovered ? .07 : .04),
-          borderRadius: BorderRadius.circular(12),
-          border: Border.all(color: VyseColors.stroke),
+          borderRadius: BorderRadius.circular(16),
         ),
         child: Row(
           children: [
@@ -369,7 +368,7 @@ class _ActivityCard extends StatelessWidget {
             if (poster != null) ...[
               const SizedBox(width: 10),
               ClipRRect(
-                borderRadius: BorderRadius.circular(6),
+                borderRadius: BorderRadius.circular(10),
                 child: CachedNetworkImage(imageUrl: 'https://image.tmdb.org/t/p/w92$poster', width: 38, height: 56, fit: BoxFit.cover, memCacheWidth: NetImage.decodeWidthFor(context, 38)),
               ),
             ],

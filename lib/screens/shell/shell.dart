@@ -1,5 +1,5 @@
 import 'dart:async';
-import 'dart:ui';
+import 'dart:math' as math;
 
 import 'package:flutter/foundation.dart' show ValueListenable;
 import 'package:flutter/material.dart';
@@ -9,11 +9,11 @@ import 'package:window_manager/window_manager.dart';
 
 import '../../core/baked_gradient.dart';
 import '../../core/layout.dart';
+import '../../core/look.dart';
 import '../../core/nav.dart';
 import '../../core/nav_sections.dart';
 import '../../core/theme.dart';
 import '../../core/tv_theme.dart';
-import '../../core/lean.dart';
 import '../../data/account/account.dart';
 import '../../data/app_settings.dart';
 import '../../data/sources/debrid/debrid.dart' show Debrid;
@@ -609,8 +609,6 @@ class _AppShellState extends State<AppShell> {
       final leave = await showDialog<bool>(
         context: context,
         builder: (ctx) => AlertDialog(
-          backgroundColor: VyseColors.surface,
-          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
           title: const Text('Leave VyseTV?', style: TextStyle(fontSize: 18, fontWeight: FontWeight.w800)),
           actions: [
             TextButton(autofocus: true, onPressed: () => Navigator.pop(ctx, false), child: const Text('Stay')),
@@ -695,15 +693,13 @@ class _AppShellState extends State<AppShell> {
                   : EdgeInsets.only(
                       top: Layout.windowChrome(context),
                       left: phone ? 0 : Layout.railCollapsed,
-                      bottom: phone && hiders == 0 ? 80 + MediaQuery.paddingOf(context).bottom : 0,
+                      bottom: phone && hiders == 0 ? 88 + MediaQuery.paddingOf(context).bottom : 0,
                     ),
               child: region!,
             ),
           ),
         ),
         if (full == 0) ...[
-        // its own layer: the page scrolling underneath doesn't repaint it
-        const Positioned.fill(child: RepaintBoundary(child: _AmbientGlow())),
         if (!phone) ...[
           // Darkens the page behind the labels while the rail is open; tapping outside on touch
           // foldables/tablets dismisses focus so the rail closes again.
@@ -759,7 +755,7 @@ class _AppShellState extends State<AppShell> {
         // not would size the whole Stack to itself.)
         if (!PlatformDetector.isTV()) ...[
           if (phone)
-            Positioned(left: 8, right: 8, bottom: 68 + MediaQuery.paddingOf(context).bottom, child: DpadRegion(node: _nowRegion, child: _nowPlaying()))
+            Positioned(left: 12, right: 12, bottom: 84 + MediaQuery.paddingOf(context).bottom, child: DpadRegion(node: _nowRegion, child: _nowPlaying()))
           // Music on a desktop has its own player bar along the bottom
           else if (!(_current == 'music' && Layout.of(context) == FormFactor.desktop))
             Positioned(
@@ -823,7 +819,7 @@ class _VoiceDots extends StatelessWidget {
         onTap: onTap,
         builder: (context, hovered, _) => Container(
           padding: const EdgeInsets.all(4),
-          decoration: BoxDecoration(color: Colors.black.withValues(alpha: hovered ? .7 : .5), borderRadius: BorderRadius.circular(20)),
+          decoration: BoxDecoration(color: Colors.black.withValues(alpha: hovered ? .7 : .5), borderRadius: BorderRadius.circular(26)),
           child: Row(
             mainAxisSize: MainAxisSize.min,
             children: [
@@ -848,40 +844,6 @@ class _VoiceDots extends StatelessWidget {
       );
     },
   );
-}
-
-/// The Appearance theme's light, laid softly over the top of every page.
-class _AmbientGlow extends StatelessWidget {
-  const _AmbientGlow();
-
-  @override
-  Widget build(BuildContext context) => IgnorePointer(
-        child: ListenableBuilder(
-          listenable: Listenable.merge([AppSettings.themeId, AppSettings.themeStyle]),
-          builder: (context, _) {
-            final t = AppSettings.theme;
-            return AnimatedSwitcher(
-              duration: const Duration(milliseconds: 500),
-              // (not on the weakest TV boxes, core/lean.dart: it is the whole screen blended
-              // through a round gradient for every frame of every page. On other TVs from a
-              // picture of itself: core/baked_gradient.dart)
-              // (VyseTV's own style only: the Solid one is the theme's colours, no light)
-              child: !t.glow || Lean.weak || AppSettings.solidStyle
-                  ? const SizedBox.expand()
-                  : GradientBox(
-                      key: ValueKey(t.id),
-                      gradient: RadialGradient(
-                        center: const Alignment(.7, -1.15),
-                        radius: 1.25,
-                        colors: [t.color.withValues(alpha: .16), t.color.withValues(alpha: .05), t.color.withValues(alpha: 0)],
-                        stops: const [0, .45, 1],
-                      ),
-                      child: const SizedBox.expand(),
-                    ),
-            );
-          },
-        ),
-      );
 }
 
 class _TabNavigator extends StatefulWidget {
@@ -1102,22 +1064,19 @@ class _SideRailState extends State<SideRail> {
               child: SingleChildScrollView(
                 physics: const ClampingScrollPhysics(),
                 child: Stack(children: [
-                  // Soft lit capsule that glides behind the selected item.
+                  // The visor: a slit of light at the window's edge that glides to the selected item.
                   if (at >= 0)
                   AnimatedPositioned(
-                    duration: const Duration(milliseconds: 380),
+                    duration: const Duration(milliseconds: 420),
                     curve: Curves.easeOutCubic,
-                    left: 12,
-                    right: 12,
-                    top: at * itemH + 6,
-                    height: itemH - 12,
+                    left: 0,
+                    top: at * itemH + (itemH - 24) / 2,
+                    height: 24,
+                    width: 4,
                     child: DecoratedBox(
                       decoration: BoxDecoration(
-                        borderRadius: BorderRadius.circular(14),
-                        gradient: LinearGradient(
-                          colors: [VyseColors.accent.withValues(alpha: .2), VyseColors.accent.withValues(alpha: .04)],
-                        ),
-                        border: Border.all(color: VyseColors.accent.withValues(alpha: .25)),
+                        color: VyseColors.accent,
+                        borderRadius: const BorderRadius.horizontal(right: Radius.circular(4)),
                       ),
                     ),
                   ),
@@ -1211,7 +1170,7 @@ class _RailItem extends StatelessWidget {
         focusRadius: 14,
         focusInset: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
         builder: (context, hovered, pressed) {
-          final color = active || hovered ? VyseColors.text : const Color(0xFF8B90A3);
+          final color = active || hovered ? VyseColors.text : VyseColors.textFaint;
           return SizedBox(
             height: height,
             child: Row(children: [
@@ -1221,7 +1180,7 @@ class _RailItem extends StatelessWidget {
                   child: AnimatedScale(
                     scale: pressed ? .86 : 1,
                     duration: const Duration(milliseconds: 120),
-                    child: _NavIcon(item: item, active: active, color: active ? VyseColors.accent : color, size: 25),
+                    child: _NavIcon(item: item, active: active, color: color, size: 25),
                   ),
                 ),
               ),
@@ -1474,7 +1433,7 @@ class _NavIcon extends StatelessWidget {
                   padding: const EdgeInsets.symmetric(horizontal: 5, vertical: 1),
                   decoration: BoxDecoration(
                     color: const Color(0xFFFF4D4F),
-                    borderRadius: BorderRadius.circular(9),
+                    borderRadius: BorderRadius.circular(13),
                     border: Border.all(color: VyseColors.bg, width: 2),
                   ),
                   child: Text(n > 99 ? '99+' : '$n',
@@ -1494,7 +1453,7 @@ class Avatar extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Container(
         padding: const EdgeInsets.all(1.5),
-        decoration: BoxDecoration(shape: BoxShape.circle, border: Border.all(color: VyseColors.ink.withValues(alpha: .35))),
+        decoration: BoxDecoration(shape: BoxShape.circle, color: Look.fill),
         child: ProfileAvatar(size: size - 3),
       );
 }
@@ -1624,26 +1583,37 @@ class _BottomBarState extends State<BottomBar> {
 
   @override
   Widget build(BuildContext context) {
-    final bar = _sliding ? _slidingBar(context) : _moreBar(context);
-    // Android: a solid bar instead of blurring the scrolling page behind it every frame
-    if (lightEffects) return bar;
-    return ClipRect(child: BackdropFilter(filter: ImageFilter.blur(sigmaX: 20, sigmaY: 20), child: bar));
+    if (!_sliding) return _moreBar(context);
+    // a bar of its own, clear of the screen's edges (solid: nothing is blurred behind it while
+    // the page scrolls)
+    return Stack(children: [
+      Positioned.fill(
+        child: IgnorePointer(
+          child: GradientBox(
+            gradient: LinearGradient(begin: Alignment.bottomCenter, end: Alignment.topCenter, colors: [VyseColors.bg, VyseColors.bg.withValues(alpha: .85), VyseColors.bg.withValues(alpha: 0)], stops: const [0, .45, 1]),
+          ),
+        ),
+      ),
+      Padding(
+        padding: EdgeInsets.fromLTRB(12, 14, 12, math.max(10, MediaQuery.paddingOf(context).bottom)),
+        child: _slidingBar(context),
+      ),
+    ]);
   }
 
   Widget _slidingBar(BuildContext context) {
-    final bottom = MediaQuery.paddingOf(context).bottom;
     return Container(
-      padding: EdgeInsets.only(bottom: bottom),
+      clipBehavior: Clip.antiAlias,
       decoration: BoxDecoration(
-        color: VyseColors.bg.withValues(alpha: lightEffects ? .97 : .82),
-        border: Border(top: BorderSide(color: VyseColors.stroke)),
+        color: VyseColors.surfaceHi,
+        borderRadius: BorderRadius.circular(Look.panel),
       ),
       child: SizedBox(
-        height: 60,
+        height: 64,
         child: ListView.builder(
           controller: _scroll,
           scrollDirection: Axis.horizontal,
-          padding: const EdgeInsets.symmetric(horizontal: 4),
+          padding: const EdgeInsets.symmetric(horizontal: 8),
           itemExtent: _itemW,
           itemCount: widget.items.length + 1,
           itemBuilder: (context, i) {
@@ -1708,14 +1678,8 @@ class _SlideItem extends StatelessWidget {
           scale: pressed ? .88 : 1,
           duration: const Duration(milliseconds: 120),
           child: Column(mainAxisAlignment: MainAxisAlignment.center, children: [
-            AnimatedContainer(
-              duration: const Duration(milliseconds: 300),
-              curve: Curves.easeOutCubic,
-              width: active ? 18 : 0,
-              height: 3,
-              margin: const EdgeInsets.only(bottom: 6),
-              decoration: BoxDecoration(color: VyseColors.accent, borderRadius: BorderRadius.circular(2)),
-            ),
+            Visor(on: active, length: 18),
+            const SizedBox(height: 6),
             _NavIcon(item: item, active: active, color: active ? VyseColors.text : Color.lerp(VyseColors.textDim, VyseColors.textFaint, .5)!, size: 21),
             const SizedBox(height: 4),
             Text(item.label,
@@ -1761,7 +1725,7 @@ class _BottomItem extends StatelessWidget {
               height: 32,
               decoration: BoxDecoration(
                 color: active ? Color.alphaBlend(layer, s.secondaryContainer) : layer,
-                borderRadius: BorderRadius.circular(16),
+                borderRadius: BorderRadius.circular(22),
               ),
               child: Center(child: _NavIcon(item: item, active: active, color: active ? s.onSecondaryContainer : s.onSurfaceVariant, size: 24)),
             ),

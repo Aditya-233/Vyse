@@ -11,6 +11,7 @@ import '../../widgets/common.dart';
 import '../../widgets/media_rows.dart';
 import '../../widgets/page_scrollbar.dart';
 import '../../widgets/section_chrome.dart';
+import '../../widgets/ambient.dart';
 
 /// Download a series: all its chapters, or the ones you pick. Each chapter is a download of its
 /// own in Downloads (pages saved as pictures), read in the reader with or without the internet.
@@ -71,7 +72,7 @@ class _MangaDownloadPageState extends State<MangaDownloadPage> {
     final right = pageRight(context);
     final top = Layout.topChrome(context) + (phone ? 12 : 34);
     return ColoredBox(
-      color: VyseColors.bg,
+      color: Ambient.base(context),
       child: ListenableBuilder(
         listenable: Downloads.instance,
         builder: (context, _) {

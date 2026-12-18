@@ -582,8 +582,7 @@ class _BrowserLivePlayerState extends State<BrowserLivePlayer> {
           padding: const EdgeInsets.fromLTRB(22, 18, 22, 10),
           decoration: BoxDecoration(
             color: VyseDark.surface.withValues(alpha: .94),
-            borderRadius: BorderRadius.circular(16),
-            border: Border.all(color: VyseDark.strokeHi),
+            borderRadius: BorderRadius.circular(22),
           ),
           child: Column(
             mainAxisSize: MainAxisSize.min,

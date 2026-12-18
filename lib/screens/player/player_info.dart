@@ -253,7 +253,7 @@ Future<void> showReportCard(BuildContext context, PlaybackReport report) => show
   barrierColor: Colors.black.withValues(alpha: .6),
   builder: (context) => Dialog(
     backgroundColor: VyseDark.surface,
-    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(18)),
+    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(30)),
     insetPadding: const EdgeInsets.all(20),
     child: ConstrainedBox(
       constraints: const BoxConstraints(maxWidth: 860),

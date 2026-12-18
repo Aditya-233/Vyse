@@ -502,6 +502,11 @@ abstract final class Bed {
     File('${dir.path}/Inter_regular_${sha256.convert(inter)}.ttf').writeAsBytesSync(inter);
     GoogleFonts.inter();
     await GoogleFonts.pendingFonts();
+    final app = FontLoader('Inter'); // (the app's own files, as the app has them)
+    for (final w in ['Regular', 'Medium', 'SemiBold', 'Bold']) {
+      app.addFont(Future.value(ByteData.sublistView(File('assets/fonts/Inter-$w.ttf').readAsBytesSync())));
+    }
+    await app.load();
     final icons = FontLoader('MaterialIcons')..addFont(rootBundle.load('fonts/MaterialIcons-Regular.otf'));
     await icons.load();
     // (Roboto from the Flutter SDK's own copy, Apache 2.0: test/dpad/fonts/roboto_license.txt)

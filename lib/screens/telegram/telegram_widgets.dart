@@ -130,9 +130,8 @@ class TgChatTile extends StatelessWidget {
           duration: Lean.time(const Duration(milliseconds: 160)),
           padding: const EdgeInsets.symmetric(horizontal: 12),
           decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(14),
+            borderRadius: BorderRadius.circular(18),
             color: VyseColors.ink.withValues(alpha: hovered ? .1 : .045),
-            border: Border.all(color: VyseColors.ink.withValues(alpha: hovered ? .16 : .06)),
           ),
           child: Row(children: [
             TgAvatar(chat: c),
@@ -148,7 +147,7 @@ class TgChatTile extends StatelessWidget {
               const SizedBox(width: 8),
               Container(
                 padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 2),
-                decoration: BoxDecoration(color: VyseColors.accent, borderRadius: BorderRadius.circular(10)),
+                decoration: BoxDecoration(color: VyseColors.accent, borderRadius: BorderRadius.circular(14)),
                 child: Text(c.unread > 999 ? '999+' : '${c.unread}', style: TextStyle(color: VyseColors.onAccent, fontSize: 11, fontWeight: FontWeight.w800)),
               ),
             ],
@@ -198,7 +197,7 @@ class _TgThumbState extends State<TgThumb> {
     final q = v.quality;
     final color = tgChatColor(v.chatKey);
     return ClipRRect(
-      borderRadius: BorderRadius.circular(12),
+      borderRadius: BorderRadius.circular(16),
       child: Stack(fit: StackFit.expand, children: [
         DecoratedBox(
           decoration: BoxDecoration(
@@ -237,7 +236,7 @@ class _TgThumbState extends State<TgThumb> {
             child: Container(
               width: 46,
               height: 46,
-              decoration: BoxDecoration(shape: BoxShape.circle, color: Colors.black.withValues(alpha: .55), border: Border.all(color: Colors.white.withValues(alpha: .7))),
+              decoration: BoxDecoration(shape: BoxShape.circle, color: Colors.black.withValues(alpha: .55)),
               child: const Icon(Icons.play_arrow_rounded, color: Colors.white, size: 28),
             ),
           ),
@@ -267,7 +266,7 @@ class _Badge extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Container(
         padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
-        decoration: BoxDecoration(color: color, borderRadius: BorderRadius.circular(6)),
+        decoration: BoxDecoration(color: color, borderRadius: BorderRadius.circular(10)),
         child: Text(text, style: TextStyle(color: dark ? VyseColors.onAccent : Colors.white, fontSize: 11, fontWeight: FontWeight.w800, letterSpacing: .2)),
       );
 }
@@ -366,8 +365,8 @@ class _ProxyDialogState extends State<_ProxyDialog> {
   Widget build(BuildContext context) {
     final had = Telegram.i.proxy.value;
     return AlertDialog(
-      backgroundColor: VyseColors.surface,
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+      backgroundColor: VyseColors.surfaceHi,
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(30)),
       title: const Text('Proxy for Telegram', style: TextStyle(fontSize: 18, fontWeight: FontWeight.w800)),
       content: SizedBox(
         width: 440,
@@ -449,8 +448,8 @@ class _KeyDialogState extends State<_KeyDialog> {
 
   @override
   Widget build(BuildContext context) => AlertDialog(
-        backgroundColor: VyseColors.surface,
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+        backgroundColor: VyseColors.surfaceHi,
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(30)),
         title: const Text('Your own Telegram app key', style: TextStyle(fontSize: 18, fontWeight: FontWeight.w800)),
         content: SizedBox(
           width: 440,

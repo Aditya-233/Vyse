@@ -88,8 +88,8 @@ Future<void> _showDnsOn(BuildContext context) => showDialog<void>(
   context: context,
   useRootNavigator: true,
   builder: (ctx) => AlertDialog(
-    backgroundColor: VyseColors.surface,
-    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+    backgroundColor: VyseColors.surfaceHi,
+    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(30)),
     insetPadding: const EdgeInsets.symmetric(horizontal: 20, vertical: 24),
     scrollable: true,
     title: const Text('Encrypted DNS is on', style: TextStyle(fontSize: 18, fontWeight: FontWeight.w800)),
@@ -239,7 +239,7 @@ class _TmdbKeyHelpState extends State<TmdbKeyHelp> {
           width: 128,
           height: 128,
           padding: const EdgeInsets.all(9),
-          decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(10)),
+          decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(14)),
           child: QrImageView(
             data: tmdbKeyPage,
             errorCorrectionLevel: QrErrorCorrectLevel.M,
@@ -277,8 +277,8 @@ class _TmdbKeyHelpState extends State<TmdbKeyHelp> {
     }
 
     return AlertDialog(
-      backgroundColor: VyseColors.surface,
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+      backgroundColor: VyseColors.surfaceHi,
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(30)),
       // phones: narrow margins, and it scrolls when the screen is short (a keyboard up, landscape)
       insetPadding: const EdgeInsets.symmetric(horizontal: 20, vertical: 24),
       scrollable: true,

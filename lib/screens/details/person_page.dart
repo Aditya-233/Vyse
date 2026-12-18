@@ -9,15 +9,15 @@ import '../../core/layout.dart';
 import '../../core/nav.dart';
 import '../../core/theme.dart';
 import '../../core/tv_theme.dart' show tvLook;
-import '../../core/lean.dart';
 import '../../data/catalog/tmdb.dart';
 import '../../dpad/dpad_root.dart' show backBindings;
 import '../../widgets/common.dart';
-import '../../widgets/hero_carousel.dart' show screenDecodeWidth;
 import '../../widgets/media_rows.dart';
 import '../../widgets/tv.dart' show TvCard;
 import '../../widgets/page_scrollbar.dart';
 import '../../widgets/section_chrome.dart' show NetImage;
+import '../../core/look.dart';
+import '../../widgets/ambient.dart';
 
 /// A person: portrait, bio, facts, socials, Known for, Photos and a filmography by department.
 /// Renders immediately from what the caller knows (name, photo) and fills in from TMDB.
@@ -67,7 +67,7 @@ class _PersonPageState extends State<PersonPage> {
           if (e.buttons & kBackMouseButton != 0) _back();
         },
         child: ColoredBox(
-          color: VyseColors.bg,
+          color: Ambient.base(context),
           child: FutureBuilder<PersonDetails>(
             future: _details,
             builder: (context, snap) {
@@ -75,9 +75,9 @@ class _PersonPageState extends State<PersonPage> {
               final person = d?.person ?? _seed;
               final backdrop = d?.knownFor.where((m) => m.backdropPath != null).firstOrNull;
 
-              return Stack(children: [
-                Positioned.fill(child: _Backdrop(media: backdrop, scroll: _scroll)),
-                PageScrollbar(
+              return LitBy(
+                art: backdrop?.backdrop('w780') ?? person.photo,
+                child: PageScrollbar(
                   controller: _scroll,
                   child: ListView(
                     controller: _scroll,
@@ -138,7 +138,7 @@ class _PersonPageState extends State<PersonPage> {
                     ],
                   ),
                 ),
-              ]);
+              );
             },
           ),
         ),
@@ -151,55 +151,6 @@ class _PersonPageState extends State<PersonPage> {
         FormFactor.tablet => 128.0,
         FormFactor.desktop => (MediaQuery.sizeOf(context).width * .1).clamp(136.0, 180.0),
       };
-}
-
-// ───────────────────────── Backdrop ─────────────────────────
-
-class _Backdrop extends StatelessWidget {
-  const _Backdrop({required this.media, required this.scroll});
-  final Media? media;
-  final ScrollController scroll;
-
-  @override
-  Widget build(BuildContext context) {
-    final bg = VyseColors.bg;
-    return Stack(fit: StackFit.expand, children: [
-      ScrollVeil(
-        scroll: scroll,
-        base: .7,
-        builder: (context, dim) => AnimatedSwitcher(
-        duration: const Duration(milliseconds: 900),
-        child: media?.backdrop() == null
-            ? const SizedBox.expand(key: ValueKey('none'))
-            : CachedNetworkImage(
-                key: ValueKey(media!.key),
-                imageUrl: media!.backdrop()!,
-                fit: BoxFit.cover,
-                alignment: const Alignment(.4, -.3),
-                memCacheWidth: screenDecodeWidth(context),
-                fadeInDuration: const Duration(milliseconds: 600),
-                // the even dim, painted with the picture rather than as a layer over the screen
-                // (and lean, the darkening as the page scrolls too: ScrollVeil)
-                color: dim,
-                colorBlendMode: BlendMode.srcOver,
-              ),
-      ),
-      ),
-      // (each laid only as far as it reaches: Scrim)
-      Scrim.left(alphas: [.8, .25, 0], stops: [0, .5, .85]),
-      Scrim.bottom(alphas: [1, .6, 0], stops: [0, .35, .7]),
-      if (!Lean.on)
-        IgnorePointer(
-        child: ListenableBuilder(
-          listenable: scroll,
-          builder: (context, _) {
-            final t = scroll.hasClients ? (scroll.offset / 500).clamp(0.0, 1.0) : 0.0;
-            return ColoredBox(color: bg.withValues(alpha: .55 * t));
-          },
-        ),
-      ),
-    ]);
-  }
 }
 
 // ───────────────────────── Header ─────────────────────────
@@ -267,8 +218,7 @@ class _Portrait extends StatelessWidget {
       height: width * 1.5,
       decoration: BoxDecoration(
         color: VyseColors.surfaceHi,
-        borderRadius: BorderRadius.circular(12),
-        boxShadow: [BoxShadow(color: Colors.black.withValues(alpha: .55), blurRadius: 34, offset: const Offset(0, 16))],
+        borderRadius: BorderRadius.circular(16),
       ),
       clipBehavior: Clip.antiAlias,
       child: person.photoLarge == null
@@ -324,13 +274,7 @@ class _NameBlock extends StatelessWidget {
         child: Text(person.name,
             maxLines: 2,
             overflow: TextOverflow.ellipsis,
-            style: TextStyle(
-              fontSize: compact ? 26 : 38,
-              height: 1.05,
-              fontWeight: FontWeight.w800,
-              letterSpacing: compact ? -.6 : -1.2,
-              shadows: const [Shadow(color: Colors.black45, blurRadius: 20)],
-            )),
+            style: Look.display(compact ? 30 : (tvLook ? 36 : 54))),
       ),
       const SizedBox(height: 10),
       AnimatedSize(
@@ -371,7 +315,7 @@ class _Stat extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Container(
         padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 4),
-        decoration: BoxDecoration(borderRadius: BorderRadius.circular(6), color: VyseColors.ink.withValues(alpha: .08)),
+        decoration: BoxDecoration(borderRadius: BorderRadius.circular(10), color: VyseColors.ink.withValues(alpha: .08)),
         child: Row(mainAxisSize: MainAxisSize.min, children: [
           Icon(icon, size: 13, color: VyseColors.accent),
           const SizedBox(width: 5),
@@ -507,9 +451,8 @@ class _LinkPill extends StatelessWidget {
             height: 36,
             padding: const EdgeInsets.symmetric(horizontal: 13),
             decoration: BoxDecoration(
-              borderRadius: BorderRadius.circular(8),
+              borderRadius: BorderRadius.circular(12),
               color: VyseColors.ink.withValues(alpha: hovered ? .14 : .06),
-              border: Border.all(color: VyseColors.ink.withValues(alpha: hovered ? .22 : .08)),
             ),
             child: Row(mainAxisSize: MainAxisSize.min, children: [
               Icon(icon, size: 15, color: VyseColors.text),
@@ -684,7 +627,7 @@ class _LightboxState extends State<_Lightbox> {
                     child: GestureDetector(
                       onTap: () {}, // taps on the photo itself don't close
                       child: ClipRRect(
-                        borderRadius: BorderRadius.circular(12),
+                        borderRadius: BorderRadius.circular(16),
                         child: CachedNetworkImage(imageUrl: widget.photos[i], fit: BoxFit.contain),
                       ),
                     ),
@@ -802,7 +745,7 @@ class _FilmographyState extends State<_Filmography> {
                       duration: const Duration(milliseconds: 220),
                       padding: const EdgeInsets.symmetric(horizontal: 13, vertical: 7),
                       decoration: BoxDecoration(
-                        borderRadius: BorderRadius.circular(18),
+                        borderRadius: BorderRadius.circular(24),
                         color: on ? Colors.white : VyseColors.ink.withValues(alpha: hovered ? .1 : .04),
                       ),
                       child: Text.rich(
@@ -834,9 +777,8 @@ class _FilmographyState extends State<_Filmography> {
           child: Container(
             key: ValueKey(_dept),
             decoration: BoxDecoration(
-              borderRadius: BorderRadius.circular(14),
+              borderRadius: BorderRadius.circular(18),
               color: VyseColors.ink.withValues(alpha: .025),
-              border: Border.all(color: VyseColors.stroke),
             ),
             padding: const EdgeInsets.symmetric(vertical: 6),
             child: AnimatedSize(
@@ -868,7 +810,7 @@ class _FilmographyState extends State<_Filmography> {
                 duration: const Duration(milliseconds: 160),
                 padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
                 decoration: BoxDecoration(
-                  borderRadius: BorderRadius.circular(18),
+                  borderRadius: BorderRadius.circular(24),
                   color: VyseColors.ink.withValues(alpha: hovered ? .14 : .06),
                 ),
                 child: Text(_all ? 'Show less' : 'Show all ${list.length}',
@@ -908,7 +850,7 @@ class _CreditRow extends StatelessWidget {
           margin: const EdgeInsets.symmetric(horizontal: 6, vertical: 1),
           padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 6),
           decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(9),
+            borderRadius: BorderRadius.circular(13),
             color: hovered ? VyseColors.ink.withValues(alpha: .06) : Colors.transparent,
           ),
           child: Row(children: [
@@ -953,7 +895,7 @@ class _CreditRow extends StatelessWidget {
                 padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
                 decoration: BoxDecoration(
                   borderRadius: BorderRadius.circular(4),
-                  border: Border.all(color: VyseColors.ink.withValues(alpha: .18)),
+                  color: Look.fill,
                 ),
                 child: Text(m.kind, style: TextStyle(fontSize: 10, fontWeight: FontWeight.w600, color: VyseColors.textDim)),
               ),
@@ -1014,7 +956,7 @@ class _BackButton extends StatelessWidget {
           duration: const Duration(milliseconds: 150),
           padding: const EdgeInsets.fromLTRB(6, 6, 12, 6),
           decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(8),
+            borderRadius: BorderRadius.circular(12),
             color: hovered ? VyseColors.ink.withValues(alpha: .1) : Colors.transparent,
           ),
           child: Row(mainAxisSize: MainAxisSize.min, children: [

@@ -5,6 +5,8 @@ import '../data/catalog/tmdb.dart';
 import '../data/playback/watch_progress.dart';
 import '../data/trackers/tracker_hub.dart';
 import 'common.dart';
+import '../core/look.dart';
+import '../core/tv_theme.dart' show tvLook;
 
 /// The green History uses for "finished": a watched tick is the same thing.
 const watchedGreen = Color(0xFF3DDC97);
@@ -48,19 +50,18 @@ class WatchedButton extends StatelessWidget {
           duration: const Duration(milliseconds: 120),
           child: AnimatedContainer(
             duration: const Duration(milliseconds: 200),
-            height: 38,
-            padding: const EdgeInsets.symmetric(horizontal: 14),
+            height: tvLook ? 40 : 46,
+            padding: const EdgeInsets.symmetric(horizontal: 18),
             decoration: BoxDecoration(
-              borderRadius: BorderRadius.circular(8),
-              color: on ? watchedGreen.withValues(alpha: hovered ? .2 : .13) : Colors.white.withValues(alpha: hovered ? .14 : .06),
-              border: Border.all(color: on ? watchedGreen.withValues(alpha: .45) : Colors.white.withValues(alpha: hovered ? .22 : .08)),
+              borderRadius: BorderRadius.circular(tvLook ? 14 : Look.control),
+              color: hovered ? Look.fillStrong : Look.fillHover,
             ),
             child: Row(
               mainAxisSize: MainAxisSize.min,
               children: [
-                Icon(on ? Icons.check_circle_rounded : Icons.check_circle_outline_rounded, size: 17, color: on ? watchedGreen : VyseColors.text),
+                Icon(on ? Icons.check_circle_rounded : Icons.check_circle_outline_rounded, size: 19, color: on ? watchedGreen : VyseColors.text),
                 const SizedBox(width: 7),
-                Text(on ? 'Watched' : 'Mark watched', style: TextStyle(color: VyseColors.text, fontWeight: FontWeight.w600, fontSize: 13)),
+                Text(on ? 'Watched' : 'Mark watched', style: TextStyle(color: VyseColors.text, fontWeight: FontWeight.w700, fontSize: 14.5)),
               ],
             ),
           ),
@@ -151,8 +152,8 @@ class _SeriesWatchedButtonState extends State<SeriesWatchedButton> {
       await showDialog<bool>(
         context: context,
         builder: (ctx) => AlertDialog(
-          backgroundColor: VyseColors.surface,
-          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+          backgroundColor: VyseColors.surfaceHi,
+          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(30)),
           title: const Text('Mark all unwatched?', style: TextStyle(fontSize: 18, fontWeight: FontWeight.w800)),
           content: SizedBox(
             width: 380,
@@ -185,12 +186,11 @@ class _SeriesWatchedButtonState extends State<SeriesWatchedButton> {
           duration: const Duration(milliseconds: 120),
           child: AnimatedContainer(
             duration: const Duration(milliseconds: 200),
-            height: 38,
-            padding: const EdgeInsets.symmetric(horizontal: 14),
+            height: tvLook ? 40 : 46,
+            padding: const EdgeInsets.symmetric(horizontal: 18),
             decoration: BoxDecoration(
-              borderRadius: BorderRadius.circular(8),
-              color: on ? watchedGreen.withValues(alpha: hovered ? .2 : .13) : Colors.white.withValues(alpha: hovered ? .14 : .06),
-              border: Border.all(color: on ? watchedGreen.withValues(alpha: .45) : Colors.white.withValues(alpha: hovered ? .22 : .08)),
+              borderRadius: BorderRadius.circular(tvLook ? 14 : Look.control),
+              color: hovered ? Look.fillStrong : Look.fillHover,
             ),
             child: Row(
               mainAxisSize: MainAxisSize.min,
@@ -198,9 +198,9 @@ class _SeriesWatchedButtonState extends State<SeriesWatchedButton> {
                 if (_busy)
                   SizedBox.square(dimension: 15, child: CircularProgressIndicator(strokeWidth: 2, color: VyseColors.text))
                 else
-                  Icon(on ? Icons.check_circle_rounded : Icons.done_all_rounded, size: 17, color: on ? watchedGreen : VyseColors.text),
+                  Icon(on ? Icons.check_circle_rounded : Icons.done_all_rounded, size: 19, color: on ? watchedGreen : VyseColors.text),
                 const SizedBox(width: 7),
-                Text(on ? 'All watched' : 'Mark all watched', style: TextStyle(color: VyseColors.text, fontWeight: FontWeight.w600, fontSize: 13)),
+                Text(on ? 'All watched' : 'Mark all watched', style: TextStyle(color: VyseColors.text, fontWeight: FontWeight.w700, fontSize: 14.5)),
               ],
             ),
           ),
@@ -240,8 +240,7 @@ class WatchedCardBadge extends StatelessWidget {
       return DecoratedBox(
         decoration: BoxDecoration(
           color: const Color(0xCC0D1117),
-          borderRadius: BorderRadius.circular(10),
-          border: Border.all(color: watchedGreen.withValues(alpha: .55)),
+          borderRadius: BorderRadius.circular(14),
         ),
         child: Padding(
           padding: const EdgeInsets.all(3),

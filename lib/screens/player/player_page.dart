@@ -7398,7 +7398,7 @@ class _FastBadge extends StatelessWidget {
   Widget build(BuildContext context) => IgnorePointer(
     child: Container(
       padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 7),
-      decoration: BoxDecoration(color: Colors.black.withValues(alpha: .55), borderRadius: BorderRadius.circular(18)),
+      decoration: BoxDecoration(color: Colors.black.withValues(alpha: .55), borderRadius: BorderRadius.circular(24)),
       child: const Row(mainAxisSize: MainAxisSize.min, children: [
         Text('2x', style: TextStyle(fontSize: 14, fontWeight: FontWeight.w800, color: Colors.white)),
         SizedBox(width: 4),
@@ -7525,7 +7525,7 @@ class _PhoneTransport extends StatelessWidget {
                           key: const ValueKey('button'),
                           width: 62,
                           height: 62,
-                          decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(20)),
+                          decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(26)),
                           child: Icon(paused ? Icons.play_arrow_rounded : Icons.pause_rounded, size: 36, color: Colors.black),
                         ),
                 ),
@@ -7590,8 +7590,7 @@ class _SkipButton extends StatelessWidget {
         borderRadius: BorderRadius.circular(compact ? 22 : 26),
         child: Container(
           decoration: BoxDecoration(
-            color: hovered ? const Color(0xF51A1C26) : const Color(0xE6101118),
-            border: Border.all(color: Colors.white.withValues(alpha: hovered ? .28 : .14)),
+            color: hovered ? const Color(0xF51D1D20) : const Color(0xE6101118),
             borderRadius: BorderRadius.circular(compact ? 22 : 26),
           ),
           child: Stack(children: [
@@ -7679,7 +7678,7 @@ class _SwipeHud extends StatelessWidget {
     return Container(
       width: 200,
       padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 11),
-      decoration: BoxDecoration(color: Colors.black.withValues(alpha: .62), borderRadius: BorderRadius.circular(24)),
+      decoration: BoxDecoration(color: Colors.black.withValues(alpha: .62), borderRadius: BorderRadius.circular(30)),
       child: Row(children: [
         Icon(icon, size: 20, color: boosted ? VyseColors.accent : null),
         const SizedBox(width: 12),
@@ -8089,7 +8088,7 @@ class _MiniNextState extends State<_MiniNext> with SingleTickerProviderStateMixi
     onTap: widget.onPlay,
     builder: (context, hovered, _) => Container(
       padding: const EdgeInsets.fromLTRB(6, 5, 10, 5),
-      decoration: BoxDecoration(color: Colors.black.withValues(alpha: hovered ? .88 : .72), borderRadius: BorderRadius.circular(16)),
+      decoration: BoxDecoration(color: Colors.black.withValues(alpha: hovered ? .88 : .72), borderRadius: BorderRadius.circular(22)),
       child: Row(
         mainAxisSize: MainAxisSize.min,
         children: [

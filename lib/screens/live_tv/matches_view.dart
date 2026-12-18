@@ -14,6 +14,7 @@ import '../../widgets/media_rows.dart';
 import '../../widgets/page_scrollbar.dart';
 import '../../widgets/section_chrome.dart';
 import 'live_tv_pages.dart';
+import '../../widgets/ambient.dart';
 
 const _weekdays = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
 const _months = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
@@ -203,7 +204,7 @@ class _MatchPageState extends State<MatchPage> {
     final when = '${_weekdays[m.start.weekday - 1]} ${m.start.day} ${_months[m.start.month - 1]}  ·  ${hhmm(m.start)}';
 
     return ColoredBox(
-      color: VyseColors.bg,
+      color: Ambient.base(context),
       child: Stack(children: [
         const Positioned(top: -220, right: -160, child: PageGlow()),
         PageScrollbar(

@@ -179,7 +179,7 @@ Future<T?> _busy<T>(NavigatorState root, String text, Future<T> Function() work,
       child: Center(
         child: Material(
           color: VyseColors.surface,
-          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16), side: BorderSide(color: VyseColors.stroke)),
+          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(30)),
           child: Padding(
             padding: const EdgeInsets.fromLTRB(20, 16, 10, 16),
             child: Row(

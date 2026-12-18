@@ -23,6 +23,7 @@ import '../../widgets/common.dart';
 import '../../widgets/section_chrome.dart' show FilterChipPill, NetImage;
 import '../profile/profile_page.dart';
 import '../shell/shell.dart' show WindowBar;
+import '../../core/look.dart';
 
 /// The chapter reader: a chapter's text as clean prose in the theme and type you pick, a bar
 /// at the top (chapters, translation, settings) and one at the foot (where you are, the chapter
@@ -449,7 +450,7 @@ class _NovelReaderPageState extends State<NovelReaderPage> {
     if (clean.isEmpty) return;
     await showModalBottomSheet<void>(
       context: context,
-      backgroundColor: VyseColors.surface,
+      backgroundColor: VyseColors.surfaceHi,
       isScrollControlled: true,
       builder: (_) => _QuickTranslateSheet(text: clean),
     );
@@ -459,7 +460,7 @@ class _NovelReaderPageState extends State<NovelReaderPage> {
 
   Future<void> _openTranslationSheet() => showModalBottomSheet<void>(
     context: context,
-    backgroundColor: VyseColors.surface,
+    backgroundColor: VyseColors.surfaceHi,
     isScrollControlled: true,
     builder: (_) => _TranslationSheet(
       viewMode: _viewMode,
@@ -479,7 +480,7 @@ class _NovelReaderPageState extends State<NovelReaderPage> {
   Future<void> _openChapterSheet() async {
     final picked = await showModalBottomSheet<int>(
       context: context,
-      backgroundColor: VyseColors.surface,
+      backgroundColor: VyseColors.surfaceHi,
       isScrollControlled: true,
       builder: (_) => _ChapterSheet(chapters: widget.chapters, current: _chapterIndex),
     );
@@ -488,7 +489,7 @@ class _NovelReaderPageState extends State<NovelReaderPage> {
 
   Future<void> _openSettingsSheet() => showModalBottomSheet<void>(
     context: context,
-    backgroundColor: VyseColors.surface,
+    backgroundColor: VyseColors.surfaceHi,
     isScrollControlled: true,
     builder: (_) => const _ReaderSettingsSheet(),
   );
@@ -692,7 +693,6 @@ class _NovelReaderPageState extends State<NovelReaderPage> {
     padding: EdgeInsets.fromLTRB(10, top + 6, 10, 6),
     decoration: BoxDecoration(
       color: s.backgroundColor.withValues(alpha: .96),
-      border: Border(bottom: BorderSide(color: s.mutedColor.withValues(alpha: .16))),
     ),
     child: DpadRail(
       onEdge: _picture.toWindowBar,
@@ -730,7 +730,6 @@ class _NovelReaderPageState extends State<NovelReaderPage> {
     padding: EdgeInsets.fromLTRB(10, 4, 10, bottom + 8),
     decoration: BoxDecoration(
       color: s.backgroundColor.withValues(alpha: .96),
-      border: Border(top: BorderSide(color: s.mutedColor.withValues(alpha: .16))),
     ),
     child: Column(mainAxisSize: MainAxisSize.min, children: [
       if (!_loading && _error == null)
@@ -922,7 +921,7 @@ class _ChapterSheetState extends State<_ChapterSheet> {
                       duration: const Duration(milliseconds: 140),
                       padding: const EdgeInsets.symmetric(horizontal: 12),
                       decoration: BoxDecoration(
-                        borderRadius: BorderRadius.circular(10),
+                        borderRadius: BorderRadius.circular(14),
                         color: here ? VyseColors.accent.withValues(alpha: .14) : VyseColors.ink.withValues(alpha: hovered ? .08 : 0),
                       ),
                       child: Row(children: [
@@ -1096,8 +1095,8 @@ class _ThemeSwatch extends StatelessWidget {
       padding: const EdgeInsets.symmetric(vertical: 10),
       decoration: BoxDecoration(
         color: settings.backgroundColor,
-        borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: selected ? VyseColors.accent : (hovered ? VyseColors.strokeHi : VyseColors.stroke), width: selected ? 2 : 1),
+        borderRadius: BorderRadius.circular(16),
+        border: Border.all(color: selected ? VyseColors.accent : Colors.transparent, width: 2),
       ),
       child: Column(children: [
         Text('Aa', style: TextStyle(color: settings.textColor, fontSize: 17, fontWeight: FontWeight.w700)),
@@ -1172,7 +1171,7 @@ class _SwitchRow extends StatelessWidget {
       builder: (context, hovered, _) => AnimatedContainer(
         duration: const Duration(milliseconds: 140),
         padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 10),
-        decoration: BoxDecoration(borderRadius: BorderRadius.circular(10), color: VyseColors.ink.withValues(alpha: hovered ? .06 : 0)),
+        decoration: BoxDecoration(borderRadius: BorderRadius.circular(14), color: VyseColors.ink.withValues(alpha: hovered ? .06 : 0)),
         child: Row(children: [
           Expanded(
             child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
@@ -1188,7 +1187,7 @@ class _SwitchRow extends StatelessWidget {
             height: 26,
             padding: const EdgeInsets.all(3),
             alignment: value ? Alignment.centerRight : Alignment.centerLeft,
-            decoration: BoxDecoration(borderRadius: BorderRadius.circular(13), color: value ? VyseColors.accent : VyseColors.ink.withValues(alpha: .14)),
+            decoration: BoxDecoration(borderRadius: BorderRadius.circular(17), color: value ? VyseColors.accent : VyseColors.ink.withValues(alpha: .14)),
             child: Container(width: 20, height: 20, decoration: BoxDecoration(shape: BoxShape.circle, color: value ? VyseColors.onAccent : Colors.white)),
           ),
         ]),
@@ -1288,7 +1287,7 @@ class _TranslationSheetState extends State<_TranslationSheet> {
                         builder: (context, hovered, _) => AnimatedContainer(
                           duration: const Duration(milliseconds: 150),
                           padding: const EdgeInsets.fromLTRB(16, 10, 10, 10),
-                          decoration: BoxDecoration(color: VyseColors.ink.withValues(alpha: hovered ? .14 : .07), borderRadius: BorderRadius.circular(10)),
+                          decoration: BoxDecoration(color: VyseColors.ink.withValues(alpha: hovered ? .14 : .07), borderRadius: BorderRadius.circular(14)),
                           child: Row(mainAxisSize: MainAxisSize.min, children: [
                             Text(languageNameForCode(lang), style: const TextStyle(fontSize: 13.5, fontWeight: FontWeight.w700)),
                             const SizedBox(width: 6),
@@ -1361,8 +1360,8 @@ class _QuickTranslateSheetState extends State<_QuickTranslateSheet> {
     final ok = await showDialog<bool>(
       context: context,
       builder: (d) => AlertDialog(
-        backgroundColor: VyseColors.surface,
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+        backgroundColor: VyseColors.surfaceHi,
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(30)),
         title: const Text('Pin to the glossary', style: TextStyle(fontSize: 18, fontWeight: FontWeight.w800)),
         content: SizedBox(
           width: 360,
@@ -1463,7 +1462,7 @@ abstract final class _NovelBlockRenderer {
           out.add(Padding(
             padding: const EdgeInsets.symmetric(vertical: 12),
             child: ClipRRect(
-              borderRadius: BorderRadius.circular(10),
+              borderRadius: BorderRadius.circular(14),
               child: ConstrainedBox(
                 constraints: const BoxConstraints(maxHeight: 520),
                 child: NetImage(url: src, fit: BoxFit.contain, fallback: Icons.image_not_supported_rounded),
@@ -1487,7 +1486,7 @@ abstract final class _NovelBlockRenderer {
           margin: const EdgeInsets.only(bottom: 14),
           padding: const EdgeInsets.all(12),
           decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(8),
+            borderRadius: BorderRadius.circular(12),
             color: settings.mutedColor.withValues(alpha: .12),
           ),
           child: Text(b.text, style: baseStyle.copyWith(fontFamily: 'monospace', fontSize: settings.fontSize * 0.86)),
@@ -1558,7 +1557,7 @@ abstract final class _NovelBlockRenderer {
                     Container(
                       padding: const EdgeInsets.only(left: 10),
                       decoration: BoxDecoration(
-                        border: Border(left: BorderSide(color: VyseColors.accent.withValues(alpha: .45), width: 2)),
+                        color: Look.fill,
                       ),
                       child: buildStyledText(trans),
                     ),

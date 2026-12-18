@@ -234,7 +234,6 @@ class RadioMiniBar extends StatelessWidget {
       builder: (context, hovered, _) => Glass(
         radius: 16,
         opacity: .8,
-        borderColor: hovered ? VyseColors.strokeHi : VyseColors.stroke,
         child: SizedBox(
           height: 64,
           child: Padding(
@@ -353,7 +352,6 @@ class BookMiniBar extends StatelessWidget {
       builder: (context, hovered, _) => Glass(
         radius: 16,
         opacity: .8,
-        borderColor: hovered ? VyseColors.strokeHi : VyseColors.stroke,
         child: SizedBox(
           height: 64,
           child: Stack(children: [

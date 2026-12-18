@@ -64,7 +64,7 @@ class ChatLine {
 Future<String?> showChatMenu(BuildContext context, Offset at, List<(String, String, bool)> items) => showMenu<String>(
   context: context,
   color: VyseColors.surfaceHi,
-  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
   position: RelativeRect.fromLTRB(InterfaceScale.inApp(at).dx, InterfaceScale.inApp(at).dy, InterfaceScale.inApp(at).dx, InterfaceScale.inApp(at).dy),
   items: [
     for (final (value, label, danger) in items)
@@ -228,7 +228,6 @@ class PartyChatList extends StatelessWidget {
           padding: const EdgeInsets.fromLTRB(6, 0, 6, 6),
           decoration: BoxDecoration(
             color: replyGlow,
-            border: Border(left: BorderSide(color: VyseColors.accent, width: 3)),
           ),
           child: row,
         );
@@ -338,8 +337,7 @@ class PartyChatInput extends StatelessWidget {
           padding: const EdgeInsets.fromLTRB(14, 6, 6, 6),
           decoration: BoxDecoration(
             color: partyCard,
-            borderRadius: BorderRadius.circular(14),
-            border: Border.all(color: VyseColors.stroke),
+            borderRadius: BorderRadius.circular(18),
           ),
           child: Row(
             children: [
@@ -361,8 +359,7 @@ class PartyChatInput extends StatelessWidget {
       padding: const EdgeInsets.fromLTRB(14, 2, 4, 2),
       decoration: BoxDecoration(
         color: partyCard,
-        borderRadius: BorderRadius.circular(14),
-        border: Border.all(color: replying != null ? VyseColors.accent.withValues(alpha: .5) : VyseColors.stroke),
+        borderRadius: BorderRadius.circular(18),
       ),
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.end,

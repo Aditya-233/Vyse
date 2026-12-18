@@ -16,6 +16,7 @@ import '../../widgets/page_scrollbar.dart';
 import '../../widgets/section_chrome.dart';
 import 'servers_page.dart' show openServerItem;
 import 'server_widgets.dart';
+import '../../widgets/ambient.dart';
 
 typedef _Sort = ({String label, String field, LibrarySortDirection dir});
 
@@ -158,7 +159,7 @@ class _ServerLibraryPageState extends State<ServerLibraryPage> {
     final count = _total;
     final kindWord = widget.library.kind == MediaKind.show ? 'shows' : (widget.library.kind == MediaKind.movie ? 'films' : 'titles');
     return ColoredBox(
-      color: VyseColors.bg,
+      color: Ambient.base(context),
       child: Stack(children: [
         const Positioned(top: -220, right: -160, child: PageGlow()),
         PageScrollbar(

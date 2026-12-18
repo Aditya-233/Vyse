@@ -7,6 +7,7 @@
 import 'package:flutter/material.dart';
 
 import '../core/layout.dart' show Layout;
+import '../core/look.dart';
 import '../core/tv_theme.dart';
 import '../dpad/dpad_traversal.dart' show DpadRail;
 import '../dpad/focus_chrome.dart' show FocusRingTarget;
@@ -160,15 +161,14 @@ class TvButton extends StatelessWidget {
       focusNode: focusNode,
       autofocus: autofocus,
       railEntry: railEntry,
-      radius: BorderRadius.circular(wide ? 12 : h / 2),
+      radius: BorderRadius.circular(wide ? 16 : 14),
       height: h,
       scale: TvTheme.maybeOf(context)?.buttonScale,
       padding: EdgeInsets.symmetric(horizontal: wide ? 16 : (icon == null ? 20 : 16)),
-      container: outlined ? _clear : scheme.onSurface.withValues(alpha: wide ? .1 : .8),
+      container: scheme.onSurface.withValues(alpha: outlined ? .13 : (wide ? .1 : .86)),
       content: outlined || wide ? scheme.onSurface : scheme.surface,
       focusedContainer: scheme.onSurface,
       focusedContent: scheme.onInverseSurface,
-      restingBorder: outlined ? BorderSide(color: scheme.outline.withValues(alpha: .6)) : null,
       child: ConstrainedBox(
         constraints: BoxConstraints(minWidth: minWidth),
         child: Row(mainAxisSize: MainAxisSize.min, mainAxisAlignment: MainAxisAlignment.center, children: [
@@ -207,15 +207,14 @@ class TvIconButton extends StatelessWidget {
       onTap: onTap,
       focusNode: focusNode,
       tooltip: label,
-      radius: BorderRadius.circular(size / 2),
+      radius: BorderRadius.circular(size * .35),
       width: size,
       height: size,
       scale: TvTheme.maybeOf(context)?.buttonScale,
-      container: outlined ? _clear : scheme.surfaceContainerHighest.withValues(alpha: .8),
+      container: scheme.onSurface.withValues(alpha: outlined ? .13 : .2),
       content: scheme.onSurface,
       focusedContainer: scheme.onSurface,
       focusedContent: scheme.onInverseSurface,
-      restingBorder: outlined ? BorderSide(color: scheme.outline.withValues(alpha: .6)) : null,
       child: Center(child: Icon(icon, size: size * .5)),
     );
   }
@@ -261,7 +260,7 @@ class TvCard extends StatelessWidget {
   final FocusNode? focusNode;
   final bool autofocus;
 
-  static const radius = BorderRadius.all(Radius.circular(12));
+  static const radius = BorderRadius.all(Radius.circular(16));
 
   @override
   Widget build(BuildContext context) {
@@ -287,7 +286,7 @@ class TvCard extends StatelessWidget {
         autofocus: autofocus,
         focusScale: TvTheme.maybeOf(context)?.cardScale ?? 1.1,
         focusGlow: false,
-        focusRadius: 12,
+        focusRadius: 16,
         builder: (context, focused, pressed) => words.isEmpty
             ? frame
             : below
@@ -358,7 +357,7 @@ class TvListItem extends StatelessWidget {
       focusNode: focusNode,
       autofocus: autofocus,
       autofocusFallback: autofocusFallback,
-      radius: BorderRadius.circular(8),
+      radius: BorderRadius.circular(16),
       height: h,
       scale: TvTheme.maybeOf(context)?.listScale,
       padding: const EdgeInsets.symmetric(horizontal: 16),
@@ -397,12 +396,11 @@ class TvChip extends StatelessWidget {
       // (TV M3's chips keep their size under focus: the light fill says it, and a long chip
       // grown by a tenth would cover its neighbours)
       scale: 1,
-      radius: BorderRadius.circular(8),
+      radius: BorderRadius.circular(12),
       height: 32,
       padding: const EdgeInsets.symmetric(horizontal: 12),
-      container: selected ? scheme.secondaryContainer : _clear,
-      content: selected ? scheme.onSecondaryContainer : scheme.onSurfaceVariant,
-      restingBorder: selected ? null : BorderSide(color: scheme.outline.withValues(alpha: .5)),
+      container: scheme.onSurface.withValues(alpha: selected ? .22 : .09),
+      content: selected ? scheme.onSurface : scheme.onSurfaceVariant,
       child: Row(mainAxisSize: MainAxisSize.min, children: [
         if (selected || icon != null) ...[Icon(selected ? Icons.check_rounded : icon, size: 18), const SizedBox(width: 8)],
         Text(label, style: _shape(Theme.of(context).textTheme.labelLarge)),
@@ -522,13 +520,15 @@ Widget tvRailEntry(
         final fg = focused ? scheme.onInverseSurface : (selected ? scheme.onSurface : scheme.onSurfaceVariant);
         return SizedBox(
           height: height,
-          child: Center(
+          child: Stack(children: [
+           if (selected && !focused) const Positioned(left: 0, top: 0, bottom: 0, child: Center(child: Visor(axis: Axis.vertical, thickness: 4))),
+           Center(
             child: AnimatedContainer(
               duration: TvTheme.colourChange,
               height: pill,
               margin: const EdgeInsets.symmetric(horizontal: 12),
               decoration: BoxDecoration(
-                color: focused ? scheme.inverseSurface : (selected ? scheme.secondaryContainer : _clear),
+                color: focused ? scheme.inverseSurface : _clear,
                 borderRadius: BorderRadius.circular(pill / 2),
               ),
               child: Row(children: [
@@ -549,6 +549,7 @@ Widget tvRailEntry(
               ]),
             ),
           ),
+          ]),
         );
       },
     );

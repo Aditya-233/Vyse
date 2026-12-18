@@ -24,6 +24,7 @@ import '../../widgets/section_chrome.dart';
 import 'manga_details_page.dart';
 import 'manga_reader_page.dart';
 import 'manga_sources_page.dart';
+import '../../widgets/ambient.dart';
 
 Future<void> openManga(
   BuildContext context,
@@ -268,7 +269,7 @@ class _MangaPageState extends State<MangaPage> {
     final genres = activeShelf?.genres ?? const <String>[];
 
     return ColoredBox(
-      color: VyseColors.bg,
+      color: Ambient.base(context),
       child: Stack(children: [
         const Positioned(top: -220, right: -160, child: PageGlow()),
         PageScrollbar(
@@ -709,7 +710,7 @@ class _SeeAll extends StatelessWidget {
           label: 'See all',
           onTap: () => Navigator.of(context).push(ShellRoute(child: open())),
           builder: (hovered) => ColoredBox(
-            color: hovered ? VyseColors.surfaceHi : const Color(0xFF0D0F18),
+            color: hovered ? VyseColors.surfaceHi : const Color(0xFF0D0D0F),
             child: Column(
               mainAxisAlignment: MainAxisAlignment.center,
               children: [

@@ -19,6 +19,7 @@ import '../../widgets/section_chrome.dart';
 import 'match_widgets.dart';
 import 'iptv_video.dart';
 import 'live_tv_player_page.dart';
+import '../../widgets/ambient.dart';
 
 /// Shared scaffold: glow, header, a toolbar row, then the page's slivers.
 class _LivePage extends StatelessWidget {
@@ -33,7 +34,7 @@ class _LivePage extends StatelessWidget {
     final phone = Layout.isPhone(context);
     final top = Layout.topChrome(context) + (phone ? 12 : 30);
     return ColoredBox(
-      color: VyseColors.bg,
+      color: Ambient.base(context),
       child: Stack(children: [
         const Positioned(top: -220, right: -160, child: PageGlow()),
         PageScrollbar(
@@ -250,7 +251,7 @@ class _MatchGuide extends StatelessWidget {
     }
     return Container(
       padding: const EdgeInsets.fromLTRB(16, 14, 16, 14),
-      decoration: BoxDecoration(color: VyseColors.bg, borderRadius: BorderRadius.circular(12)),
+      decoration: BoxDecoration(color: VyseColors.bg, borderRadius: BorderRadius.circular(16)),
       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
         Row(children: [
           if (m.leagueLogo != null) ...[TeamBadge(url: m.leagueLogo, size: 18), const SizedBox(width: 8)],
@@ -306,7 +307,7 @@ class _HitRow extends StatelessWidget {
           duration: const Duration(milliseconds: 150),
           padding: const EdgeInsets.fromLTRB(12, 10, 6, 10),
           decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(12),
+            borderRadius: BorderRadius.circular(16),
             color: VyseColors.ink.withValues(alpha: hovered ? .06 : 0),
           ),
           child: Row(children: [
@@ -314,7 +315,7 @@ class _HitRow extends StatelessWidget {
               width: 56,
               height: 38,
               padding: const EdgeInsets.all(4),
-              decoration: BoxDecoration(color: VyseColors.surfaceHi, borderRadius: BorderRadius.circular(7)),
+              decoration: BoxDecoration(color: VyseColors.surfaceHi, borderRadius: BorderRadius.circular(11)),
               // (decoded as small as it is shown: a channel's page lists a logo for every source
               // found, and a provider's logo can be thousands of pixels wide)
               child: NetImage(url: hit.stream.icon, fit: BoxFit.contain, fallback: Icons.live_tv_rounded, decodeWidth: NetImage.decodeWidthFor(context, 48)),
@@ -447,12 +448,12 @@ class _EpisodeRow extends StatelessWidget {
             duration: const Duration(milliseconds: 150),
             padding: const EdgeInsets.all(10),
             decoration: BoxDecoration(
-              borderRadius: BorderRadius.circular(12),
+              borderRadius: BorderRadius.circular(16),
               color: VyseColors.ink.withValues(alpha: hovered ? .06 : 0),
             ),
             child: Row(children: [
               ClipRRect(
-                borderRadius: BorderRadius.circular(8),
+                borderRadius: BorderRadius.circular(12),
                 child: SizedBox(
                   width: 112,
                   height: 64,

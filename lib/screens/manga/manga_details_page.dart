@@ -8,7 +8,6 @@ import 'package:flutter/services.dart';
 import '../../core/layout.dart';
 import '../../core/nav.dart';
 import '../../core/theme.dart';
-import '../../core/lean.dart';
 import '../../data/manga/manga_library.dart';
 import '../../core/nav_sections.dart' show NavLayout;
 import '../../data/downloads/downloads.dart' show DownloadKind, DownloadState, Downloads;
@@ -27,6 +26,8 @@ import '../../widgets/section_chrome.dart';
 import 'manga_page.dart';
 import 'manga_download_page.dart';
 import 'manga_reader_page.dart';
+import '../../widgets/ambient.dart';
+import '../../core/look.dart';
 
 /// A series, built like the movie Details page: the cover blown up and blurred as a full-screen
 /// backdrop, cover + facts + actions over it, then every chapter as a grid of flat tiles.
@@ -114,7 +115,7 @@ class _MangaDetailsPageState extends State<MangaDetailsPage> {
   Future<void> _openMirrorPicker() async {
     await showModalBottomSheet<void>(
       context: context,
-      backgroundColor: VyseColors.surface,
+      backgroundColor: VyseColors.surfaceHi,
       isScrollControlled: true,
       builder: (_) => _MangaMirrorSearchSheet(
         canonical: widget.manga,
@@ -179,9 +180,9 @@ class _MangaDetailsPageState extends State<MangaDetailsPage> {
           if (e.buttons & kBackMouseButton != 0) _back();
         },
         child: ColoredBox(
-          color: VyseColors.bg,
+          color: Ambient.base(context),
           child: Stack(children: [
-            Positioned.fill(child: _Backdrop(url: m.cover, scroll: _scroll)),
+            Positioned.fill(child: LitBy(art: m.cover, child: const SizedBox.expand())),
             PageScrollbar(
               controller: _scroll,
               child: CustomScrollView(controller: _scroll, slivers: [
@@ -207,8 +208,7 @@ class _MangaDetailsPageState extends State<MangaDetailsPage> {
         width: w,
         height: w * 1.5,
         decoration: BoxDecoration(
-          borderRadius: BorderRadius.circular(10),
-          boxShadow: [BoxShadow(color: Colors.black.withValues(alpha: .55), blurRadius: 30, offset: const Offset(0, 14))],
+          borderRadius: BorderRadius.circular(14),
         ),
         clipBehavior: Clip.antiAlias,
         child: Hero(
@@ -236,7 +236,7 @@ class _MangaDetailsPageState extends State<MangaDetailsPage> {
     return FadeSlideIn(
       offset: 14,
       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-        Text(m.title, style: TextStyle(fontSize: phone ? 28 : 44, fontWeight: FontWeight.w800, letterSpacing: -1.3, height: 1.04)),
+        Text(m.title, style: Look.display(phone ? 34 : 50)),
         const SizedBox(height: 10),
         Text.rich(
           TextSpan(children: [
@@ -449,48 +449,6 @@ class _MangaDetailsPageState extends State<MangaDetailsPage> {
   );
 }
 
-/// Full-screen backdrop, same recipe as the movie Details page: even dim, a heavier left side
-/// behind the text, a melt into the page at the bottom, and more dark as you scroll.
-class _Backdrop extends StatelessWidget {
-  const _Backdrop({required this.url, required this.scroll});
-  final String? url;
-  final ScrollController scroll;
-
-  @override
-  Widget build(BuildContext context) {
-    final bg = VyseColors.bg;
-    return Stack(fit: StackFit.expand, children: [
-      // Lean (a TV): the cover as a wash of its colours, dim and all, in one draw. A live blur
-      // is an off-screen copy of the screen blurred again for every frame (ArtWash).
-      if (Lean.on)
-        ScrollVeil(scroll: scroll, base: .58, builder: (context, dim) => ArtWash(url: url, sigma: 36, filter: ArtWash.veil(dim)))
-      else ...[
-        if (url != null)
-          ClipRect(
-            child: ImageFiltered(
-              imageFilter: ImageFilter.blur(sigmaX: 36, sigmaY: 36, tileMode: TileMode.clamp),
-              child: Transform.scale(scale: 1.15, child: NetImage(url: url)),
-            ),
-          ),
-        ColoredBox(color: bg.withValues(alpha: .58)),
-      ],
-      // (each laid only as far as it reaches: Scrim)
-      Scrim.left(alphas: [.75, .2, 0], stops: [0, .45, .8]),
-      Scrim.bottom(alphas: [1, .6, 0], stops: [0, .3, .65]),
-      // (lean: the wash's own veil deepens with the scroll instead, ScrollVeil)
-      if (!Lean.on)
-        IgnorePointer(
-        child: ListenableBuilder(
-          listenable: scroll,
-          builder: (context, _) {
-            final t = scroll.hasClients ? (scroll.offset / 500).clamp(0.0, 1.0) : 0.0;
-            return ColoredBox(color: bg.withValues(alpha: .55 * t));
-          },
-        ),
-      ),
-    ]);
-  }
-}
 
 /// One chapter: a flat tile with the white hover outline. Read chapters dim; the one you're on
 /// carries an amber edge.
@@ -632,7 +590,7 @@ class _MangaMirrorSearchSheetState extends State<_MangaMirrorSearchSheet> {
                       final exact = titlesMatch(m.title, widget.canonical.title);
                       return ListTile(
                         leading: ClipRRect(
-                          borderRadius: BorderRadius.circular(6),
+                          borderRadius: BorderRadius.circular(10),
                           child: SizedBox(
                             width: 40,
                             height: 56,

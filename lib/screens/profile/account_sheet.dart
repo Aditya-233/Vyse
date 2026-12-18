@@ -16,7 +16,7 @@ Future<void> showAccountSheet(BuildContext context, {bool register = false, bool
       context: context,
       isScrollControlled: true,
       useSafeArea: true,
-      backgroundColor: VyseColors.bg,
+      backgroundColor: VyseColors.surfaceHi,
       shape: const RoundedRectangleBorder(borderRadius: BorderRadius.vertical(top: Radius.circular(22))),
       builder: (context) => Padding(
         padding: EdgeInsets.only(bottom: MediaQuery.viewInsetsOf(context).bottom),
@@ -28,11 +28,10 @@ Future<void> showAccountSheet(BuildContext context, {bool register = false, bool
     context: context,
     barrierColor: Colors.black.withValues(alpha: .65),
     builder: (context) => Dialog(
-      backgroundColor: VyseColors.bg,
+      backgroundColor: VyseColors.surfaceHi,
       insetPadding: const EdgeInsets.all(24),
       shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(22),
-        side: BorderSide(color: VyseColors.stroke),
+        borderRadius: BorderRadius.circular(28),
       ),
       clipBehavior: Clip.antiAlias,
       child: ConstrainedBox(
@@ -278,9 +277,8 @@ class _AccountFormState extends State<_AccountForm> {
                 width: 42,
                 height: 42,
                 decoration: BoxDecoration(
-                  borderRadius: BorderRadius.circular(13),
-                  gradient: LinearGradient(colors: [VyseColors.accent, VyseColors.accent.withValues(alpha: .55)]),
-                  boxShadow: [BoxShadow(color: VyseColors.accent.withValues(alpha: .35), blurRadius: 16)],
+                  borderRadius: BorderRadius.circular(17),
+                  color: VyseColors.accent,
                 ),
                 child: const Icon(Icons.person_rounded, color: Colors.black),
               ),
@@ -442,9 +440,8 @@ class _AccountFormState extends State<_AccountForm> {
                     margin: const EdgeInsets.only(top: 14),
                     padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
                     decoration: BoxDecoration(
-                      borderRadius: BorderRadius.circular(12),
+                      borderRadius: BorderRadius.circular(16),
                       color: const Color(0xFFFF4D4F).withValues(alpha: .12),
-                      border: Border.all(color: const Color(0xFFFF4D4F).withValues(alpha: .3)),
                     ),
                     child: Row(
                       children: [
@@ -511,7 +508,7 @@ class _ModeSwitch extends StatelessWidget {
   Widget build(BuildContext context) => Container(
     height: 44,
     padding: const EdgeInsets.all(4),
-    decoration: BoxDecoration(color: VyseColors.ink.withValues(alpha: .05), borderRadius: BorderRadius.circular(14)),
+    decoration: BoxDecoration(color: VyseColors.ink.withValues(alpha: .05), borderRadius: BorderRadius.circular(18)),
     child: LayoutBuilder(
       builder: (context, c) => Stack(
         children: [
@@ -521,7 +518,7 @@ class _ModeSwitch extends StatelessWidget {
             alignment: register ? Alignment.centerRight : Alignment.centerLeft,
             child: Container(
               width: c.maxWidth / 2,
-              decoration: BoxDecoration(color: VyseColors.ink.withValues(alpha: .14), borderRadius: BorderRadius.circular(10)),
+              decoration: BoxDecoration(color: VyseColors.ink.withValues(alpha: .14), borderRadius: BorderRadius.circular(14)),
             ),
           ),
           Row(
@@ -624,11 +621,11 @@ class _Field extends StatelessWidget {
           fillColor: VyseColors.ink.withValues(alpha: .05),
           contentPadding: const EdgeInsets.symmetric(vertical: 14),
           enabledBorder: OutlineInputBorder(
-            borderRadius: BorderRadius.circular(14),
+            borderRadius: BorderRadius.circular(18),
             borderSide: BorderSide(color: VyseColors.ink.withValues(alpha: .06)),
           ),
           focusedBorder: OutlineInputBorder(
-            borderRadius: BorderRadius.circular(14),
+            borderRadius: BorderRadius.circular(18),
             borderSide: BorderSide(color: VyseColors.accent.withValues(alpha: .7), width: 1.5),
           ),
         ),
@@ -655,9 +652,8 @@ class _Submit extends StatelessWidget {
         height: 50,
         alignment: Alignment.center,
         decoration: BoxDecoration(
-          borderRadius: BorderRadius.circular(14),
+          borderRadius: BorderRadius.circular(18),
           color: enabled || busy ? (hovered ? Colors.white : VyseColors.ink.withValues(alpha: .93)) : VyseColors.ink.withValues(alpha: .1),
-          boxShadow: [if (enabled && hovered) BoxShadow(color: VyseColors.ink.withValues(alpha: .2), blurRadius: 18)],
         ),
         child: busy
             ? const SizedBox.square(dimension: 20, child: CircularProgressIndicator(strokeWidth: 2.4, color: Colors.black))

@@ -5,7 +5,6 @@ import 'package:flutter/material.dart';
 import '../../core/accent.dart';
 import '../../core/layout.dart';
 import '../../core/theme.dart';
-import '../../core/lean.dart';
 import '../../data/music/music_library.dart';
 import '../../data/music/yt_music.dart';
 import '../../data/music/music_player.dart';
@@ -18,6 +17,8 @@ import '../../widgets/track_selection.dart';
 import '../../widgets/section_chrome.dart';
 import 'music_detail_pages.dart' show playSongs, playTracks;
 import 'music_pages.dart';
+import '../../core/look.dart';
+import '../../widgets/ambient.dart';
 
 // ───────────────────────── page frame ─────────────────────────
 
@@ -54,9 +55,9 @@ class _MusicPageFrameState extends State<MusicPageFrame> {
     return TrackSelectionHost(
       child: Builder(
         builder: (context) => Material(
-          color: VyseColors.bg,
+          color: Ambient.base(context),
           child: Stack(children: [
-            Positioned.fill(child: MusicBackdrop(url: widget.art, scroll: _scroll)),
+            Positioned.fill(child: LitBy(art: widget.art, child: const SizedBox.expand())),
             PageScrollbar(
               controller: _scroll,
               child: CustomScrollView(controller: _scroll, slivers: [
@@ -94,7 +95,7 @@ class MusicTitle extends StatelessWidget {
   Widget build(BuildContext context) => Row(crossAxisAlignment: CrossAxisAlignment.end, children: [
     Expanded(
       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-        Text(title, style: TextStyle(fontSize: Layout.isPhone(context) ? 28 : 36, fontWeight: FontWeight.w800, letterSpacing: -1.2, height: 1.1)),
+        Text(title, style: Look.display(Layout.isPhone(context) ? 34 : 44)),
         if (subtitle != null) ...[
           const SizedBox(height: 6),
           Text(subtitle!, style: TextStyle(fontSize: 13.5, color: VyseColors.textDim)),
@@ -105,54 +106,6 @@ class MusicTitle extends StatelessWidget {
   ]);
 }
 
-/// The artwork blurred and muted under the page, fading to the background as you scroll.
-class MusicBackdrop extends StatelessWidget {
-  const MusicBackdrop({super.key, required this.url, required this.scroll});
-  final String? url;
-  final ScrollController scroll;
-
-  static const _muteM = <double>[
-    .62, .31, .07, 0, 0, //
-    .16, .77, .07, 0, 0, //
-    .16, .31, .53, 0, 0, //
-    0, 0, 0, 1, 0,
-  ];
-  static const _mute = ColorFilter.matrix(_muteM);
-
-  @override
-  Widget build(BuildContext context) {
-    final bg = VyseColors.bg;
-    return IgnorePointer(
-      child: Stack(fit: StackFit.expand, children: [
-        // Lean (a TV): the artwork as a wash of its colours, muted and dimmed in the same draw.
-        // A live blur is an off-screen copy of the screen blurred again for every frame (ArtWash).
-        if (Lean.on)
-          ScrollVeil(scroll: scroll, base: .7, builder: (context, dim) => ArtWash(url: url, sigma: 50, filter: ArtWash.matrixThenVeil(_muteM, dim)))
-        else ...[
-          if (url != null && url!.isNotEmpty)
-            ClipRect(
-              child: ImageFiltered(
-                imageFilter: ImageFilter.blur(sigmaX: 50, sigmaY: 50, tileMode: TileMode.clamp),
-                child: ColorFiltered(colorFilter: _mute, child: Transform.scale(scale: 1.2, child: NetImage(url: url))),
-              ),
-            ),
-          ColoredBox(color: bg.withValues(alpha: .7)),
-        ],
-        // (laid only as far as it reaches: Scrim)
-        Scrim.bottom(alphas: [1, .6, 0], stops: [0, .35, .7]),
-        // (lean: the wash's own veil deepens with the scroll instead, ScrollVeil)
-        if (!Lean.on)
-          ListenableBuilder(
-          listenable: scroll,
-          builder: (context, _) {
-            final t = scroll.hasClients ? (scroll.offset / 500).clamp(0.0, 1.0) : 0.0;
-            return ColoredBox(color: bg.withValues(alpha: .55 * t));
-          },
-        ),
-      ]),
-    );
-  }
-}
 
 /// The top of an album, playlist or artist page: artwork, what it is, its name, a line about it,
 /// and its buttons.
@@ -183,8 +136,7 @@ class MusicHero extends StatelessWidget {
               height: size,
               decoration: BoxDecoration(
                 shape: round ? BoxShape.circle : BoxShape.rectangle,
-                borderRadius: round ? null : BorderRadius.circular(12),
-                boxShadow: [BoxShadow(color: Colors.black.withValues(alpha: .55), blurRadius: 34, offset: const Offset(0, 16))],
+                borderRadius: round ? null : BorderRadius.circular(16),
               ),
               clipBehavior: Clip.antiAlias,
               child: art,
@@ -199,7 +151,7 @@ class MusicHero extends StatelessWidget {
               child: Column(
                 crossAxisAlignment: phone ? CrossAxisAlignment.center : CrossAxisAlignment.start,
                 children: [
-                  Text(kind.toUpperCase(), style: TextStyle(fontSize: 11, fontWeight: FontWeight.w800, letterSpacing: 1.2, color: accentOf(context))),
+                  Text(kind, style: TextStyle(fontSize: 11, fontWeight: FontWeight.w800, letterSpacing: 1.2, color: accentOf(context))),
                   const SizedBox(height: 8),
                   Text(
                     title,
@@ -281,7 +233,6 @@ class RoundAction extends StatelessWidget {
         decoration: BoxDecoration(
           shape: BoxShape.circle,
           color: on ? accentOf(context).withValues(alpha: .16) : VyseColors.ink.withValues(alpha: hovered ? .14 : .08),
-          border: Border.all(color: on ? accentOf(context).withValues(alpha: .5) : VyseColors.stroke),
         ),
         child: Icon(icon, size: 20, color: on ? accentOf(context) : VyseColors.text),
       ),
@@ -310,7 +261,6 @@ class MusicChips<T> extends StatelessWidget {
             decoration: BoxDecoration(
               borderRadius: BorderRadius.circular(99),
               color: v == value ? accentOf(context) : VyseColors.ink.withValues(alpha: hovered ? .12 : .07),
-              border: Border.all(color: v == value ? accentOf(context) : VyseColors.stroke),
             ),
             child: Text(
               label,
@@ -385,7 +335,7 @@ class PlaylistArt extends StatelessWidget {
       child = NetImage(url: covers.first, fallback: Icons.queue_music_rounded);
     } else {
       child = DecoratedBox(
-        decoration: BoxDecoration(gradient: LinearGradient(colors: [Color(0xFF2B2F52), Color(0xFF151829)], begin: Alignment.topLeft, end: Alignment.bottomRight)),
+        decoration: BoxDecoration(color: Color(0xFF1D1D20)),
         child: Center(child: Icon(Icons.queue_music_rounded, size: 40, color: VyseColors.textDim)),
       );
     }
@@ -451,8 +401,8 @@ class _PlaylistPicker extends StatelessWidget {
   Widget build(BuildContext context) {
     final lists = MusicLibrary.playlists;
     return Dialog(
-      backgroundColor: VyseColors.bg,
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20), side: BorderSide(color: VyseColors.stroke)),
+      backgroundColor: VyseColors.surfaceHi,
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(30)),
       child: ConstrainedBox(
         constraints: const BoxConstraints(maxWidth: 420, maxHeight: 560),
         child: Column(
@@ -471,7 +421,7 @@ class _PlaylistPicker extends StatelessWidget {
               leading: Container(
                 width: 46,
                 height: 46,
-                decoration: BoxDecoration(borderRadius: BorderRadius.circular(9), color: accentOf(context).withValues(alpha: .15), border: Border.all(color: accentOf(context).withValues(alpha: .4))),
+                decoration: BoxDecoration(borderRadius: BorderRadius.circular(13), color: accentOf(context).withValues(alpha: .15)),
                 child: Icon(Icons.add_rounded, color: accentOf(context)),
               ),
               title: 'New playlist',
@@ -514,7 +464,7 @@ class _PickRow extends StatelessWidget {
       duration: const Duration(milliseconds: 140),
       margin: const EdgeInsets.symmetric(horizontal: 10, vertical: 2),
       padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
-      decoration: BoxDecoration(borderRadius: BorderRadius.circular(12), color: VyseColors.ink.withValues(alpha: hovered ? .07 : 0)),
+      decoration: BoxDecoration(borderRadius: BorderRadius.circular(16), color: VyseColors.ink.withValues(alpha: hovered ? .07 : 0)),
       child: Row(children: [
         leading,
         const SizedBox(width: 14),
@@ -585,15 +535,15 @@ class _PlaylistEditorState extends State<_PlaylistEditor> {
     filled: true,
     fillColor: VyseColors.ink.withValues(alpha: .05),
     contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
-    border: OutlineInputBorder(borderRadius: BorderRadius.circular(12), borderSide: BorderSide(color: VyseColors.stroke)),
-    enabledBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(12), borderSide: BorderSide(color: VyseColors.stroke)),
-    focusedBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(12), borderSide: BorderSide(color: accentOf(context))),
+    border: OutlineInputBorder(borderRadius: BorderRadius.circular(16), borderSide: BorderSide(color: VyseColors.stroke)),
+    enabledBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(16), borderSide: BorderSide(color: VyseColors.stroke)),
+    focusedBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(16), borderSide: BorderSide(color: accentOf(context))),
   );
 
   @override
   Widget build(BuildContext context) => AlertDialog(
-    backgroundColor: VyseColors.bg,
-    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20), side: BorderSide(color: VyseColors.stroke)),
+    backgroundColor: VyseColors.surfaceHi,
+    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(30)),
     title: Text(widget.existing == null ? 'New playlist' : 'Edit playlist', style: const TextStyle(fontWeight: FontWeight.w800)),
     content: SizedBox(
       width: 400,
@@ -738,7 +688,7 @@ class YtArtistCard extends StatelessWidget {
               duration: const Duration(milliseconds: 180),
               decoration: BoxDecoration(
                 shape: BoxShape.circle,
-                border: Border.all(color: hovered ? Colors.white : VyseColors.ink.withValues(alpha: .06), width: hovered ? 2 : 1),
+                color: Look.fill,
               ),
               child: Artwork(url: sizedArt(item.thumb, 400), circle: true),
             ),

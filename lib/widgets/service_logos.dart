@@ -60,10 +60,6 @@ class ServiceLogo extends StatelessWidget {
       decoration: BoxDecoration(
         borderRadius: BorderRadius.circular(size * .28),
         gradient: LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight, colors: s.tile),
-        border: Border.all(color: Colors.white.withValues(alpha: .09), width: size > 30 ? 1 : .6),
-        boxShadow: [
-          if (glow) BoxShadow(color: s.accent.withValues(alpha: .32), blurRadius: size * .45, offset: Offset(0, size * .1)),
-        ],
       ),
       child: mark,
     );

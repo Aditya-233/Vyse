@@ -23,6 +23,8 @@ import 'music_pages.dart';
 import 'music_shell.dart' show MusicShellScope;
 import 'music_ui.dart';
 import 'playlist_import.dart';
+import '../../widgets/ambient.dart';
+import '../../core/look.dart';
 
 /// Music tab, from YouTube Music. Idle: made for you, your library at a glance, what you played,
 /// then YouTube Music's own home. Typing: everything for the query, or one kind of it.
@@ -111,7 +113,7 @@ class _MusicPageState extends State<MusicPage> {
     final scope = widget.embedded ? MusicShellScope.of(context) : null;
     if (scope != null) {
       return ColoredBox(
-        color: VyseColors.bg,
+        color: Ambient.base(context),
         child: ValueListenableBuilder<String>(
           valueListenable: scope.query,
           builder: (context, q, _) => PageScrollbar(
@@ -131,7 +133,7 @@ class _MusicPageState extends State<MusicPage> {
     final top = Layout.topChrome(context) + (phone ? 12 : 34);
 
     return ColoredBox(
-      color: VyseColors.bg,
+      color: Ambient.base(context),
       child: Stack(children: [
         const Positioned(top: -220, right: -160, child: PageGlow()),
         PageScrollbar(
@@ -182,7 +184,6 @@ class _MusicPageState extends State<MusicPage> {
                           decoration: BoxDecoration(
                             borderRadius: BorderRadius.circular(99),
                             color: VyseColors.ink.withValues(alpha: hovered ? .12 : .06),
-                            border: Border.all(color: VyseColors.stroke),
                           ),
                           child: Row(mainAxisSize: MainAxisSize.min, children: [
                             Icon(Icons.north_west_rounded, size: 13, color: VyseColors.textFaint),
@@ -276,9 +277,8 @@ class _Chip extends StatelessWidget {
       padding: const EdgeInsets.symmetric(horizontal: 15),
       alignment: Alignment.center,
       decoration: BoxDecoration(
-        borderRadius: BorderRadius.circular(10),
+        borderRadius: BorderRadius.circular(14),
         color: VyseColors.ink.withValues(alpha: hovered ? .14 : .07),
-        border: Border.all(color: VyseColors.stroke),
       ),
       child: Row(mainAxisSize: MainAxisSize.min, children: [
         if (icon != null) ...[Icon(icon, size: 15, color: VyseColors.textDim), const SizedBox(width: 6)],
@@ -367,7 +367,7 @@ class _MadeForYouState extends State<_MadeForYou> with SingleTickerProviderState
       Padding(
         padding: EdgeInsets.fromLTRB(Layout.inset(context), 0, pageRight(context), 8),
         child: Row(children: [
-          Expanded(child: Text('Made for you', style: TextStyle(fontSize: phone ? 26 : 34, fontWeight: FontWeight.w800, letterSpacing: -1.1))),
+          Expanded(child: Text('Made for you', style: Look.display(phone ? 34 : 44))),
           if (!phone && picks.isNotEmpty) ...[
             _Arrow(icon: Icons.chevron_left_rounded, onTap: () => _go(_pos.value - 1)),
             const SizedBox(width: 8),
@@ -454,7 +454,7 @@ class _Arrow extends StatelessWidget {
     builder: (context, hovered, _) => Container(
       width: 36,
       height: 36,
-      decoration: BoxDecoration(shape: BoxShape.circle, color: VyseColors.ink.withValues(alpha: hovered ? .16 : .08), border: Border.all(color: VyseColors.stroke)),
+      decoration: BoxDecoration(shape: BoxShape.circle, color: VyseColors.ink.withValues(alpha: hovered ? .16 : .08)),
       child: Icon(icon, size: 22),
     ),
   );
@@ -473,8 +473,7 @@ class _DeckCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) => DecoratedBox(
     decoration: BoxDecoration(
-      borderRadius: BorderRadius.circular(14),
-      boxShadow: [BoxShadow(color: Colors.black.withValues(alpha: .55), blurRadius: 26, offset: const Offset(0, 12))],
+      borderRadius: BorderRadius.circular(18),
     ),
     child: OutlineCard(
       label: title,
@@ -486,7 +485,7 @@ class _DeckCard extends StatelessWidget {
           duration: const Duration(milliseconds: 600),
           curve: Curves.easeOutCubic,
           child: art == null
-              ? const DecoratedBox(decoration: BoxDecoration(gradient: LinearGradient(colors: [Color(0xFF3A2A6E), Color(0xFF151829)])))
+              ? const DecoratedBox(decoration: BoxDecoration(color: Color(0xFF1D1D20)))
               : NetImage(url: art, fallback: Icons.queue_music_rounded),
         ),
         DecoratedBox(
@@ -506,8 +505,7 @@ class _DeckCard extends StatelessWidget {
               height: 58,
               decoration: BoxDecoration(
                 shape: BoxShape.circle,
-                gradient: LinearGradient(colors: [accentOf(context), accentHotOf(context)]),
-                boxShadow: [BoxShadow(color: accentHotOf(context).withValues(alpha: .55), blurRadius: 22, offset: const Offset(0, 6))],
+                color: accentOf(context),
               ),
               child: Icon(Icons.shuffle_rounded, color: onAccentOf(context), size: 28),
             ),
@@ -571,15 +569,14 @@ class _QuickTiles extends StatelessWidget {
                       duration: const Duration(milliseconds: 160),
                       padding: const EdgeInsets.all(14),
                       decoration: BoxDecoration(
-                        borderRadius: BorderRadius.circular(14),
+                        borderRadius: BorderRadius.circular(18),
                         color: VyseColors.ink.withValues(alpha: hovered ? .09 : .05),
-                        border: Border.all(color: hovered ? VyseColors.strokeHi : VyseColors.stroke),
                       ),
                       child: Row(children: [
                         Container(
                           width: 40,
                           height: 40,
-                          decoration: BoxDecoration(borderRadius: BorderRadius.circular(11), color: accentOf(context).withValues(alpha: .14)),
+                          decoration: BoxDecoration(borderRadius: BorderRadius.circular(15), color: accentOf(context).withValues(alpha: .14)),
                           child: Icon(icon, size: 20, color: accentOf(context)),
                         ),
                         const SizedBox(width: 12),
@@ -656,14 +653,14 @@ class _RecentTile extends StatelessWidget {
               duration: const Duration(milliseconds: 140),
               height: 62,
               padding: const EdgeInsets.symmetric(horizontal: 8),
-              decoration: BoxDecoration(borderRadius: BorderRadius.circular(10), color: VyseColors.ink.withValues(alpha: hovered ? .06 : 0)),
+              decoration: BoxDecoration(borderRadius: BorderRadius.circular(14), color: VyseColors.ink.withValues(alpha: hovered ? .06 : 0)),
               child: Row(children: [
                 Stack(children: [
                   Artwork(url: track.coverUrl, size: 46, radius: 6),
                   if (current)
                     Positioned.fill(
                       child: Container(
-                        decoration: BoxDecoration(color: Colors.black54, borderRadius: BorderRadius.circular(6)),
+                        decoration: BoxDecoration(color: Colors.black54, borderRadius: BorderRadius.circular(10)),
                         child: Center(child: Equalizer(active: p.playing)),
                       ),
                     ),
@@ -860,9 +857,8 @@ class _TopResult extends StatelessWidget {
         duration: const Duration(milliseconds: 160),
         padding: const EdgeInsets.all(18),
         decoration: BoxDecoration(
-          borderRadius: BorderRadius.circular(18),
+          borderRadius: BorderRadius.circular(24),
           color: VyseColors.ink.withValues(alpha: hovered ? .09 : .055),
-          border: Border.all(color: hovered ? VyseColors.strokeHi : VyseColors.stroke),
         ),
         child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
           Artwork(url: sizedArt(i.thumb, 400), size: 104, radius: 10, circle: round),

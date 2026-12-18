@@ -4,7 +4,7 @@ import 'dart:math' as math;
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
 
-import '../../core/baked_gradient.dart';
+import '../../core/look.dart';
 import '../../core/format.dart';
 import '../../core/layout.dart';
 import '../../core/nav.dart';
@@ -33,6 +33,7 @@ import '../../data/trackers/tracker_hub.dart';
 import 'open_link.dart';
 import '../home/addon_home.dart' show AddonGenreGrid, AddonHome, NoMetadata, afterBuild;
 import '../player/player_page.dart';
+import '../../widgets/ambient.dart';
 
 /// Search: a glowing bar up top, then sliders. Before typing you get recents, suggestions,
 /// trending and genres; while typing, a Top result spotlight plus Movies / TV / People rows.
@@ -181,9 +182,8 @@ class _SearchPageState extends State<SearchPage> {
     // opened over another page (a Stremio link's search): a way back, as on Discover
     final pushed = widget.query != null && Navigator.of(context).canPop();
     return ColoredBox(
-      color: VyseColors.bg,
+      color: Ambient.base(context),
       child: Stack(children: [
-        const Positioned(top: -260, left: 0, right: 0, child: Center(child: _Glow())),
         PageScrollbar(
           controller: _scroll,
           child: CustomScrollView(controller: _scroll, slivers: [
@@ -252,7 +252,7 @@ class _BackLink extends StatelessWidget {
     builder: (context, hovered, _) => AnimatedContainer(
       duration: const Duration(milliseconds: 150),
       padding: const EdgeInsets.fromLTRB(6, 5, 12, 5),
-      decoration: BoxDecoration(borderRadius: BorderRadius.circular(8), color: hovered ? Colors.white.withValues(alpha: .1) : Colors.transparent),
+      decoration: BoxDecoration(borderRadius: BorderRadius.circular(12), color: hovered ? Colors.white.withValues(alpha: .1) : Colors.transparent),
       child: Row(mainAxisSize: MainAxisSize.min, children: [
         Icon(Icons.chevron_left_rounded, size: 20, color: hovered ? VyseColors.text : VyseColors.textDim),
         Text('Back', style: TextStyle(fontSize: 13, fontWeight: FontWeight.w600, color: hovered ? VyseColors.text : VyseColors.textDim)),
@@ -301,8 +301,7 @@ class _LinkCard extends StatelessWidget {
             padding: EdgeInsets.all(phone ? 16 : 20),
             decoration: BoxDecoration(
               color: VyseColors.surface,
-              borderRadius: BorderRadius.circular(16),
-              border: Border.all(color: VyseColors.stroke),
+              borderRadius: BorderRadius.circular(22),
             ),
             child: phone
                 ? Column(
@@ -319,24 +318,6 @@ class _LinkCard extends StatelessWidget {
         ),
       ),
     );
-  }
-}
-
-class _Glow extends StatelessWidget {
-  const _Glow();
-
-  // (not on the weakest TV boxes: see PageGlow; nor in the TV look, TV Material 3 has none)
-  @override
-  Widget build(BuildContext context) {
-    final haze = VyseColors.haze(.15);
-    if (Lean.weak || haze == null) return const SizedBox.shrink();
-    return IgnorePointer(
-        child: SizedBox(
-          width: 900,
-          height: 520,
-          child: GradientBox(gradient: haze),
-        ),
-      );
   }
 }
 
@@ -414,7 +395,6 @@ class _SearchBarState extends State<_SearchBar> {
   /// glow: nothing to blur on a weak TV).
   Widget _tvBar(BuildContext context, bool hasText) {
     final scheme = Theme.of(context).colorScheme;
-    final tv = TvTheme.maybeOf(context);
     return GestureDetector(
       onTap: widget.focus.requestFocus,
       child: AnimatedContainer(
@@ -424,7 +404,6 @@ class _SearchBarState extends State<_SearchBar> {
         decoration: BoxDecoration(
           borderRadius: BorderRadius.circular(28),
           color: _focused ? scheme.surfaceContainerHighest : scheme.surfaceContainerHigh,
-          border: Border.all(color: _focused ? (tv?.border ?? scheme.onSurface) : scheme.surfaceContainerHigh, width: tv?.borderWidth ?? 2),
         ),
         child: Row(children: [
           if (widget.busy)
@@ -489,7 +468,6 @@ class _SearchBarState extends State<_SearchBar> {
           decoration: BoxDecoration(
             borderRadius: BorderRadius.circular(28),
             color: Color.alphaBlend(s.onSurface.withValues(alpha: _hovered && !_focused ? .08 : 0), s.surfaceContainerHigh),
-            border: Border.all(color: _focused ? s.primary : Colors.transparent, width: 2),
           ),
           child: Row(children: [
             if (widget.busy)
@@ -535,23 +513,11 @@ class _SearchBarState extends State<_SearchBar> {
         child: AnimatedContainer(
           duration: const Duration(milliseconds: 260),
           curve: Curves.easeOutCubic,
-          height: phone ? 52 : 60,
-          padding: const EdgeInsets.symmetric(horizontal: 18),
+          height: phone ? 56 : 68,
+          padding: const EdgeInsets.symmetric(horizontal: 22),
           decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(phone ? 16 : 20),
-            color: VyseColors.ink.withValues(alpha: _focused ? .09 : (_hovered ? .07 : .05)),
-            border: Border.all(
-              color: _focused ? VyseColors.accent.withValues(alpha: .55) : VyseColors.ink.withValues(alpha: _hovered ? .14 : .08),
-              width: _focused ? 1.5 : 1,
-            ),
-            boxShadow: [
-              BoxShadow(
-                color: _focused ? VyseColors.accent.withValues(alpha: .18) : Colors.black.withValues(alpha: .25),
-                blurRadius: _focused ? 36 : 20,
-                spreadRadius: _focused ? 2 : 0,
-                offset: Offset(0, _focused ? 0 : 8),
-              ),
-            ],
+            borderRadius: BorderRadius.circular(phone ? 20 : 24),
+            color: VyseColors.ink.withValues(alpha: _focused ? .17 : (_hovered ? .12 : .09)),
           ),
           child: Row(children: [
             AnimatedSwitcher(
@@ -567,8 +533,8 @@ class _SearchBarState extends State<_SearchBar> {
                     )
                   : Icon(Icons.search_rounded,
                       key: const ValueKey('icon'),
-                      size: 22,
-                      color: _focused ? VyseColors.accent : VyseColors.textDim),
+                      size: 24,
+                      color: _focused ? VyseColors.text : VyseColors.textDim),
             ),
             const SizedBox(width: 14),
             Expanded(
@@ -589,7 +555,7 @@ class _SearchBarState extends State<_SearchBar> {
                   cursorColor: VyseColors.accent,
                   cursorWidth: 2,
                   cursorRadius: const Radius.circular(2),
-                  style: TextStyle(fontSize: phone ? 15.5 : 17, fontWeight: FontWeight.w500, color: VyseColors.text),
+                  style: TextStyle(fontSize: phone ? 16 : 20, fontWeight: FontWeight.w600, letterSpacing: -.3, color: VyseColors.text),
                   decoration: InputDecoration.collapsed(
                     // says what else the bar takes: a pasted link plays, a magnet lists its files
                     hintText: phone ? 'Search, or paste a link or magnet' : 'Movies, shows and people, or paste a magnet or stream link',
@@ -973,9 +939,8 @@ class _SuggestionChip extends StatelessWidget {
             duration: const Duration(milliseconds: 160),
             padding: EdgeInsets.fromLTRB(12, 7, onRemove == null ? 12 : 6, 7),
             decoration: BoxDecoration(
-              borderRadius: BorderRadius.circular(18),
+              borderRadius: BorderRadius.circular(24),
               color: VyseColors.ink.withValues(alpha: hovered ? .12 : .05),
-              border: Border.all(color: VyseColors.ink.withValues(alpha: hovered ? .18 : .07)),
             ),
             child: Row(mainAxisSize: MainAxisSize.min, children: [
               Text(label,
@@ -1501,23 +1466,18 @@ class _TopResult extends StatelessWidget {
   Widget build(BuildContext context) {
     final phone = Layout.isPhone(context);
     final tag = 'search/top/${media.key}';
-    return Pressable(
+    return LitBy(art: media.backdrop('w780') ?? media.poster(), child: Pressable(
       onTap: () => openDetails(context, media, heroTag: tag),
       builder: (context, hovered, pressed) => AnimatedScale(
         scale: pressed ? .99 : 1,
         duration: const Duration(milliseconds: 140),
         child: AnimatedContainer(
           duration: const Duration(milliseconds: 220),
-          height: phone ? 258 : 260,
-          foregroundDecoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(16),
-            border: Border.all(color: hovered ? VyseColors.ink.withValues(alpha: .7) : VyseColors.ink.withValues(alpha: .07), width: hovered ? 2 : 1),
-          ),
+          height: phone ? 258 : 280,
           decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(16),
+            borderRadius: BorderRadius.circular(Look.sheet),
             color: VyseColors.surface,
             // (the TV look: nothing blurred to draw at rest)
-            boxShadow: tvLook ? null : [BoxShadow(color: Colors.black.withValues(alpha: .4), blurRadius: 30, offset: const Offset(0, 14))],
           ),
           clipBehavior: Clip.antiAlias,
           child: Stack(fit: StackFit.expand, children: [
@@ -1540,7 +1500,7 @@ class _TopResult extends StatelessWidget {
             DecoratedBox(
               decoration: BoxDecoration(
                 gradient: LinearGradient(
-                  colors: [VyseColors.bg.withValues(alpha: 0.95), Color(0xB3121212), Color(0x14121212)],
+                  colors: [Color(0xE0000000), Color(0x8C000000), Color(0x00000000)],
                   stops: [0, .45, 1],
                 ),
               ),
@@ -1555,8 +1515,7 @@ class _TopResult extends StatelessWidget {
                       width: 140,
                       height: 210,
                       decoration: BoxDecoration(
-                        borderRadius: BorderRadius.circular(9),
-                        boxShadow: tvLook ? null : [BoxShadow(color: Colors.black.withValues(alpha: .5), blurRadius: 20, offset: const Offset(0, 8))],
+                        borderRadius: BorderRadius.circular(13),
                       ),
                       clipBehavior: Clip.antiAlias,
                       child: CachedNetworkImage(
@@ -1571,17 +1530,12 @@ class _TopResult extends StatelessWidget {
                 ],
                 Expanded(
                   child: Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisAlignment: MainAxisAlignment.end, children: [
-                    Container(
-                      padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 3),
-                      decoration: BoxDecoration(color: VyseColors.accent, borderRadius: BorderRadius.circular(4)),
-                      child: Text('TOP RESULT',
-                          style: TextStyle(fontSize: 9.5, fontWeight: FontWeight.w900, color: VyseColors.onAccent, letterSpacing: .4)),
-                    ),
-                    const SizedBox(height: 10),
+                    const Text('Top result', style: TextStyle(fontSize: 13, fontWeight: FontWeight.w600, color: Color(0xFFD2D2D8))),
+                    const SizedBox(height: 8),
                     Text(media.title,
                         maxLines: 2,
                         overflow: TextOverflow.ellipsis,
-                        style: TextStyle(fontSize: phone ? 22 : 30, fontWeight: FontWeight.w800, letterSpacing: -.8, height: 1.08)),
+                        style: Look.display(phone ? 28 : 42).copyWith(color: Colors.white)),
                     const SizedBox(height: 8),
                     Row(children: [
                       const Icon(Icons.star_rounded, size: 15, color: VyseColors.star),
@@ -1638,7 +1592,7 @@ class _TopResult extends StatelessWidget {
           ]),
         ),
       ),
-    );
+    ));
   }
 }
 
@@ -1674,7 +1628,7 @@ class _MiniPill extends StatelessWidget {
               height: 34,
               padding: const EdgeInsets.symmetric(horizontal: 13),
               decoration: BoxDecoration(
-                borderRadius: BorderRadius.circular(8),
+                borderRadius: BorderRadius.circular(12),
                 color: primary
                     ? VyseColors.pill(hovered)
                     : VyseColors.ink.withValues(alpha: hovered ? .2 : .1),
@@ -1765,7 +1719,6 @@ class _PersonTile extends StatelessWidget {
               decoration: BoxDecoration(
                 shape: BoxShape.circle,
                 color: VyseColors.surfaceHi,
-                border: Border.all(color: hovered ? Colors.white : VyseColors.ink.withValues(alpha: .06), width: hovered ? 2 : 1),
               ),
               clipBehavior: Clip.antiAlias,
               child: person.photo == null
@@ -1813,7 +1766,6 @@ class _PersonTile extends StatelessWidget {
               decoration: BoxDecoration(
                 shape: BoxShape.circle,
                 color: VyseColors.surfaceHi,
-                border: Border.all(color: hovered ? Colors.white : VyseColors.ink.withValues(alpha: .06), width: hovered ? 2 : 1),
               ),
               clipBehavior: Clip.antiAlias,
               child: person.photo == null

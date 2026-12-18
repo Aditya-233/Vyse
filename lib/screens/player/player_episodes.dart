@@ -17,6 +17,7 @@ import '../../widgets/watched_marks.dart';
 import 'player_menus.dart';
 import 'player_page.dart' show PlayerEpisode;
 import 'tv_menus.dart';
+import '../../core/look.dart';
 
 class EpisodeInfo {
   const EpisodeInfo(this.season, this.number, this.name, this.overview, this.still, this.runtime, this.aired);
@@ -339,7 +340,7 @@ class _EpisodesPanelState extends State<EpisodesPanel> {
               : LinearGradient(
                   begin: Alignment.centerRight,
                   end: Alignment.centerLeft,
-                  colors: const [Color(0xF705070D), Color(0xEB05070D), Color(0x0005070D)],
+                  colors: const [Color(0xF7000000), Color(0xE6000000), Color(0x00000000)],
                   stops: short ? const [0, .92, 1] : const [0, .78, 1],
                 ),
         ),
@@ -516,9 +517,8 @@ class _SeasonPill extends StatelessWidget {
         padding: const EdgeInsets.symmetric(horizontal: 15),
         alignment: Alignment.center,
         decoration: BoxDecoration(
-          borderRadius: BorderRadius.circular(12),
+          borderRadius: BorderRadius.circular(16),
           color: Colors.white.withValues(alpha: selected ? .19 : (hovered ? .1 : .06)),
-          border: Border.all(color: Colors.white.withValues(alpha: selected ? .08 : 0)),
         ),
         child: Row(
           mainAxisSize: MainAxisSize.min,
@@ -593,20 +593,14 @@ class _EpisodeRow extends StatelessWidget {
             margin: EdgeInsets.symmetric(vertical: short ? 1 : 2),
             padding: EdgeInsets.all(short ? 6 : 8),
             decoration: BoxDecoration(
-              borderRadius: BorderRadius.circular(15),
-              color: playing ? null : (hovered ? MenuInk.hover : const Color(0x00FFFFFF)),
-              gradient: playing
-                  ? LinearGradient(
-                      colors: [VyseColors.accent.withValues(alpha: .24), VyseColors.accent.withValues(alpha: .09), VyseColors.accent.withValues(alpha: .02)],
-                      stops: const [0, .6, 1],
-                    )
-                  : null,
+              borderRadius: BorderRadius.circular(19),
+              color: playing ? Look.fillStrong : (hovered ? MenuInk.hover : const Color(0x00FFFFFF)),
             ),
             child: Row(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 ClipRRect(
-                  borderRadius: BorderRadius.circular(10),
+                  borderRadius: BorderRadius.circular(14),
                   child: SizedBox(
                     width: w,
                     height: w * 9 / 16,
@@ -766,12 +760,10 @@ class _UpNextCardState extends State<UpNextCard> with SingleTickerProviderStateM
             decoration: BoxDecoration(
               color: const Color(0xF2101118),
               borderRadius: BorderRadius.circular(radius),
-              border: Border.all(color: Colors.white.withValues(alpha: hovered ? .16 : .08)),
-              boxShadow: const [BoxShadow(color: Color(0x99000000), blurRadius: 30, offset: Offset(0, 12))],
             ),
             child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
               ClipRRect(
-                borderRadius: BorderRadius.circular(12),
+                borderRadius: BorderRadius.circular(16),
                 child: SizedBox(
                   width: stillW,
                   height: stillW * 9 / 16,
@@ -821,7 +813,7 @@ class _UpNextCardState extends State<UpNextCard> with SingleTickerProviderStateM
                       return Container(
                         height: 32,
                         padding: const EdgeInsets.fromLTRB(8, 0, 14, 0),
-                        decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(16)),
+                        decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(22)),
                         child: Row(mainAxisSize: MainAxisSize.min, children: [
                           const Icon(Icons.play_arrow_rounded, size: 20, color: Colors.black),
                           const SizedBox(width: 4),

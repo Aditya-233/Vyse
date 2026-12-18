@@ -64,7 +64,7 @@ class _Entry extends StatelessWidget {
         duration: const Duration(milliseconds: 160),
         padding: const EdgeInsets.fromLTRB(14, 10, 10, 10),
         decoration: BoxDecoration(
-          borderRadius: BorderRadius.circular(10),
+          borderRadius: BorderRadius.circular(14),
           color: Colors.white.withValues(alpha: pressed ? .12 : (hovered ? .09 : .04)),
         ),
         child: Row(

@@ -13,6 +13,7 @@ import '../../widgets/common.dart';
 import '../../widgets/page_scrollbar.dart';
 import '../../widgets/section_chrome.dart';
 import 'novels_page.dart';
+import '../../widgets/ambient.dart';
 
 /// Opens the novel Sources page.
 void openNovelSources(BuildContext context) => Navigator.of(context).push(ShellRoute(child: const NovelSourcesPage()));
@@ -91,7 +92,7 @@ class _NovelSourcesPageState extends State<NovelSourcesPage> {
     final top = Layout.topChrome(context) + (phone ? 12 : 34);
 
     return ColoredBox(
-      color: VyseColors.bg,
+      color: Ambient.base(context),
       child: Stack(children: [
         const Positioned(top: -220, right: -160, child: PageGlow()),
         ListenableBuilder(
@@ -234,8 +235,7 @@ class _RepoCard extends StatelessWidget {
     padding: const EdgeInsets.fromLTRB(16, 14, 16, 16),
     decoration: BoxDecoration(
       color: VyseColors.surface,
-      borderRadius: BorderRadius.circular(12),
-      border: Border.all(color: VyseColors.stroke),
+      borderRadius: BorderRadius.circular(16),
     ),
     child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
       const Text('Add a plugin repository', style: TextStyle(fontSize: 15, fontWeight: FontWeight.w700)),
@@ -260,7 +260,7 @@ class _RepoCard extends StatelessWidget {
               filled: true,
               fillColor: VyseColors.ink.withValues(alpha: .05),
               contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 13),
-              border: OutlineInputBorder(borderRadius: BorderRadius.circular(10), borderSide: BorderSide.none),
+              border: OutlineInputBorder(borderRadius: BorderRadius.circular(14), borderSide: BorderSide.none),
             ),
           ),
         ),
@@ -321,12 +321,11 @@ class _SourceRow extends StatelessWidget {
               padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 11),
               decoration: BoxDecoration(
                 color: hovered ? VyseColors.surfaceHi : VyseColors.surface,
-                borderRadius: BorderRadius.circular(12),
-                border: Border.all(color: VyseColors.stroke),
+                borderRadius: BorderRadius.circular(16),
               ),
               child: Row(children: [
                 ClipRRect(
-                  borderRadius: BorderRadius.circular(8),
+                  borderRadius: BorderRadius.circular(12),
                   child: SizedBox.square(
                     dimension: 34,
                     child: source.iconUrl.isEmpty

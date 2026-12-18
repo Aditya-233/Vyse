@@ -22,6 +22,8 @@ import 'server_item_page.dart';
 import 'server_library_page.dart';
 import 'server_sign_in.dart';
 import 'server_widgets.dart';
+import '../../widgets/ambient.dart';
+import '../../core/look.dart';
 
 /// Kinds of library and item the section shows: films and series (music and photos stay out).
 bool isVideoKind(MediaKind k) => const {MediaKind.movie, MediaKind.show, MediaKind.season, MediaKind.episode, MediaKind.clip}.contains(k);
@@ -49,7 +51,7 @@ class _ServersPageState extends State<ServersPage> {
 
   @override
   Widget build(BuildContext context) => ColoredBox(
-    color: VyseColors.bg,
+    color: Ambient.base(context),
     child: ListenableBuilder(
       listenable: _servers,
       builder: (context, _) {
@@ -200,13 +202,8 @@ class _Pitch extends StatelessWidget {
   Widget build(BuildContext context) => Container(
     padding: EdgeInsets.all(phone ? 20 : 30),
     decoration: BoxDecoration(
-      borderRadius: BorderRadius.circular(22),
-      gradient: LinearGradient(
-        begin: Alignment.topLeft,
-        end: Alignment.bottomRight,
-        colors: [VyseColors.accent.withValues(alpha: .16), VyseColors.violet.withValues(alpha: .12), VyseColors.ink.withValues(alpha: .02)],
-      ),
-      border: Border.all(color: VyseColors.ink.withValues(alpha: .08)),
+      borderRadius: BorderRadius.circular(28),
+      color: Look.fill,
     ),
     child: Row(children: [
       Expanded(
@@ -313,15 +310,8 @@ class _ProviderCard extends StatelessWidget {
           transform: Matrix4.translationValues(0, hovered ? -3 : 0, 0),
           padding: const EdgeInsets.all(20),
           decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(18),
+            borderRadius: BorderRadius.circular(24),
             color: VyseColors.surface,
-            gradient: LinearGradient(
-              begin: Alignment.topLeft,
-              end: Alignment.bottomRight,
-              colors: [c.first.withValues(alpha: hovered ? .2 : .1), VyseColors.surface],
-            ),
-            border: Border.all(color: hovered ? c.first.withValues(alpha: .55) : VyseColors.ink.withValues(alpha: .07)),
-            boxShadow: [if (hovered) BoxShadow(color: c.last.withValues(alpha: .22), blurRadius: 30, offset: const Offset(0, 10))],
           ),
           child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
             Row(children: [
@@ -361,9 +351,8 @@ class _NearbyChip extends StatelessWidget {
       duration: const Duration(milliseconds: 160),
       padding: const EdgeInsets.fromLTRB(10, 9, 16, 9),
       decoration: BoxDecoration(
-        borderRadius: BorderRadius.circular(14),
+        borderRadius: BorderRadius.circular(18),
         color: VyseColors.ink.withValues(alpha: hovered ? .08 : .04),
-        border: Border.all(color: VyseColors.ink.withValues(alpha: hovered ? .16 : .07)),
       ),
       child: Row(mainAxisSize: MainAxisSize.min, children: [
         BrandMark(server.dialect.backend, size: 30),
@@ -664,7 +653,6 @@ class _BrandGlow extends StatelessWidget {
       height: 620,
       decoration: BoxDecoration(
         shape: BoxShape.circle,
-        gradient: RadialGradient(colors: [brandColors(backend).first.withValues(alpha: .13), Colors.transparent]),
       ),
     ),
   );
@@ -783,9 +771,8 @@ class _ServerPill extends StatelessWidget {
       duration: const Duration(milliseconds: 200),
       padding: const EdgeInsets.fromLTRB(7, 6, 14, 6),
       decoration: BoxDecoration(
-        borderRadius: BorderRadius.circular(20),
+        borderRadius: BorderRadius.circular(26),
         color: selected ? Colors.white : VyseColors.ink.withValues(alpha: hovered ? .1 : .05),
-        border: Border.all(color: selected ? Colors.white : VyseColors.ink.withValues(alpha: .08)),
       ),
       child: Row(mainAxisSize: MainAxisSize.min, children: [
         BrandMark(server.backend, size: 22),
@@ -811,13 +798,13 @@ class _AddPill extends StatelessWidget {
       padding: const EdgeInsets.symmetric(horizontal: 14),
       alignment: Alignment.center,
       decoration: BoxDecoration(
-        borderRadius: BorderRadius.circular(20),
-        border: Border.all(color: hovered ? VyseColors.accent.withValues(alpha: .7) : VyseColors.ink.withValues(alpha: .14)),
+        borderRadius: BorderRadius.circular(26),
+        color: Look.fillFor(hovered),
       ),
       child: Row(mainAxisSize: MainAxisSize.min, children: [
-        Icon(Icons.add_rounded, size: 17, color: hovered ? VyseColors.accent : VyseColors.textDim),
+        Icon(Icons.add_rounded, size: 17, color: hovered ? VyseColors.text : VyseColors.textDim),
         const SizedBox(width: 6),
-        Text('Add server', style: TextStyle(fontSize: 13, fontWeight: FontWeight.w800, color: hovered ? VyseColors.accent : VyseColors.textDim)),
+        Text('Add server', style: TextStyle(fontSize: 13, fontWeight: FontWeight.w800, color: hovered ? VyseColors.text : VyseColors.textDim)),
       ]),
     ),
   );
@@ -847,7 +834,7 @@ class _Spotlight extends StatelessWidget {
     ].where((s) => s.isNotEmpty).join('  ·  ');
     final logo = item.kind == MediaKind.episode ? null : client.art(item.clearLogoPath, width: 700);
     return ClipRRect(
-      borderRadius: BorderRadius.circular(20),
+      borderRadius: BorderRadius.circular(26),
       child: SizedBox(
         height: h,
         child: Stack(fit: StackFit.expand, children: [
@@ -860,7 +847,7 @@ class _Spotlight extends StatelessWidget {
           ),
           DecoratedBox(
             decoration: BoxDecoration(
-              gradient: LinearGradient(colors: [VyseColors.bg.withValues(alpha: 0.95), Color(0x99050609), Color(0x00050609)], stops: [0, .45, .85]),
+              gradient: LinearGradient(colors: [VyseColors.bg.withValues(alpha: 0.95), Color(0x99000000), Color(0x00000000)], stops: [0, .45, .85]),
             ),
           ),
           const DecoratedBox(
@@ -939,7 +926,7 @@ Future<void> showServerAccounts(BuildContext context) {
       useRootNavigator: true, // over the navbar, not under it
       isScrollControlled: true,
       useSafeArea: true,
-      backgroundColor: VyseColors.bg,
+      backgroundColor: VyseColors.surfaceHi,
       shape: const RoundedRectangleBorder(borderRadius: BorderRadius.vertical(top: Radius.circular(22))),
       builder: (context) => const SingleChildScrollView(child: body),
     );
@@ -948,9 +935,9 @@ Future<void> showServerAccounts(BuildContext context) {
     context: context,
     barrierColor: Colors.black.withValues(alpha: .65),
     builder: (context) => Dialog(
-      backgroundColor: VyseColors.bg,
+      backgroundColor: VyseColors.surfaceHi,
       insetPadding: const EdgeInsets.all(24),
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(22), side: BorderSide(color: VyseColors.stroke)),
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(30)),
       clipBehavior: Clip.antiAlias,
       child: ConstrainedBox(constraints: const BoxConstraints(maxWidth: 480), child: const SingleChildScrollView(child: body)),
     ),
@@ -1039,8 +1026,8 @@ class _AccountCardState extends State<_AccountCard> {
       context: context,
       barrierColor: Colors.black.withValues(alpha: .6),
       builder: (context) => AlertDialog(
-        backgroundColor: VyseColors.bg,
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(18), side: BorderSide(color: VyseColors.stroke)),
+        backgroundColor: VyseColors.surfaceHi,
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(30)),
         title: Text('Sign out of ${a is PlexAccount ? 'Plex' : (a as JellyfinAccount).conn.serverName}?', style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w900)),
         content: Text('Your progress stays on the server. You can sign in again any time.', style: TextStyle(fontSize: 13.5, color: VyseColors.textDim)),
         actions: [
@@ -1060,9 +1047,8 @@ class _AccountCardState extends State<_AccountCard> {
       margin: const EdgeInsets.only(bottom: 12),
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
-        borderRadius: BorderRadius.circular(16),
+        borderRadius: BorderRadius.circular(22),
         color: VyseColors.ink.withValues(alpha: .04),
-        border: Border.all(color: VyseColors.ink.withValues(alpha: .07)),
       ),
       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
         Row(children: [
@@ -1166,9 +1152,8 @@ class _SmallButton extends StatelessWidget {
         duration: const Duration(milliseconds: 160),
         padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
         decoration: BoxDecoration(
-          borderRadius: BorderRadius.circular(10),
+          borderRadius: BorderRadius.circular(14),
           color: hovered ? fg.withValues(alpha: .12) : VyseColors.ink.withValues(alpha: .05),
-          border: Border.all(color: hovered ? fg.withValues(alpha: .3) : VyseColors.ink.withValues(alpha: .07)),
         ),
         child: Row(mainAxisSize: MainAxisSize.min, children: [
           Icon(icon, size: 15, color: fg),
@@ -1187,8 +1172,8 @@ Future<String?> _askPin(BuildContext context, String name) {
     context: context,
     barrierColor: Colors.black.withValues(alpha: .6),
     builder: (context) => AlertDialog(
-      backgroundColor: VyseColors.bg,
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(18), side: BorderSide(color: VyseColors.stroke)),
+      backgroundColor: VyseColors.surfaceHi,
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(30)),
       title: Text("$name's PIN", style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w900)),
       content: TextField(
         controller: c,

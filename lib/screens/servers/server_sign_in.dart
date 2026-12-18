@@ -22,7 +22,7 @@ Future<bool> showServerSignIn(BuildContext context, {MediaBackend? backend, Disc
       useRootNavigator: true, // over the navbar, not under it
       isScrollControlled: true,
       useSafeArea: true,
-      backgroundColor: VyseColors.bg,
+      backgroundColor: VyseColors.surfaceHi,
       shape: const RoundedRectangleBorder(borderRadius: BorderRadius.vertical(top: Radius.circular(22))),
       builder: (context) => Padding(
         padding: EdgeInsets.only(bottom: MediaQuery.viewInsetsOf(context).bottom),
@@ -34,9 +34,9 @@ Future<bool> showServerSignIn(BuildContext context, {MediaBackend? backend, Disc
       context: context,
       barrierColor: Colors.black.withValues(alpha: .65),
       builder: (context) => Dialog(
-        backgroundColor: VyseColors.bg,
+        backgroundColor: VyseColors.surfaceHi,
         insetPadding: const EdgeInsets.all(24),
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(22), side: BorderSide(color: VyseColors.stroke)),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(30)),
         clipBehavior: Clip.antiAlias,
         child: ConstrainedBox(constraints: const BoxConstraints(maxWidth: 460), child: SingleChildScrollView(child: body)),
       ),
@@ -326,8 +326,7 @@ class _SignInState extends State<_SignIn> {
             padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
             decoration: BoxDecoration(
               color: const Color(0xFFFF5F6D).withValues(alpha: .1),
-              borderRadius: BorderRadius.circular(12),
-              border: Border.all(color: const Color(0xFFFF5F6D).withValues(alpha: .3)),
+              borderRadius: BorderRadius.circular(16),
             ),
             child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
               const Icon(Icons.error_outline_rounded, size: 17, color: Color(0xFFFF8A93)),
@@ -554,8 +553,7 @@ class _SignInState extends State<_SignIn> {
                           alignment: Alignment.center,
                           decoration: BoxDecoration(
                             color: VyseColors.ink.withValues(alpha: .06),
-                            borderRadius: BorderRadius.circular(12),
-                            border: Border.all(color: VyseColors.accent.withValues(alpha: .35)),
+                            borderRadius: BorderRadius.circular(16),
                           ),
                           child: Text(ch, style: const TextStyle(fontSize: 28, fontWeight: FontWeight.w900, fontFeatures: [FontFeature.tabularFigures()])),
                         ),
@@ -588,7 +586,6 @@ class _SignInState extends State<_SignIn> {
           decoration: BoxDecoration(
             shape: BoxShape.circle,
             gradient: LinearGradient(colors: brandColors(_backend)),
-            boxShadow: [BoxShadow(color: brandColors(_backend).last.withValues(alpha: .5), blurRadius: 30)],
           ),
           child: const Icon(Icons.check_rounded, size: 44, color: Colors.white),
         ),
@@ -621,10 +618,8 @@ class _ProviderRow extends StatelessWidget {
           duration: const Duration(milliseconds: 180),
           padding: const EdgeInsets.all(14),
           decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(16),
+            borderRadius: BorderRadius.circular(22),
             color: VyseColors.ink.withValues(alpha: hovered ? .07 : .04),
-            border: Border.all(color: hovered ? c.first.withValues(alpha: .55) : VyseColors.ink.withValues(alpha: .07)),
-            boxShadow: [if (hovered) BoxShadow(color: c.last.withValues(alpha: .18), blurRadius: 24)],
           ),
           child: Row(children: [
             BrandMark(backend, size: 42),
@@ -690,9 +685,8 @@ class _Nearby extends StatelessWidget {
                   margin: const EdgeInsets.only(bottom: 8),
                   padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
                   decoration: BoxDecoration(
-                    borderRadius: BorderRadius.circular(12),
+                    borderRadius: BorderRadius.circular(16),
                     color: VyseColors.ink.withValues(alpha: hovered ? .07 : .035),
-                    border: Border.all(color: VyseColors.ink.withValues(alpha: hovered ? .14 : .06)),
                   ),
                   child: Row(children: [
                     BrandMark(s.dialect.backend, size: 26),
@@ -738,9 +732,8 @@ class _WaitingState extends State<_Waiting> with SingleTickerProviderStateMixin 
     width: double.infinity,
     padding: const EdgeInsets.symmetric(vertical: 16, horizontal: 16),
     decoration: BoxDecoration(
-      borderRadius: BorderRadius.circular(14),
+      borderRadius: BorderRadius.circular(18),
       color: VyseColors.ink.withValues(alpha: .04),
-      border: Border.all(color: VyseColors.ink.withValues(alpha: .06)),
     ),
     child: Row(children: [
       AnimatedBuilder(
@@ -830,11 +823,11 @@ class _Field extends StatelessWidget {
           fillColor: VyseColors.ink.withValues(alpha: .05),
           contentPadding: const EdgeInsets.symmetric(vertical: 14),
           enabledBorder: OutlineInputBorder(
-            borderRadius: BorderRadius.circular(14),
+            borderRadius: BorderRadius.circular(18),
             borderSide: BorderSide(color: VyseColors.ink.withValues(alpha: .06)),
           ),
           focusedBorder: OutlineInputBorder(
-            borderRadius: BorderRadius.circular(14),
+            borderRadius: BorderRadius.circular(18),
             borderSide: BorderSide(color: VyseColors.accent.withValues(alpha: .7), width: 1.5),
           ),
         ),
@@ -861,9 +854,8 @@ class _Submit extends StatelessWidget {
         height: 50,
         alignment: Alignment.center,
         decoration: BoxDecoration(
-          borderRadius: BorderRadius.circular(14),
+          borderRadius: BorderRadius.circular(18),
           color: enabled || busy ? (hovered ? Colors.white : VyseColors.ink.withValues(alpha: .93)) : VyseColors.ink.withValues(alpha: .1),
-          boxShadow: [if (enabled && hovered) BoxShadow(color: VyseColors.ink.withValues(alpha: .2), blurRadius: 18)],
         ),
         child: busy
             ? const SizedBox.square(dimension: 20, child: CircularProgressIndicator(strokeWidth: 2.4, color: Colors.black))

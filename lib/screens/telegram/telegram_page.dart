@@ -22,6 +22,7 @@ import 'telegram_play.dart';
 import 'telegram_settings.dart';
 import 'telegram_sign_in.dart';
 import 'telegram_widgets.dart';
+import '../../widgets/ambient.dart';
 
 /// Videos fetched a page at a time, for a grid: what is in, whether more is coming, what went wrong.
 class TgVideoFeed extends ChangeNotifier {
@@ -266,7 +267,7 @@ class _TelegramPageState extends State<TelegramPage> {
     final top = Layout.topChrome(context) + (phone ? 12 : 34);
     final signedIn = a.signedIn;
     return ColoredBox(
-      color: VyseColors.bg,
+      color: Ambient.base(context),
       child: Stack(children: [
         const Positioned(top: -220, right: -160, child: PageGlow()),
         PageScrollbar(
@@ -458,7 +459,7 @@ class TgNoKeyCard extends StatelessWidget {
   Widget build(BuildContext context) => Container(
         constraints: const BoxConstraints(maxWidth: 860),
         padding: EdgeInsets.all(Layout.isPhone(context) ? 18 : 28),
-        decoration: BoxDecoration(borderRadius: BorderRadius.circular(22), color: VyseColors.surface, border: Border.all(color: VyseColors.stroke)),
+        decoration: BoxDecoration(borderRadius: BorderRadius.circular(28), color: VyseColors.surface),
         child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
           const TgMark(),
           const SizedBox(height: 18),

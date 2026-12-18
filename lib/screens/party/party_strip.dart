@@ -170,7 +170,7 @@ class _PartyStripState extends State<PartyStrip> {
     child: Container(
       height: 40,
       padding: const EdgeInsets.only(left: 14, right: 4),
-      decoration: BoxDecoration(color: _glass, borderRadius: BorderRadius.circular(13), border: Border.all(color: const Color(0x1FFFFFFF))),
+      decoration: BoxDecoration(color: _glass, borderRadius: BorderRadius.circular(17)),
       child: Row(
         children: [
           Expanded(
@@ -269,7 +269,7 @@ class _MicLeakPromptState extends State<MicLeakPrompt> {
           padding: const EdgeInsets.only(top: 8),
           child: Container(
             padding: const EdgeInsets.fromLTRB(13, 11, 13, 11),
-            decoration: BoxDecoration(color: VyseColors.bg.withValues(alpha: 0.92), borderRadius: BorderRadius.circular(14), border: Border.all(color: const Color(0x1FFFFFFF))),
+            decoration: BoxDecoration(color: VyseColors.bg.withValues(alpha: 0.92), borderRadius: BorderRadius.circular(18)),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               mainAxisSize: MainAxisSize.min,
@@ -305,7 +305,7 @@ class _Choice extends StatelessWidget {
       duration: const Duration(milliseconds: 140),
       padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 7),
       decoration: BoxDecoration(
-        borderRadius: BorderRadius.circular(10),
+        borderRadius: BorderRadius.circular(14),
         color: strong ? Colors.white : VyseColors.ink.withValues(alpha: hovered ? .16 : .09),
       ),
       child: Text(label, style: TextStyle(fontSize: 12.5, fontWeight: FontWeight.w700, color: strong ? Colors.black : Colors.white)),
@@ -372,7 +372,7 @@ class _Bubble extends StatelessWidget {
       padding: const EdgeInsets.only(top: 6),
       child: Container(
         padding: const EdgeInsets.fromLTRB(8, 6, 12, 7),
-        decoration: BoxDecoration(color: _glass, borderRadius: BorderRadius.circular(13)),
+        decoration: BoxDecoration(color: _glass, borderRadius: BorderRadius.circular(17)),
         child: Row(
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.start,
@@ -421,7 +421,7 @@ class HoldToTalk extends StatelessWidget {
           height: 40,
           padding: const EdgeInsets.symmetric(horizontal: 14),
           decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(20),
+            borderRadius: BorderRadius.circular(26),
             color: on ? const Color(0xE80E2A20) : VyseColors.surface.withValues(alpha: 0.82), // dark enough to read over a bright picture
             border: Border.all(color: on ? _green : Colors.transparent),
           ),

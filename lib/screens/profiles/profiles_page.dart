@@ -13,6 +13,7 @@ import '../../widgets/common.dart';
 import '../shell/floating.dart' show FloatingLayer;
 import '../shell/shell.dart' show AppShell;
 import 'profile_switch.dart';
+import '../../core/look.dart';
 
 /// "Who's watching?": the profiles, up to five, as a row of pictures. OK on one watches as it:
 /// another profile than the one in use is put in place while the app runs, and Home opens for
@@ -173,12 +174,6 @@ class _WhoIsWatchingPageState extends State<WhoIsWatchingPage> {
             // a soft light from above, in the theme's colour
             DecoratedBox(
               decoration: BoxDecoration(
-                gradient: RadialGradient(
-                  center: const Alignment(0, -1.1),
-                  radius: 1.25,
-                  colors: [VyseColors.accent.withValues(alpha: .22), VyseColors.accent.withValues(alpha: .05), Colors.transparent],
-                  stops: const [0, .45, 1],
-                ),
               ),
             ),
             SafeArea(
@@ -345,7 +340,6 @@ class _Tile extends StatelessWidget {
                 decoration: BoxDecoration(
                   color: add ? VyseColors.ink.withValues(alpha: hovered ? .12 : .05) : null,
                   borderRadius: radius,
-                  border: add ? Border.all(color: VyseColors.ink.withValues(alpha: hovered ? .3 : .16), width: 1.5) : null,
                   gradient: add || color == null
                       ? null
                       : LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight, colors: [Color.lerp(color, Colors.white, .12)!, Color.lerp(color, Colors.black, .38)!]),
@@ -361,7 +355,6 @@ class _Tile extends StatelessWidget {
                             fontSize: size * .46,
                             fontWeight: FontWeight.w800,
                             color: Colors.white,
-                            shadows: const [Shadow(color: Color(0x40000000), blurRadius: 12, offset: Offset(0, 4))],
                           ),
                         )),
                         if (editing)
@@ -372,7 +365,7 @@ class _Tile extends StatelessWidget {
                                 child: Container(
                                   width: size * .42,
                                   height: size * .42,
-                                  decoration: BoxDecoration(shape: BoxShape.circle, border: Border.all(color: Colors.white, width: 2.5)),
+                                  decoration: BoxDecoration(shape: BoxShape.circle, color: Look.fill),
                                   child: Icon(Icons.edit_rounded, size: size * .2, color: Colors.white),
                                 ),
                               ),
@@ -499,7 +492,6 @@ class _ProfileDialogState extends State<_ProfileDialog> {
                   decoration: BoxDecoration(
                     color: Color(Profiles.colors[i]),
                     shape: BoxShape.circle,
-                    border: Border.all(color: i == _color ? Colors.white : (hovered ? VyseColors.ink : Colors.transparent), width: 2.5),
                   ),
                   child: i == _color ? const Icon(Icons.check_rounded, size: 18, color: Colors.white) : null,
                 ),
@@ -540,8 +532,8 @@ class _Box extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => AlertDialog(
-    backgroundColor: VyseColors.surface,
-    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(18)),
+    backgroundColor: VyseColors.surfaceHi,
+    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(30)),
     title: Text(title, style: const TextStyle(fontSize: 19, fontWeight: FontWeight.w800)),
     content: SizedBox(width: 440, child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.start, children: body)),
     actions: [DpadRail(child: Wrap(spacing: 10, runSpacing: 10, alignment: WrapAlignment.end, children: actions))],

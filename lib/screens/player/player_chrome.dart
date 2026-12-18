@@ -343,8 +343,7 @@ class _RailBubble extends StatelessWidget {
       padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
       decoration: BoxDecoration(
         color: const Color(0xF20E1020),
-        borderRadius: BorderRadius.circular(8),
-        border: Border.all(color: VyseDark.stroke),
+        borderRadius: BorderRadius.circular(12),
       ),
       child: Column(
         mainAxisSize: MainAxisSize.min,
@@ -404,7 +403,7 @@ class _SeekThumbFrameState extends State<_SeekThumbFrame> {
     final img = widget.track.cachedImage(widget.cue.imageUrl);
     if (img == null) return const SizedBox.shrink();
     return ClipRRect(
-      borderRadius: BorderRadius.circular(5),
+      borderRadius: BorderRadius.circular(14),
       child: SizedBox(
         width: 152,
         height: 85.5,
@@ -451,7 +450,7 @@ class _RailPainter extends CustomPainter {
     final total = duration.value.inMilliseconds;
     final w = size.width;
     final t = grow.value;
-    final h = 4 + 3 * t;
+    final h = 5 + 4 * t;
     final y = size.height / 2;
     double x(Duration d) => total <= 0 ? 0 : (d.inMilliseconds / total).clamp(0.0, 1.0) * w;
 
@@ -485,7 +484,7 @@ class _RailPainter extends CustomPainter {
     canvas.drawRect(
       Rect.fromLTRB(0, top, played, bottom),
       Paint()
-        ..shader = LinearGradient(colors: [VyseColors.accentHot, VyseColors.accent]).createShader(Rect.fromLTRB(0, top, math.max(1, played), bottom)),
+        ..color = VyseColors.accent,
     );
     canvas.restore();
     if (focused) {
@@ -735,7 +734,7 @@ class _TvKey extends StatelessWidget {
   final IconData icon;
   final String tooltip;
   final VoidCallback onTap;
-  final bool on; // in use: a small dot under it
+  final bool on; // in use: a small visor under it
 
   /// Play: a size up, on a faint disc of its own, and where the ring starts.
   final bool first;
@@ -853,16 +852,15 @@ class PlayKey extends StatelessWidget {
       scale: pressed ? .92 : (hovered ? 1.05 : 1),
       duration: const Duration(milliseconds: 120),
       child: Container(
-        width: 54,
-        height: 54,
+        width: 60,
+        height: 60,
         decoration: BoxDecoration(
           color: Colors.white,
-          borderRadius: BorderRadius.circular(17),
-          boxShadow: const [BoxShadow(color: Color(0x66000000), blurRadius: 18, offset: Offset(0, 6))],
+          borderRadius: BorderRadius.circular(22),
         ),
         child: AnimatedSwitcher(
           duration: const Duration(milliseconds: 130),
-          child: Icon(paused ? Icons.play_arrow_rounded : Icons.pause_rounded, key: ValueKey(paused), size: 32, color: Colors.black),
+          child: Icon(paused ? Icons.play_arrow_rounded : Icons.pause_rounded, key: ValueKey(paused), size: 36, color: Colors.black),
         ),
       ),
     ),
@@ -895,9 +893,8 @@ class _Capsule extends StatelessWidget {
   Widget build(BuildContext context) => Container(
     padding: const EdgeInsets.all(3),
     decoration: BoxDecoration(
-      color: const Color(0x1FFFFFFF),
-      borderRadius: BorderRadius.circular(14),
-      border: Border.all(color: const Color(0x14FFFFFF)),
+      color: const Color(0x29FFFFFF),
+      borderRadius: BorderRadius.circular(19),
     ),
     child: Row(mainAxisSize: MainAxisSize.min, children: children),
   );
@@ -908,7 +905,7 @@ class _Tool extends StatelessWidget {
   final IconData icon;
   final String tooltip;
   final VoidCallback onTap;
-  final bool on; // in use: a small dot under it
+  final bool on; // in use: a small visor under it
 
   @override
   Widget build(BuildContext context) => Pressable(
@@ -919,7 +916,7 @@ class _Tool extends StatelessWidget {
       width: 40,
       height: 40,
       decoration: BoxDecoration(
-        borderRadius: BorderRadius.circular(11),
+        borderRadius: BorderRadius.circular(15),
         color: Colors.white.withValues(alpha: pressed ? .2 : (hovered ? .13 : 0)),
       ),
       child: Stack(
@@ -930,9 +927,9 @@ class _Tool extends StatelessWidget {
             Positioned(
               bottom: 4,
               child: Container(
-                width: 4,
-                height: 4,
-                decoration: BoxDecoration(color: VyseColors.accent, shape: BoxShape.circle),
+                width: 12,
+                height: 3,
+                decoration: BoxDecoration(color: VyseColors.accent, borderRadius: BorderRadius.circular(2)),
               ),
             ),
         ],

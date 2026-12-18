@@ -53,7 +53,8 @@ class M3Button extends StatelessWidget {
     final (bg, fg) = switch (kind) {
       M3Kind.filled => danger ? (s.error, s.onError) : (s.primary, s.onPrimary),
       M3Kind.tonal => danger ? (s.errorContainer, s.onErrorContainer) : (s.secondaryContainer, s.onSecondaryContainer),
-      M3Kind.outlined || M3Kind.text => (Colors.transparent, danger ? s.error : s.primary),
+      M3Kind.outlined => (s.surfaceContainerHigh, danger ? s.error : s.primary),
+      M3Kind.text => (Colors.transparent, danger ? s.error : s.primary),
     };
     final pad = kind == M3Kind.text ? 12.0 : (icon == null ? 24.0 : 16.0);
     return Pressable(
@@ -71,7 +72,6 @@ class M3Button extends StatelessWidget {
         decoration: BoxDecoration(
           color: _layer(bg, fg, hovered, pressed),
           borderRadius: BorderRadius.circular(20),
-          border: kind == M3Kind.outlined ? Border.all(color: s.outline) : null,
         ),
         child: Row(
           mainAxisSize: expand ? MainAxisSize.max : MainAxisSize.min,
@@ -124,7 +124,8 @@ class M3IconButton extends StatelessWidget {
     final (bg, fg) = selected
         ? (s.primary, s.onPrimary)
         : switch (kind) {
-            M3IconKind.standard || M3IconKind.outlined => (Colors.transparent, s.onSurfaceVariant),
+            M3IconKind.standard => (Colors.transparent, s.onSurfaceVariant),
+            M3IconKind.outlined => (s.surfaceContainerHigh, s.onSurfaceVariant),
             M3IconKind.tonal => (s.secondaryContainer, s.onSecondaryContainer),
             M3IconKind.filled => (s.primary, s.onPrimary),
           };
@@ -140,7 +141,6 @@ class M3IconButton extends StatelessWidget {
         decoration: BoxDecoration(
           shape: BoxShape.circle,
           color: _layer(bg, fg, hovered, pressed),
-          border: kind == M3IconKind.outlined && !selected ? Border.all(color: s.outline) : null,
         ),
         child: Icon(icon, size: size * .6, color: fg),
       ),
@@ -166,21 +166,20 @@ class M3Chip extends StatelessWidget {
     final s = Theme.of(context).colorScheme;
     final text = Theme.of(context).textTheme;
     final on = selected ?? false;
-    final bg = on ? s.secondaryContainer : Colors.transparent;
+    final bg = on ? s.secondaryContainer : s.surfaceContainer;
     final fg = on ? s.onSecondaryContainer : (selected == null ? s.onSurface : s.onSurfaceVariant);
     final lead = on ? Icons.check_rounded : icon;
     return Pressable(
       onTap: onTap,
       autofocusFallback: autofocusFallback,
-      focusRadius: 8,
+      focusRadius: 12,
       builder: (context, hovered, pressed) => AnimatedContainer(
         duration: _quick,
         height: 32,
         padding: EdgeInsets.only(left: lead == null ? 16 : 8, right: trailing == null ? 16 : 8),
         decoration: BoxDecoration(
           color: _layer(bg, fg, hovered, pressed),
-          borderRadius: BorderRadius.circular(8),
-          border: on ? null : Border.all(color: s.outlineVariant),
+          borderRadius: BorderRadius.circular(12),
         ),
         child: Row(
           mainAxisSize: MainAxisSize.min,

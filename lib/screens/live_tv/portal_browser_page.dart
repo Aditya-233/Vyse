@@ -19,7 +19,6 @@ import '../../data/live_tv/portal_names.dart';
 import '../../models/iptv/iptv_models.dart';
 import '../../services/iptv/iptv_controller.dart';
 import '../../dpad/dpad_root.dart' show backBindings;
-import '../../dpad/input_mode_tracker.dart';
 import '../../widgets/common.dart';
 import '../../widgets/voice_search.dart';
 import 'live_tv_widgets.dart';
@@ -30,6 +29,7 @@ import 'iptv_video.dart';
 import 'live_tv_player_page.dart';
 import 'portal_browser_player.dart';
 import '../../core/platform/platform_detector.dart' show PlatformDetector;
+import '../../widgets/ambient.dart';
 
 enum _Sort { portal, az, za }
 
@@ -327,7 +327,7 @@ class _PortalBrowserPageState extends State<PortalBrowserPage> {
       useRootNavigator: true,
       isScrollControlled: true,
       showDragHandle: true,
-      backgroundColor: VyseColors.surface,
+      backgroundColor: VyseColors.surfaceHi,
       constraints: const BoxConstraints(maxWidth: 560),
       shape: const RoundedRectangleBorder(borderRadius: BorderRadius.vertical(top: Radius.circular(22))),
       builder: (sheet) => SafeArea(
@@ -470,7 +470,7 @@ class _PortalBrowserPageState extends State<PortalBrowserPage> {
 
   @override
   Widget build(BuildContext context) => ColoredBox(
-        color: VyseColors.bg,
+        color: Ambient.base(context),
         child: ListenableBuilder(
           listenable: Listenable.merge([_data, _alive, LiveFavorites.ids]),
           builder: (context, _) {
@@ -864,7 +864,7 @@ class _PortalBrowserPageState extends State<PortalBrowserPage> {
       // and the player in the pane stops when it's covered.
       useRootNavigator: true,
       color: VyseColors.surfaceHi,
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12), side: BorderSide(color: VyseColors.stroke)),
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
       onSelected: (v) {
         if (v is _Sort) {
           setState(() => _sort = v);
@@ -1041,10 +1041,9 @@ class _Card extends StatelessWidget {
   Widget build(BuildContext context) => DecoratedBox(
         decoration: BoxDecoration(
           color: VyseColors.surface.withValues(alpha: .72),
-          borderRadius: BorderRadius.circular(18),
-          border: Border.all(color: VyseColors.stroke),
+          borderRadius: BorderRadius.circular(24),
         ),
-        child: clip ? ClipRRect(borderRadius: BorderRadius.circular(17), child: child) : child,
+        child: clip ? ClipRRect(borderRadius: BorderRadius.circular(22), child: child) : child,
       );
 }
 
@@ -1129,7 +1128,7 @@ class _SectionTabs extends StatelessWidget {
           alignment: Alignment.center,
           padding: const EdgeInsets.symmetric(horizontal: 14),
           decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(9),
+            borderRadius: BorderRadius.circular(13),
             color: selected ? accent : VyseColors.ink.withValues(alpha: hovered ? .08 : 0),
           ),
           child: Text(
@@ -1149,9 +1148,8 @@ class _SectionTabs extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.all(3),
       decoration: BoxDecoration(
-        borderRadius: BorderRadius.circular(12),
+        borderRadius: BorderRadius.circular(16),
         color: VyseColors.ink.withValues(alpha: .05),
-        border: Border.all(color: VyseColors.stroke),
       ),
       child: Row(mainAxisSize: expand ? MainAxisSize.max : MainAxisSize.min, children: [for (final it in _items) tab(it)]),
     );
@@ -1178,7 +1176,7 @@ class _IconTool extends StatelessWidget {
         width: d,
         height: d,
         decoration: BoxDecoration(
-          borderRadius: BorderRadius.circular(10),
+          borderRadius: BorderRadius.circular(14),
           color: active ? accent.withValues(alpha: hovered ? .24 : .16) : VyseColors.ink.withValues(alpha: hovered ? .1 : 0),
         ),
         child: Icon(icon, size: 19, color: active ? accent : (hovered ? VyseColors.text : VyseColors.textDim)),
@@ -1201,7 +1199,7 @@ class _Chip extends StatelessWidget {
       builder: (context, hovered, _) => Container(
         padding: const EdgeInsets.symmetric(horizontal: 11, vertical: 6),
         decoration: BoxDecoration(
-          borderRadius: BorderRadius.circular(20),
+          borderRadius: BorderRadius.circular(26),
           color: selected ? accent : VyseColors.ink.withValues(alpha: hovered ? .12 : .07),
         ),
         child: Text(
@@ -1234,7 +1232,7 @@ class _AccentButton extends StatelessWidget {
         duration: const Duration(milliseconds: 140),
         height: height,
         padding: const EdgeInsets.symmetric(horizontal: 18),
-        decoration: BoxDecoration(borderRadius: BorderRadius.circular(12), color: hovered || pressed ? hot : accent),
+        decoration: BoxDecoration(borderRadius: BorderRadius.circular(16), color: hovered || pressed ? hot : accent),
         child: Row(
           mainAxisSize: MainAxisSize.min,
           mainAxisAlignment: MainAxisAlignment.center,
@@ -1322,9 +1320,8 @@ class _PaneSearchState extends State<_PaneSearch> {
         height: h,
         padding: const EdgeInsets.only(left: 12, right: 3),
         decoration: BoxDecoration(
-          borderRadius: BorderRadius.circular(12),
+          borderRadius: BorderRadius.circular(16),
           color: VyseColors.ink.withValues(alpha: focused ? .08 : .05),
-          border: Border.all(color: focused ? accent.withValues(alpha: .6) : VyseColors.ink.withValues(alpha: .08), width: focused ? 1.4 : 1),
         ),
         child: Row(children: [
           Icon(Icons.search_rounded, size: 18, color: focused ? accent : VyseColors.textDim),
@@ -1381,9 +1378,8 @@ class _CategoryTile extends StatelessWidget {
         margin: const EdgeInsets.symmetric(horizontal: 8, vertical: 1.5),
         padding: const EdgeInsets.only(left: 12, right: 8),
         decoration: BoxDecoration(
-          borderRadius: BorderRadius.circular(10),
+          borderRadius: BorderRadius.circular(14),
           color: selected ? accent.withValues(alpha: .14) : VyseColors.ink.withValues(alpha: hovered ? .06 : 0),
-          border: Border.all(color: selected ? accent.withValues(alpha: .6) : Colors.transparent),
         ),
         child: Row(children: [
           if (icon != null) ...[Icon(icon, size: 16, color: selected ? accent : VyseColors.textDim), const SizedBox(width: 8)],
@@ -1402,7 +1398,7 @@ class _CategoryTile extends StatelessWidget {
           const SizedBox(width: 8),
           Container(
             padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
-            decoration: BoxDecoration(borderRadius: BorderRadius.circular(20), color: selected ? accent : VyseColors.ink.withValues(alpha: .07)),
+            decoration: BoxDecoration(borderRadius: BorderRadius.circular(26), color: selected ? accent : VyseColors.ink.withValues(alpha: .07)),
             child: Text(
               fmtThousands(count),
               style: TextStyle(
@@ -1489,7 +1485,7 @@ class _Progress extends StatelessWidget {
               child: FractionallySizedBox(
                 widthFactor: value.clamp(0.0, 1.0),
                 heightFactor: 1,
-                child: DecoratedBox(decoration: BoxDecoration(gradient: LinearGradient(colors: [accentOf(context), accentHotOf(context)]))),
+                child: DecoratedBox(decoration: BoxDecoration(color: accentOf(context))),
               ),
             ),
           ),
@@ -1635,11 +1631,10 @@ class _ChannelRowState extends State<_ChannelRow> {
         margin: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
         padding: const EdgeInsets.only(left: 10, right: 2),
         decoration: BoxDecoration(
-          borderRadius: BorderRadius.circular(13),
+          borderRadius: BorderRadius.circular(17),
           color: selected ? accent.withValues(alpha: .12) : VyseColors.ink.withValues(alpha: hovered ? .05 : 0),
           // (with a remote the ring is the outline: the playing row's own border beside it read as two
           // focus rings, a Samsung tester, 2026-11-27; its tint and play mark say it is playing)
-          border: Border.all(color: selected && !InputModeTracker.isKeyboardMode(context) ? accent.withValues(alpha: .65) : Colors.transparent),
         ),
         child: Row(children: [
           _Logo(url: s.icon, size: 44),

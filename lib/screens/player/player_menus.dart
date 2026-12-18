@@ -17,6 +17,7 @@ import '../../dpad/input_mode_tracker.dart';
 import '../../core/platform/platform_detector.dart' show PlatformDetector;
 import '../../widgets/common.dart';
 import 'tv_menus.dart';
+import '../../core/look.dart';
 
 /// The player's settings panel: a pane of frosted glass above the dock, over the video, with its
 /// tabs and what's in them. It's plain Flutter, with no player in it.
@@ -234,23 +235,14 @@ class _PlayerPanelState extends State<PlayerPanel> with SingleTickerProviderStat
         builder: (context, child) {
           if (child == null || _t.isDismissed) return const SizedBox.shrink();
           final v = _v.value.clamp(0.0, 1.0);
-          final r = BorderRadius.circular(22);
+          final r = BorderRadius.circular(Look.sheet);
           // The player draws the video on a native surface behind Flutter, where a
           // BackdropFilter can't see it, so the pane always takes the solid look (the blur
           // used to sit here, behind !lightEffects).
           final Widget pane = DecoratedBox(
             decoration: BoxDecoration(
               borderRadius: r,
-              // lit from above, like glass under a lamp
-              gradient: LinearGradient(
-                begin: Alignment.topCenter,
-                end: Alignment.bottomCenter,
-                colors: [
-                  const Color(0xFF1B1D2A).withValues(alpha: .98 * v),
-                  const Color(0xFF0B0C13).withValues(alpha: .98 * v),
-                ],
-              ),
-              border: Border.all(color: Colors.white.withValues(alpha: .12 * v)),
+              color: const Color(0xFF161618).withValues(alpha: .98 * v),
             ),
             child: Opacity(opacity: const Interval(.1, 1).transform(v), child: child),
           );
@@ -274,7 +266,6 @@ class _PlayerPanelState extends State<PlayerPanel> with SingleTickerProviderStat
                         child: DecoratedBox(
                           decoration: BoxDecoration(
                             borderRadius: r,
-                            boxShadow: [BoxShadow(color: Colors.black.withValues(alpha: .5 * v), blurRadius: 46, offset: const Offset(0, 18))],
                           ),
                           child: ClipRRect(borderRadius: r, child: pane),
                         ),
@@ -459,8 +450,6 @@ class MenuSegments<T> extends StatelessWidget {
                     decoration: BoxDecoration(
                       borderRadius: BorderRadius.circular(radius - 3),
                       color: const Color(0x30FFFFFF),
-                      border: Border.all(color: const Color(0x14FFFFFF)),
-                      boxShadow: const [BoxShadow(color: Color(0x40000000), blurRadius: 10, offset: Offset(0, 3))],
                     ),
                   ),
                 ),
@@ -598,14 +587,8 @@ class MenuRow extends StatelessWidget {
           margin: const EdgeInsets.symmetric(vertical: 1),
           padding: EdgeInsets.fromLTRB(hovered && !selected ? 16 : 13, short ? 10 : (tight ? 9 : 11), 12, short ? 10 : (tight ? 9 : 11)),
           decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(13),
-            color: selected ? null : (hovered ? MenuInk.hover : const Color(0x00FFFFFF)),
-            gradient: selected
-                ? LinearGradient(
-                    colors: [VyseColors.accent.withValues(alpha: .24), VyseColors.accent.withValues(alpha: .09), VyseColors.accent.withValues(alpha: .02)],
-                    stops: const [0, .6, 1],
-                  )
-                : null,
+            borderRadius: BorderRadius.circular(17),
+            color: selected ? Look.fillStrong : (hovered ? MenuInk.hover : const Color(0x00FFFFFF)),
           ),
           child: Row(
             children: [
@@ -763,9 +746,8 @@ class _Onward extends StatelessWidget {
         margin: EdgeInsets.symmetric(vertical: shortMenus(context) ? 2 : 3),
         padding: shortMenus(context) ? const EdgeInsets.fromLTRB(13, 9, 12, 9) : const EdgeInsets.fromLTRB(13, 11, 12, 11),
         decoration: BoxDecoration(
-          borderRadius: BorderRadius.circular(13),
+          borderRadius: BorderRadius.circular(17),
           color: Colors.white.withValues(alpha: hovered ? .13 : .07),
-          border: Border.all(color: MenuInk.hair),
         ),
         child: Row(
           children: [
@@ -881,7 +863,6 @@ class _Dot extends StatelessWidget {
     decoration: BoxDecoration(
       shape: BoxShape.circle,
       color: color,
-      boxShadow: [BoxShadow(color: color.withValues(alpha: .55), blurRadius: 7)],
     ),
   );
 }
@@ -1484,7 +1465,7 @@ class _SpeedStepButton extends StatelessWidget {
       duration: const Duration(milliseconds: 120),
       padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 7),
       decoration: BoxDecoration(
-        borderRadius: BorderRadius.circular(8),
+        borderRadius: BorderRadius.circular(12),
         color: selected ? Colors.white : (hovered ? const Color(0x28FFFFFF) : const Color(0x14FFFFFF)),
       ),
       child: Text(
@@ -1984,7 +1965,7 @@ class _SubtitleStyle extends StatelessWidget {
       final preview = Padding(
             padding: const EdgeInsets.fromLTRB(12, 4, 12, 6),
             child: ClipRRect(
-              borderRadius: BorderRadius.circular(12),
+              borderRadius: BorderRadius.circular(16),
               child: SizedBox(
                 height: 92,
                 child: Stack(
@@ -2124,7 +2105,7 @@ class _Swatch extends StatelessWidget {
         padding: EdgeInsets.all(selected ? 3.5 : 6),
         decoration: BoxDecoration(
           shape: BoxShape.circle,
-          border: Border.all(color: selected ? VyseColors.accent : Colors.white.withValues(alpha: hovered ? .3 : .12), width: 1.5),
+          border: Border.all(color: selected ? VyseColors.accent : Colors.white.withValues(alpha: hovered ? .35 : 0), width: 2),
         ),
         child: DecoratedBox(decoration: BoxDecoration(shape: BoxShape.circle, color: color)),
       ),

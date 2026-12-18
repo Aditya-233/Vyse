@@ -300,7 +300,7 @@ class ToolButton extends StatelessWidget {
               duration: const Duration(milliseconds: 220),
               padding: const EdgeInsets.fromLTRB(11, 8, 14, 8),
               decoration: BoxDecoration(
-                borderRadius: BorderRadius.circular(20),
+                borderRadius: BorderRadius.circular(26),
                 color: VyseColors.ink.withValues(alpha: hovered && onTap != null ? .1 : 0),
               ),
               child: Row(mainAxisSize: MainAxisSize.min, children: [
@@ -361,10 +361,10 @@ Future<List<String>?> showFieldsDialog(
                   fillColor: VyseColors.ink.withValues(alpha: .05),
                   isDense: true,
                   contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
-                  border: OutlineInputBorder(borderRadius: BorderRadius.circular(12), borderSide: BorderSide(color: VyseColors.stroke)),
-                  enabledBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(12), borderSide: BorderSide(color: VyseColors.stroke)),
+                  border: OutlineInputBorder(borderRadius: BorderRadius.circular(16), borderSide: BorderSide(color: VyseColors.stroke)),
+                  enabledBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(16), borderSide: BorderSide(color: VyseColors.stroke)),
                   focusedBorder: OutlineInputBorder(
-                    borderRadius: BorderRadius.circular(12),
+                    borderRadius: BorderRadius.circular(16),
                     borderSide: BorderSide(color: VyseColors.accent.withValues(alpha: .6), width: 1.4),
                   ),
                 ),

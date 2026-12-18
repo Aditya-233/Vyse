@@ -147,7 +147,7 @@ class _TabPill extends StatelessWidget {
         duration: const Duration(milliseconds: 150),
         padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
         decoration: BoxDecoration(
-          borderRadius: BorderRadius.circular(10),
+          borderRadius: BorderRadius.circular(14),
           color: accent
               ? (selected ? VyseColors.accent : VyseColors.accent.withValues(alpha: hovered ? .25 : .15))
               : VyseColors.ink.withValues(alpha: selected ? .14 : (hovered ? .07 : .04)),
@@ -167,7 +167,7 @@ class _TabPill extends StatelessWidget {
               const SizedBox(width: 7),
               Container(
                 padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 1),
-                decoration: BoxDecoration(color: const Color(0xFFFF4D4F), borderRadius: BorderRadius.circular(10)),
+                decoration: BoxDecoration(color: const Color(0xFFFF4D4F), borderRadius: BorderRadius.circular(14)),
                 child: Text(
                   '$badge',
                   style: const TextStyle(fontSize: 11, fontWeight: FontWeight.w800, color: Colors.white),
@@ -199,8 +199,7 @@ class _List extends StatelessWidget {
     return Container(
       decoration: BoxDecoration(
         color: partyCard,
-        borderRadius: BorderRadius.circular(14),
-        border: Border.all(color: VyseColors.stroke),
+        borderRadius: BorderRadius.circular(18),
       ),
       clipBehavior: Clip.antiAlias,
       child: Column(
@@ -266,7 +265,7 @@ class _Label extends StatelessWidget {
   Widget build(BuildContext context) => Padding(
     padding: const EdgeInsets.only(left: 4, bottom: 8),
     child: Text(
-      text.toUpperCase(),
+      text,
       style: TextStyle(fontSize: 11, fontWeight: FontWeight.w800, letterSpacing: .7, color: VyseColors.textDim),
     ),
   );
@@ -320,7 +319,7 @@ class _FriendMenu extends StatelessWidget {
   Widget build(BuildContext context) => PopupMenuButton<String>(
     tooltip: 'More',
     color: VyseColors.surfaceHi,
-    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
     icon: Icon(Icons.more_horiz_rounded, color: VyseColors.textDim),
     onSelected: (v) async {
       switch (v) {
@@ -398,8 +397,7 @@ class _AddByUsernameState extends State<_AddByUsername> {
         padding: const EdgeInsets.fromLTRB(16, 6, 6, 6),
         decoration: BoxDecoration(
           color: partyCard,
-          borderRadius: BorderRadius.circular(14),
-          border: Border.all(color: VyseColors.stroke),
+          borderRadius: BorderRadius.circular(18),
         ),
         child: Row(
           children: [
@@ -425,7 +423,7 @@ class _AddByUsernameState extends State<_AddByUsername> {
               style: FilledButton.styleFrom(
                 backgroundColor: Colors.white,
                 foregroundColor: Colors.black,
-                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
               ),
               onPressed: _busy ? null : _send,
               child: _busy
@@ -452,11 +450,10 @@ Future<void> showBlockedDialog(BuildContext context) => showDialog<void>(
   context: context,
   barrierColor: Colors.black.withValues(alpha: .6),
   builder: (context) => Dialog(
-    backgroundColor: VyseColors.bg,
+    backgroundColor: VyseColors.surfaceHi,
     insetPadding: const EdgeInsets.all(20),
     shape: RoundedRectangleBorder(
-      borderRadius: BorderRadius.circular(20),
-      side: BorderSide(color: VyseColors.stroke),
+      borderRadius: BorderRadius.circular(26),
     ),
     child: ConstrainedBox(
       constraints: const BoxConstraints(maxWidth: 460, maxHeight: 560),
@@ -514,8 +511,7 @@ class _Threads extends StatelessWidget {
     return Container(
       decoration: BoxDecoration(
         color: partyCard,
-        borderRadius: BorderRadius.circular(14),
-        border: Border.all(color: VyseColors.stroke),
+        borderRadius: BorderRadius.circular(18),
       ),
       clipBehavior: Clip.antiAlias,
       child: Column(
@@ -594,7 +590,7 @@ class _ThreadRow extends StatelessWidget {
                 if (t.unread > 0)
                   Container(
                     padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 2),
-                    decoration: BoxDecoration(color: const Color(0xFFFF4D4F), borderRadius: BorderRadius.circular(10)),
+                    decoration: BoxDecoration(color: const Color(0xFFFF4D4F), borderRadius: BorderRadius.circular(14)),
                     child: Text(
                       '${t.unread}',
                       style: const TextStyle(fontSize: 11, fontWeight: FontWeight.w800, color: Colors.white),

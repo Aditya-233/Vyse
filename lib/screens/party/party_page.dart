@@ -18,6 +18,8 @@ import 'friends_view.dart';
 import 'member_list.dart';
 import 'rooms_view.dart';
 import 'party_widgets.dart';
+import '../../core/look.dart';
+import '../../widgets/ambient.dart';
 
 /// Party: one VyseTV-wide hangout. Guests are asked to sign in, new members accept the rules
 /// once, then land here.
@@ -26,7 +28,7 @@ class PartyPage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Material(
-    color: VyseColors.bg,
+    color: Ambient.base(context),
     child: ValueListenableBuilder<AccountUser?>(
       valueListenable: Account.user,
       builder: (context, u, _) => AnimatedSwitcher(
@@ -104,8 +106,7 @@ class _Art extends StatelessWidget {
     height: 84,
     decoration: BoxDecoration(
       borderRadius: BorderRadius.circular(26),
-      gradient: LinearGradient(colors: [VyseColors.accent, VyseColors.violet], begin: Alignment.topLeft, end: Alignment.bottomRight),
-      boxShadow: [BoxShadow(color: VyseColors.violet.withValues(alpha: .4), blurRadius: 40, offset: const Offset(0, 12))],
+      color: VyseColors.accent,
     ),
     child: Icon(icon, size: 40, color: Colors.white),
   );
@@ -213,8 +214,7 @@ class _RulesState extends State<_Rules> {
       padding: const EdgeInsets.fromLTRB(26, 28, 26, 24),
       decoration: BoxDecoration(
         color: partyCard,
-        borderRadius: BorderRadius.circular(22),
-        border: Border.all(color: VyseColors.stroke),
+        borderRadius: BorderRadius.circular(28),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -235,7 +235,7 @@ class _RulesState extends State<_Rules> {
                   Container(
                     width: 34,
                     height: 34,
-                    decoration: BoxDecoration(color: VyseColors.ink.withValues(alpha: .06), borderRadius: BorderRadius.circular(10)),
+                    decoration: BoxDecoration(color: VyseColors.ink.withValues(alpha: .06), borderRadius: BorderRadius.circular(14)),
                     child: Icon(icon, size: 18, color: VyseColors.accent),
                   ),
                   const SizedBox(width: 12),
@@ -262,9 +262,8 @@ class _RulesState extends State<_Rules> {
                   width: 22,
                   height: 22,
                   decoration: BoxDecoration(
-                    borderRadius: BorderRadius.circular(7),
+                    borderRadius: BorderRadius.circular(11),
                     color: _agree ? VyseColors.accent : Colors.transparent,
-                    border: Border.all(color: _agree ? VyseColors.accent : (hovered ? VyseColors.strokeHi : VyseColors.textFaint), width: 1.6),
                   ),
                   child: _agree ? const Icon(Icons.check_rounded, size: 16, color: Colors.black) : null,
                 ),
@@ -291,7 +290,7 @@ class _RulesState extends State<_Rules> {
                 foregroundColor: Colors.black,
                 disabledBackgroundColor: VyseColors.ink.withValues(alpha: .1),
                 padding: const EdgeInsets.symmetric(vertical: 16),
-                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
+                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(18)),
               ),
               onPressed: _agree && !_busy ? _join : null,
               child: _busy
@@ -433,8 +432,7 @@ class _HomeState extends State<_Home> {
               padding: const EdgeInsets.all(6),
               decoration: BoxDecoration(
                 color: partyCard,
-                borderRadius: BorderRadius.circular(14),
-                border: Border.all(color: VyseColors.stroke),
+                borderRadius: BorderRadius.circular(18),
               ),
               child: const PartyRoomsPanel(),
             ),
@@ -478,7 +476,7 @@ class _HomeState extends State<_Home> {
           width: 270,
           margin: const EdgeInsets.only(left: Layout.railCollapsed),
           decoration: BoxDecoration(
-            border: Border(right: BorderSide(color: VyseColors.stroke)),
+            color: Look.fill,
           ),
           child: PartyRoomsPanel(panel: true, topPadding: Layout.windowChrome(context)),
         ),
@@ -487,7 +485,7 @@ class _HomeState extends State<_Home> {
           Container(
             width: 290,
             decoration: BoxDecoration(
-              border: Border(left: BorderSide(color: VyseColors.stroke)),
+              color: Look.fill,
             ),
             child: PartyMemberPanel(topPadding: Layout.windowChrome(context), onCount: (n) => _online.value = n),
           ),
@@ -510,7 +508,7 @@ class _ActionChip extends StatelessWidget {
       padding: EdgeInsets.symmetric(horizontal: label == null ? 11 : 14, vertical: 9),
       decoration: BoxDecoration(
         color: VyseColors.ink.withValues(alpha: hovered ? .14 : .08),
-        borderRadius: BorderRadius.circular(10),
+        borderRadius: BorderRadius.circular(14),
       ),
       child: Row(
         mainAxisSize: MainAxisSize.min,
@@ -603,8 +601,7 @@ class _FindPeopleState extends State<_FindPeople> {
           Container(
             decoration: BoxDecoration(
               color: partyCard,
-              borderRadius: BorderRadius.circular(14),
-              border: Border.all(color: VyseColors.stroke),
+              borderRadius: BorderRadius.circular(18),
             ),
             clipBehavior: Clip.antiAlias,
             child: Column(

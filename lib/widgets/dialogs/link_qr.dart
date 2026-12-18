@@ -10,8 +10,8 @@ Future<void> showLinkQr(BuildContext context, String link, {String title = 'Open
   return showDialog<void>(
     context: context,
     builder: (ctx) => AlertDialog(
-      backgroundColor: VyseColors.surface,
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+      backgroundColor: VyseColors.surfaceHi,
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(30)),
       title: Text(title, style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w800)),
       content: Column(
         mainAxisSize: MainAxisSize.min,
@@ -20,7 +20,7 @@ Future<void> showLinkQr(BuildContext context, String link, {String title = 'Open
             width: 180,
             height: 180,
             padding: const EdgeInsets.all(12),
-            decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(12)),
+            decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(16)),
             child: QrImageView(
               data: link,
               errorCorrectionLevel: QrErrorCorrectLevel.M,

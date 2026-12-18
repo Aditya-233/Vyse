@@ -39,8 +39,8 @@ class _PhoneEditDialogState extends State<_PhoneEditDialog> {
 
   @override
   Widget build(BuildContext context) => Dialog(
-    backgroundColor: VyseColors.surface,
-    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(18)),
+    backgroundColor: VyseColors.surfaceHi,
+    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(30)),
     insetPadding: const EdgeInsets.all(24),
     child: ConstrainedBox(
       constraints: const BoxConstraints(maxWidth: 720),
@@ -137,7 +137,7 @@ class _QrBox extends StatelessWidget {
   Widget build(BuildContext context) => Container(
     width: _size,
     height: _size,
-    decoration: BoxDecoration(color: url == null ? VyseColors.ink.withValues(alpha: .06) : Colors.white, borderRadius: BorderRadius.circular(16)),
+    decoration: BoxDecoration(color: url == null ? VyseColors.ink.withValues(alpha: .06) : Colors.white, borderRadius: BorderRadius.circular(22)),
     padding: const EdgeInsets.all(12),
     child: url == null
         ? Center(

@@ -248,9 +248,9 @@ class _TunerDialogState extends State<_TunerDialog> {
         if (!didPop) _stop();
       },
       child: Dialog(
-        backgroundColor: VyseColors.surface,
+        backgroundColor: VyseColors.surfaceHi,
         insetPadding: EdgeInsets.symmetric(horizontal: size.width < 520 ? 16 : 24, vertical: 24),
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16), side: BorderSide(color: VyseColors.stroke)),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(30)),
         child: Focus(
           canRequestFocus: false,
           skipTraversal: true,

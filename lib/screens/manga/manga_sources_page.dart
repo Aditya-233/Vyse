@@ -9,6 +9,7 @@ import '../../widgets/common.dart';
 import '../../widgets/page_scrollbar.dart';
 import '../../widgets/section_chrome.dart';
 import 'manga_page.dart';
+import '../../widgets/ambient.dart';
 
 /// A language code's name: en English, pt-BR Portuguese...
 String languageName(String code) => switch (code.split('-').first) {
@@ -72,7 +73,7 @@ class _MangaSourcesPageState extends State<MangaSourcesPage> {
     final phone = Layout.isPhone(context);
     final top = Layout.topChrome(context) + (phone ? 12 : 34);
     return ColoredBox(
-      color: VyseColors.bg,
+      color: Ambient.base(context),
       child: Stack(children: [
         const Positioned(top: -220, right: -160, child: PageGlow()),
         ValueListenableBuilder<bool>(
@@ -175,8 +176,7 @@ class _SiteRow extends StatelessWidget {
               padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
               decoration: BoxDecoration(
                 color: hovered ? VyseColors.surfaceHi : VyseColors.surface,
-                borderRadius: BorderRadius.circular(12),
-                border: Border.all(color: VyseColors.stroke),
+                borderRadius: BorderRadius.circular(16),
               ),
               child: Row(children: [
                 Icon(Icons.menu_book_rounded, size: 20, color: VyseColors.textDim),

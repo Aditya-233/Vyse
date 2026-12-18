@@ -14,6 +14,7 @@ import '../../widgets/music_widgets.dart';
 import '../../widgets/page_scrollbar.dart';
 import '../../widgets/section_chrome.dart';
 import 'audiobook_player_page.dart';
+import '../../widgets/ambient.dart';
 
 /// A book: cover, author, Listen / Resume, and its chapter list.
 class AudiobookDetailsPage extends StatefulWidget {
@@ -55,7 +56,7 @@ class _AudiobookDetailsPageState extends State<AudiobookDetailsPage> {
     final top = Layout.topChrome(context) + (phone ? 12 : 30);
 
     return ColoredBox(
-      color: VyseColors.bg,
+      color: Ambient.base(context),
       child: Stack(children: [
         Positioned(
           top: 0,
@@ -103,8 +104,7 @@ class _AudiobookDetailsPageState extends State<AudiobookDetailsPage> {
                   children: [
                     Container(
                       decoration: BoxDecoration(
-                        borderRadius: BorderRadius.circular(12),
-                        boxShadow: [BoxShadow(color: Colors.black.withValues(alpha: .55), blurRadius: 34, offset: const Offset(0, 16))],
+                        borderRadius: BorderRadius.circular(16),
                       ),
                       child: Hero(tag: 'book/${b.uuid}', child: Artwork(url: b.coverImage, size: phone ? 200 : 236, radius: 12)),
                     ),
@@ -233,7 +233,7 @@ class _ChapterTile extends StatelessWidget {
             duration: const Duration(milliseconds: 160),
             padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 13),
             decoration: BoxDecoration(
-              borderRadius: BorderRadius.circular(12),
+              borderRadius: BorderRadius.circular(16),
               color: VyseColors.ink.withValues(alpha: current ? .08 : (hovered ? .06 : 0)),
             ),
             child: Row(children: [

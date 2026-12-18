@@ -24,6 +24,7 @@ import 'live_tv_pages.dart';
 import 'live_tv_player_page.dart' show openLivePlayer;
 import 'matches_view.dart';
 import 'portal_browser_page.dart';
+import '../../widgets/ambient.dart';
 
 /// Live TV: featured channels found across portals, the portal manager, and M3U playlists.
 class LiveTvPage extends StatefulWidget {
@@ -76,7 +77,7 @@ class _LiveTvPageState extends State<LiveTvPage> {
     final top = Layout.topChrome(context) + (phone ? 12 : 34);
 
     return ColoredBox(
-      color: VyseColors.bg,
+      color: Ambient.base(context),
       child: Stack(children: [
         const Positioned(top: -220, right: -160, child: PageGlow()),
         PageScrollbar(
@@ -253,7 +254,7 @@ class _LiveTvPageState extends State<LiveTvPage> {
     final saved = await showDialog<bool>(
       context: context,
       builder: (ctx) => AlertDialog(
-        backgroundColor: VyseColors.surface,
+        backgroundColor: VyseColors.surfaceHi,
         title: const Text('Smart channel group', style: TextStyle(fontSize: 17, fontWeight: FontWeight.w800)),
         content: Column(
           mainAxisSize: MainAxisSize.min,
@@ -623,7 +624,7 @@ class _SourcePicker extends StatelessWidget {
   Widget build(BuildContext context) => PopupMenuButton<CatalogSource>(
         tooltip: 'Where to look for portals',
         color: VyseColors.surfaceHi,
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12), side: BorderSide(color: VyseColors.stroke)),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
         onSelected: iptv.setScrapeSource,
         itemBuilder: (_) => [
           for (final s in CatalogSource.values)
@@ -733,13 +734,13 @@ class _FavoriteRow extends StatelessWidget {
       builder: (context, hovered, _) => AnimatedContainer(
         duration: const Duration(milliseconds: 150),
         padding: const EdgeInsets.fromLTRB(12, 10, 6, 10),
-        decoration: BoxDecoration(borderRadius: BorderRadius.circular(12), color: VyseColors.ink.withValues(alpha: hovered ? .06 : 0)),
+        decoration: BoxDecoration(borderRadius: BorderRadius.circular(16), color: VyseColors.ink.withValues(alpha: hovered ? .06 : 0)),
         child: Row(children: [
           Container(
             width: 56,
             height: 38,
             padding: const EdgeInsets.all(4),
-            decoration: BoxDecoration(color: VyseColors.surfaceHi, borderRadius: BorderRadius.circular(7)),
+            decoration: BoxDecoration(color: VyseColors.surfaceHi, borderRadius: BorderRadius.circular(11)),
             child: NetImage(url: channel.logo, fit: BoxFit.contain, fallback: Icons.live_tv_rounded, decodeWidth: NetImage.decodeWidthFor(context, 48)),
           ),
           const SizedBox(width: 12),
@@ -789,7 +790,7 @@ class _GroupChip extends StatelessWidget {
       duration: const Duration(milliseconds: 140),
       padding: const EdgeInsets.symmetric(horizontal: 13, vertical: 7),
       decoration: BoxDecoration(
-        borderRadius: BorderRadius.circular(18),
+        borderRadius: BorderRadius.circular(24),
         color: selected ? VyseColors.accent : VyseColors.ink.withValues(alpha: hovered ? .12 : .06),
       ),
       child: Text(

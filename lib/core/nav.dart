@@ -13,6 +13,7 @@ import '../screens/discover/discover_page.dart';
 import '../screens/details/person_page.dart';
 import '../screens/search/search_page.dart';
 import '../screens/shell/shell.dart' show AppShell;
+import '../widgets/ambient.dart';
 
 /// The app's own navigator, under every tab's: full-screen pages (the player) open here, and
 /// what floats over every page (the mini player, the mini chat) sits in its overlay.
@@ -51,7 +52,7 @@ class ShellRoute<T> extends PageRouteBuilder<T> {
           transitionDuration: const Duration(milliseconds: 560),
           reverseTransitionDuration: const Duration(milliseconds: 420),
           // while another page is over this one, nothing in it can take focus (R7)
-          pageBuilder: (_, _, _) => CoveredRouteFocusBoundary(child: child),
+          pageBuilder: (_, _, _) => CoveredRouteFocusBoundary(child: Ambient(child: child)),
           transitionsBuilder: (_, a, s, child) => _depth(a, s, child),
         );
 }

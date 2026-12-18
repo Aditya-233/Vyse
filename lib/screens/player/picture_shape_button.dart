@@ -55,7 +55,7 @@ class PictureShapeButton extends StatelessWidget {
       height: 40,
       padding: const EdgeInsets.symmetric(horizontal: 12),
       decoration: BoxDecoration(
-        borderRadius: BorderRadius.circular(20),
+        borderRadius: BorderRadius.circular(26),
         color: Colors.white.withValues(alpha: pressed ? .22 : (hovered ? .16 : .1)),
       ),
       child: Row(

@@ -66,14 +66,14 @@ class _Watching extends StatelessWidget {
       padding: const EdgeInsets.all(10),
       decoration: BoxDecoration(
         color: const Color(0xFF3DDC97).withValues(alpha: .07),
-        borderRadius: BorderRadius.circular(12),
+        borderRadius: BorderRadius.circular(16),
         border: Border.all(color: const Color(0xFF3DDC97).withValues(alpha: .18)),
       ),
       child: Row(
         children: [
           if (poster != null) ...[
             ClipRRect(
-              borderRadius: BorderRadius.circular(6),
+              borderRadius: BorderRadius.circular(10),
               child: CachedNetworkImage(imageUrl: 'https://image.tmdb.org/t/p/w92$poster', width: 40, height: 60, fit: BoxFit.cover, memCacheWidth: NetImage.decodeWidthFor(context, 40)),
             ),
             const SizedBox(width: 12),
@@ -198,7 +198,6 @@ class PartyAvatar extends StatelessWidget {
                 decoration: BoxDecoration(
                   shape: BoxShape.circle,
                   color: presenceColor(presence!),
-                  border: Border.all(color: ring, width: dot * .22),
                 ),
               ),
             ),
@@ -234,9 +233,7 @@ class PartyProfileCard extends StatelessWidget {
       return Container(
         decoration: BoxDecoration(
           color: partyCard,
-          borderRadius: BorderRadius.circular(18),
-          border: Border.all(color: VyseColors.stroke),
-          boxShadow: [BoxShadow(color: Colors.black.withValues(alpha: .35), blurRadius: 30, offset: const Offset(0, 14))],
+          borderRadius: BorderRadius.circular(24),
         ),
         clipBehavior: Clip.antiAlias,
         child: Column(
@@ -244,7 +241,7 @@ class PartyProfileCard extends StatelessWidget {
           mainAxisSize: MainAxisSize.min,
           children: [
             SizedBox(
-              height: bannerH + avatar / 2,
+              height: bannerH + avatar / 2 + 10,
               child: Stack(
                 children: [
                   SizedBox(
@@ -309,7 +306,7 @@ class PartyProfileCard extends StatelessWidget {
                   const SizedBox(height: 14),
                   Container(
                     padding: const EdgeInsets.all(14),
-                    decoration: BoxDecoration(color: VyseColors.ink.withValues(alpha: .04), borderRadius: BorderRadius.circular(12)),
+                    decoration: BoxDecoration(color: VyseColors.ink.withValues(alpha: .04), borderRadius: BorderRadius.circular(16)),
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
@@ -375,7 +372,7 @@ class _Badge extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Container(
     padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 5),
-    decoration: BoxDecoration(color: VyseColors.ink.withValues(alpha: .07), borderRadius: BorderRadius.circular(20)),
+    decoration: BoxDecoration(color: VyseColors.ink.withValues(alpha: .07), borderRadius: BorderRadius.circular(26)),
     child: Row(
       mainAxisSize: MainAxisSize.min,
       children: [
@@ -480,8 +477,8 @@ class _ProfileLoaderState extends State<_ProfileLoader> {
     final ok = await showDialog<bool>(
       context: context,
       builder: (ctx) => AlertDialog(
-        backgroundColor: VyseColors.bg,
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
+        backgroundColor: VyseColors.surfaceHi,
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(30)),
         title: Text('Remove ${p.name}?', style: const TextStyle(fontWeight: FontWeight.w800)),
         content: Text("You'll stop being friends. You can add each other again later.", style: TextStyle(color: VyseColors.textDim, height: 1.4)),
         actions: [
@@ -590,8 +587,7 @@ class _ProfileLoaderState extends State<_ProfileLoader> {
         alignment: Alignment.center,
         decoration: BoxDecoration(
           color: partyCard,
-          borderRadius: BorderRadius.circular(18),
-          border: Border.all(color: VyseColors.stroke),
+          borderRadius: BorderRadius.circular(24),
         ),
         child: _failed
             ? Text("Couldn't load this profile.", style: TextStyle(color: VyseColors.textDim))
@@ -607,8 +603,8 @@ Future<bool> confirmBlock(BuildContext context, PartyProfile p) async =>
     await showDialog<bool>(
       context: context,
       builder: (ctx) => AlertDialog(
-        backgroundColor: VyseColors.bg,
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
+        backgroundColor: VyseColors.surfaceHi,
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(30)),
         title: Text('Block ${p.name}?', style: const TextStyle(fontWeight: FontWeight.w800)),
         content: Text(
           "They won't be able to add you, message you or see your profile, and you'll stop being friends. They aren't told.",
@@ -651,7 +647,7 @@ class PartyChipButton extends StatelessWidget {
           color: primary
               ? (hovered ? Colors.white : const Color(0xFFF1F1F5))
               : (danger ? const Color(0xFFFF4D4F).withValues(alpha: hovered ? .2 : .1) : VyseColors.ink.withValues(alpha: hovered ? .14 : .08)),
-          borderRadius: BorderRadius.circular(10),
+          borderRadius: BorderRadius.circular(14),
         ),
         child: Row(
           mainAxisSize: MainAxisSize.min,
@@ -784,8 +780,7 @@ class _ImageLinkEditorState extends State<ImageLinkEditor> {
       decoration: BoxDecoration(
         color: VyseColors.ink.withValues(alpha: .05),
         shape: widget.circle ? BoxShape.circle : BoxShape.rectangle,
-        borderRadius: widget.circle ? null : BorderRadius.circular(14),
-        border: Border.all(color: _state == _Check.bad ? const Color(0xFFFF8A8C).withValues(alpha: .5) : VyseColors.stroke),
+        borderRadius: widget.circle ? null : BorderRadius.circular(18),
       ),
       child: switch (_state) {
         _Check.checking => SizedBox.square(dimension: 20, child: CircularProgressIndicator(strokeWidth: 2, color: VyseColors.textDim)),
@@ -830,11 +825,11 @@ class _ImageLinkEditorState extends State<ImageLinkEditor> {
             fillColor: VyseColors.ink.withValues(alpha: .05),
             contentPadding: const EdgeInsets.symmetric(vertical: 14),
             enabledBorder: OutlineInputBorder(
-              borderRadius: BorderRadius.circular(14),
+              borderRadius: BorderRadius.circular(18),
               borderSide: BorderSide(color: VyseColors.ink.withValues(alpha: .06)),
             ),
             focusedBorder: OutlineInputBorder(
-              borderRadius: BorderRadius.circular(14),
+              borderRadius: BorderRadius.circular(18),
               borderSide: BorderSide(color: VyseColors.accent.withValues(alpha: .7), width: 1.5),
             ),
           ),
@@ -893,11 +888,10 @@ class _BannerDialogState extends State<_BannerDialog> {
 
   @override
   Widget build(BuildContext context) => Dialog(
-    backgroundColor: VyseColors.bg,
+    backgroundColor: VyseColors.surfaceHi,
     insetPadding: const EdgeInsets.all(20),
     shape: RoundedRectangleBorder(
-      borderRadius: BorderRadius.circular(20),
-      side: BorderSide(color: VyseColors.stroke),
+      borderRadius: BorderRadius.circular(26),
     ),
     child: ConstrainedBox(
       constraints: const BoxConstraints(maxWidth: 460),
@@ -965,8 +959,8 @@ Future<String?> showTextEditDialog(
   final out = await showDialog<String>(
     context: context,
     builder: (ctx) => AlertDialog(
-      backgroundColor: VyseColors.surface,
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+      backgroundColor: VyseColors.surfaceHi,
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(30)),
       title: Text(title, style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w800)),
       content: SizedBox(
         width: 400,
@@ -1018,8 +1012,7 @@ class PartyNote extends StatelessWidget {
     padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 22),
     decoration: BoxDecoration(
       color: VyseColors.ink.withValues(alpha: .03),
-      borderRadius: BorderRadius.circular(14),
-      border: Border.all(color: VyseColors.stroke),
+      borderRadius: BorderRadius.circular(18),
     ),
     child: Row(
       children: [
@@ -1182,11 +1175,10 @@ class _ReportDialogState extends State<_ReportDialog> {
 
   @override
   Widget build(BuildContext context) => Dialog(
-    backgroundColor: VyseColors.bg,
+    backgroundColor: VyseColors.surfaceHi,
     insetPadding: const EdgeInsets.all(20),
     shape: RoundedRectangleBorder(
-      borderRadius: BorderRadius.circular(20),
-      side: BorderSide(color: VyseColors.stroke),
+      borderRadius: BorderRadius.circular(26),
     ),
     child: ConstrainedBox(
       constraints: const BoxConstraints(maxWidth: 440),
@@ -1214,9 +1206,8 @@ class _ReportDialogState extends State<_ReportDialog> {
                   margin: const EdgeInsets.only(bottom: 6),
                   padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 11),
                   decoration: BoxDecoration(
-                    borderRadius: BorderRadius.circular(12),
+                    borderRadius: BorderRadius.circular(16),
                     color: VyseColors.ink.withValues(alpha: _reason == id ? .1 : (hovered ? .05 : .03)),
-                    border: Border.all(color: _reason == id ? VyseColors.accent.withValues(alpha: .7) : VyseColors.stroke),
                   ),
                   child: Row(
                     children: [
@@ -1245,7 +1236,7 @@ class _ReportDialogState extends State<_ReportDialog> {
                 hintStyle: TextStyle(color: VyseColors.textFaint),
                 filled: true,
                 fillColor: VyseColors.ink.withValues(alpha: .05),
-                border: OutlineInputBorder(borderRadius: BorderRadius.circular(12), borderSide: BorderSide.none),
+                border: OutlineInputBorder(borderRadius: BorderRadius.circular(16), borderSide: BorderSide.none),
               ),
             ),
             if (_error != null)
@@ -1291,11 +1282,10 @@ Future<void> showPartyRules(BuildContext context) => showDialog<void>(
   context: context,
   barrierColor: Colors.black.withValues(alpha: .6),
   builder: (context) => Dialog(
-    backgroundColor: VyseColors.bg,
+    backgroundColor: VyseColors.surfaceHi,
     insetPadding: const EdgeInsets.all(20),
     shape: RoundedRectangleBorder(
-      borderRadius: BorderRadius.circular(20),
-      side: BorderSide(color: VyseColors.stroke),
+      borderRadius: BorderRadius.circular(26),
     ),
     child: ConstrainedBox(
       constraints: const BoxConstraints(maxWidth: 460),

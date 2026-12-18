@@ -12,6 +12,7 @@ import '../../media_servers/media/media_server_client.dart';
 import '../../widgets/common.dart';
 import '../../widgets/section_chrome.dart';
 import 'server_widgets.dart';
+import '../../widgets/ambient.dart';
 
 /// A film or a show: backdrop, what it is, Play / Resume, watched, and for shows every season
 /// and episode. Seasons and episodes open on their show, at their season.
@@ -181,7 +182,7 @@ class _ServerItemPageState extends State<ServerItemPage> {
     final right = pageRight(context);
 
     return ColoredBox(
-      color: VyseColors.bg,
+      color: Ambient.base(context),
       child: Stack(children: [
         // backdrop, fading into the page
         if (title != null && c != null)
@@ -390,8 +391,7 @@ class _ServerItemPageState extends State<ServerItemPage> {
         height: 315,
         margin: const EdgeInsets.only(right: 34),
         decoration: BoxDecoration(
-          borderRadius: BorderRadius.circular(12),
-          boxShadow: [BoxShadow(color: Colors.black.withValues(alpha: .55), blurRadius: 40, offset: const Offset(0, 18))],
+          borderRadius: BorderRadius.circular(16),
         ),
         clipBehavior: Clip.antiAlias,
         child: serverImage(poster),
@@ -513,9 +513,8 @@ class _Tag extends StatelessWidget {
   Widget build(BuildContext context) => Container(
     padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 4),
     decoration: BoxDecoration(
-      borderRadius: BorderRadius.circular(7),
+      borderRadius: BorderRadius.circular(11),
       color: accent ? VyseColors.accent.withValues(alpha: .16) : VyseColors.ink.withValues(alpha: .07),
-      border: Border.all(color: accent ? VyseColors.accent.withValues(alpha: .4) : VyseColors.ink.withValues(alpha: .1)),
     ),
     child: Text(text, style: TextStyle(fontSize: 12, fontWeight: FontWeight.w800, color: accent ? VyseColors.accent : VyseColors.text)),
   );
@@ -542,7 +541,6 @@ class _WatchedButton extends StatelessWidget {
         decoration: BoxDecoration(
           borderRadius: BorderRadius.circular(compact ? 10 : 12),
           color: watched ? VyseColors.accent.withValues(alpha: hovered ? .26 : .18) : VyseColors.ink.withValues(alpha: hovered ? .2 : .1),
-          border: Border.all(color: watched ? VyseColors.accent.withValues(alpha: .5) : VyseColors.ink.withValues(alpha: .14)),
         ),
         child: Row(mainAxisSize: MainAxisSize.min, children: [
           AnimatedSwitcher(
@@ -598,18 +596,17 @@ class _EpisodeRow extends StatelessWidget {
         duration: const Duration(milliseconds: 180),
         padding: const EdgeInsets.all(8),
         decoration: BoxDecoration(
-          borderRadius: BorderRadius.circular(14),
+          borderRadius: BorderRadius.circular(18),
           color: highlight
               ? VyseColors.accent.withValues(alpha: hovered ? .12 : .07)
               : VyseColors.ink.withValues(alpha: hovered ? .05 : 0),
-          border: Border.all(color: highlight ? VyseColors.accent.withValues(alpha: .3) : Colors.transparent),
         ),
         child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
           SizedBox(
             width: thumbW,
             height: thumbW * 9 / 16,
             child: ClipRRect(
-              borderRadius: BorderRadius.circular(10),
+              borderRadius: BorderRadius.circular(14),
               child: Stack(fit: StackFit.expand, children: [
                 AnimatedScale(
                   scale: hovered ? 1.05 : 1,

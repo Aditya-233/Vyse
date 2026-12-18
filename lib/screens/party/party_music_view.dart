@@ -14,6 +14,7 @@ import '../../widgets/common.dart';
 import '../../widgets/follow_hold.dart';
 import '../../widgets/section_chrome.dart' show NetImage;
 import 'party_widgets.dart' show PartyAvatar;
+import '../../core/look.dart';
 
 /// The room's music: the song's own colours fill the space, the cover breathes while it plays, and
 /// the lyrics move with it. Everyone's faces are here too, because this is a room, not a player.
@@ -132,8 +133,8 @@ class _PartyMusicViewState extends State<PartyMusicView> {
                 child: IgnorePointer(
                   child: DecoratedBox(
                     decoration: BoxDecoration(
-                      borderRadius: BorderRadius.circular(22),
-                      border: Border.all(color: const Color(0x1AFFFFFF)),
+                      borderRadius: BorderRadius.circular(28),
+                      color: Look.fill,
                     ),
                   ),
                 ),
@@ -503,7 +504,7 @@ class _CoverLightState extends State<CoverLight> {
           gradient: LinearGradient(
             begin: Alignment.topLeft,
             end: Alignment.bottomRight,
-            colors: [Color(0x4D08090E), Color(0x8008090E), VyseColors.bg.withValues(alpha: 0.78)],
+            colors: [Color(0x4D000000), Color(0x80000000), VyseColors.bg.withValues(alpha: 0.78)],
             stops: [0, .5, 1],
           ),
         ),
@@ -608,10 +609,6 @@ class _CoverState extends State<_Cover> with SingleTickerProviderStateMixin {
           decoration: BoxDecoration(
             borderRadius: r,
             color: VyseColors.bg,
-            boxShadow: [
-              BoxShadow(color: widget.tone.withValues(alpha: widget.playing ? .42 : .2), blurRadius: widget.size * .3, spreadRadius: widget.size * .01),
-              const BoxShadow(color: Color(0x80000000), blurRadius: 30, offset: Offset(0, 16)),
-            ],
           ),
           child: ClipRRect(
             borderRadius: r,
@@ -664,7 +661,6 @@ class _Label extends StatelessWidget {
           decoration: BoxDecoration(
             shape: BoxShape.circle,
             color: tone,
-            boxShadow: [BoxShadow(color: tone.withValues(alpha: .7), blurRadius: 8)],
           ),
         ),
         const SizedBox(width: 8),
@@ -859,7 +855,6 @@ class _PlayKey extends StatelessWidget {
           decoration: BoxDecoration(
             shape: BoxShape.circle,
             color: Colors.white,
-            boxShadow: [BoxShadow(color: tone.withValues(alpha: .4), blurRadius: size * .55)],
           ),
           child: loading
               ? SizedBox.square(dimension: size * .4, child: CircularProgressIndicator(strokeWidth: 2.4, color: ink))
@@ -894,7 +889,6 @@ class _Join extends StatelessWidget {
         decoration: BoxDecoration(
           borderRadius: BorderRadius.circular(height / 2),
           color: Colors.white,
-          boxShadow: [BoxShadow(color: tone.withValues(alpha: .4), blurRadius: 24)],
         ),
         child: Row(
           mainAxisSize: MainAxisSize.min,
@@ -1012,7 +1006,7 @@ class _UpNext extends StatelessWidget {
           child: Row(
             children: [
               ClipRRect(
-                borderRadius: BorderRadius.circular(7),
+                borderRadius: BorderRadius.circular(11),
                 child: s.cover.isEmpty
                     ? SizedBox.square(dimension: art, child: const ColoredBox(color: Color(0x1FFFFFFF)))
                     : CachedNetworkImage(imageUrl: s.cover, width: art, height: art, fit: BoxFit.cover, memCacheWidth: 140, fadeInDuration: const Duration(milliseconds: 200)),

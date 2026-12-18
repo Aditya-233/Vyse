@@ -25,6 +25,7 @@ import 'track_selection.dart';
 import '../core/platform/platform_detector.dart';
 import '../dpad/input_mode_tracker.dart';
 import '../core/interface_scale.dart' show InterfaceScale;
+import '../core/look.dart';
 
 /// Square artwork with rounded corners.
 class Artwork extends StatelessWidget {
@@ -173,7 +174,7 @@ class TrackRow extends StatelessWidget {
               height: 58,
               padding: const EdgeInsets.symmetric(horizontal: 10),
               decoration: BoxDecoration(
-                borderRadius: BorderRadius.circular(10),
+                borderRadius: BorderRadius.circular(14),
                 color: ticked
                     ? accentOf(context).withValues(alpha: hovered ? .2 : .14)
                     : VyseColors.ink.withValues(alpha: isCurrent ? .07 : (hovered ? .06 : 0)),
@@ -202,14 +203,14 @@ class TrackRow extends StatelessWidget {
                           Positioned.fill(
                             child: AnimatedContainer(
                               duration: const Duration(milliseconds: 140),
-                              decoration: BoxDecoration(color: Colors.black.withValues(alpha: ticked ? .5 : .3), borderRadius: BorderRadius.circular(6)),
+                              decoration: BoxDecoration(color: Colors.black.withValues(alpha: ticked ? .5 : .3), borderRadius: BorderRadius.circular(10)),
                               child: Center(child: SelectionTick(on: ticked)),
                             ),
                           )
                         else if (!showNumber && (hovered || isCurrent))
                           Positioned.fill(
                             child: Container(
-                              decoration: BoxDecoration(color: Colors.black54, borderRadius: BorderRadius.circular(6)),
+                              decoration: BoxDecoration(color: Colors.black54, borderRadius: BorderRadius.circular(10)),
                               child: Center(
                                 child: isCurrent && !hovered
                                     ? Equalizer(active: player.playing)
@@ -327,8 +328,7 @@ Future<void> showTrackMenu(BuildContext context, MusicTrack t, Offset at, {VoidC
     context: context,
     color: VyseColors.surfaceHi,
     shape: RoundedRectangleBorder(
-      borderRadius: BorderRadius.circular(12),
-      side: BorderSide(color: VyseColors.stroke),
+      borderRadius: BorderRadius.circular(16),
     ),
     position: RelativeRect.fromLTRB(InterfaceScale.inApp(at).dx, InterfaceScale.inApp(at).dy, InterfaceScale.inApp(at).dx, InterfaceScale.inApp(at).dy),
     items: [
@@ -564,8 +564,7 @@ class PlayBubble extends StatelessWidget {
         height: size,
         decoration: BoxDecoration(
           shape: BoxShape.circle,
-          gradient: LinearGradient(colors: [accentOf(context), accentHotOf(context)]),
-          boxShadow: [BoxShadow(color: accentHotOf(context).withValues(alpha: .45), blurRadius: 18, offset: const Offset(0, 6))],
+          color: accentOf(context),
         ),
         child: loading
             ? Padding(padding: EdgeInsets.all(size * .3), child: CircularProgressIndicator(strokeWidth: 2.4, color: onAccentOf(context)))
@@ -595,7 +594,7 @@ class ArtistTile extends StatelessWidget {
                 duration: const Duration(milliseconds: 180),
                 decoration: BoxDecoration(
                   shape: BoxShape.circle,
-                  border: Border.all(color: hovered ? Colors.white : VyseColors.ink.withValues(alpha: .06), width: hovered ? 2 : 1),
+                  color: Look.fill,
                 ),
                 child: Artwork(url: artist.pictureUrl, circle: true),
               ),
@@ -649,7 +648,6 @@ class MiniPlayer extends StatelessWidget {
                   builder: (context, hovered, _) => Glass(
                     radius: 16,
                     opacity: .8,
-                    borderColor: hovered ? VyseColors.strokeHi : VyseColors.stroke,
                     child: SizedBox(
                       height: 64,
                       child: Stack(

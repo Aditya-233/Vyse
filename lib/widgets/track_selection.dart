@@ -257,9 +257,7 @@ class _SelectionBar extends StatelessWidget {
                   padding: const EdgeInsets.all(6),
                   decoration: BoxDecoration(
                     color: VyseColors.surfaceHi,
-                    borderRadius: BorderRadius.circular(18),
-                    border: Border.all(color: VyseColors.stroke),
-                    boxShadow: [BoxShadow(color: Colors.black.withValues(alpha: .42), blurRadius: 28, offset: const Offset(0, 10))],
+                    borderRadius: BorderRadius.circular(24),
                   ),
                   // (the likes are listened to here: Like turns into Unlike once all of them are)
                   child: ValueListenableBuilder(
@@ -342,7 +340,7 @@ class _BarButton extends StatelessWidget {
             constraints: const BoxConstraints(minWidth: 40),
             padding: EdgeInsets.symmetric(horizontal: label == null ? 0 : 14),
             decoration: BoxDecoration(
-              borderRadius: BorderRadius.circular(12),
+              borderRadius: BorderRadius.circular(16),
               color: primary ? accent.withValues(alpha: hovered && !off ? .88 : 1) : VyseColors.ink.withValues(alpha: hovered && !off ? .1 : 0),
             ),
             child: Row(
@@ -400,7 +398,6 @@ class SelectionTick extends StatelessWidget {
       decoration: BoxDecoration(
         shape: BoxShape.circle,
         color: on ? accent : Colors.black.withValues(alpha: .25),
-        border: Border.all(color: on ? accent : Colors.white.withValues(alpha: .7), width: 1.6),
       ),
       child: AnimatedOpacity(
         opacity: on ? 1 : 0,

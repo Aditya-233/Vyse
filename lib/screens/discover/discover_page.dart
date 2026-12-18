@@ -1,12 +1,11 @@
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
 
-import '../../core/baked_gradient.dart';
+import '../../core/look.dart';
 import '../../core/format.dart';
 import '../../core/layout.dart';
 import '../../core/nav.dart';
 import '../../core/theme.dart';
-import '../../core/lean.dart';
 import '../../data/catalog/discover.dart';
 import '../../data/catalog/meta_addons.dart';
 import '../../data/catalog/tmdb.dart';
@@ -21,6 +20,7 @@ import '../../widgets/page_scrollbar.dart';
 import '../../widgets/section_chrome.dart' show NetImage, GenreChip, GenreLegend, VyseSearchField;
 import '../home/addon_home.dart' show NoMetadata, afterBuild;
 import '../profile/plugin_index_page.dart' show PluginIndexPage;
+import '../../widgets/ambient.dart';
 
 /// One logical source/extension in Discover's top bar, grouping its feeds (e.g., Popular, Latest,
 /// Recently Uploaded) under a single pill instead of repeating the extension name per catalog.
@@ -392,7 +392,7 @@ class _DiscoverPageState extends State<DiscoverPage> {
           color: VyseColors.surface,
           child: Container(
             width: 400,
-            decoration: BoxDecoration(border: Border(left: BorderSide(color: VyseColors.stroke))),
+            decoration: BoxDecoration(color: Look.fill),
             child: ListenableBuilder(
               listenable: _c,
               builder: (context, _) {
@@ -477,7 +477,6 @@ class _DiscoverPageState extends State<DiscoverPage> {
           decoration: BoxDecoration(
             color: VyseColors.surface,
             borderRadius: BorderRadius.vertical(top: Radius.circular(22)),
-            border: Border(top: BorderSide(color: VyseColors.stroke)),
           ),
           child: ListenableBuilder(
             listenable: _c,
@@ -518,7 +517,7 @@ class _DiscoverPageState extends State<DiscoverPage> {
                         child: Container(
                           height: 46,
                           alignment: Alignment.center,
-                          decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(12)),
+                          decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(16)),
                           child: _c.initialLoading || _c.reloading
                               ? const SizedBox.square(
                                   dimension: 18, child: CircularProgressIndicator(strokeWidth: 2, color: Colors.black))
@@ -546,7 +545,7 @@ class _DiscoverPageState extends State<DiscoverPage> {
       final phone = Layout.isPhone(context);
       final isShorts = widget.initial.type == MediaType.shorts;
       return ColoredBox(
-        color: VyseColors.bg,
+        color: Ambient.base(context),
         child: ListView(
           padding: EdgeInsets.fromLTRB(phone ? 16.0 : Layout.inset(context), top, phone ? 16.0 : 40.0, 40),
           children: [
@@ -574,10 +573,9 @@ class _DiscoverPageState extends State<DiscoverPage> {
     }
 
     return ColoredBox(
-      color: VyseColors.bg,
+      color: Ambient.base(context),
       child: Stack(children: [
         // Soft haze in the theme's accent, in the corner so the page isn't a flat slab.
-        const Positioned(top: -220, right: -160, child: _Haze()),
         ListenableBuilder(
           listenable: _c,
           builder: (context, _) {
@@ -588,7 +586,8 @@ class _DiscoverPageState extends State<DiscoverPage> {
             // TMDB (while it's on and applicable) and grouped extension sources, when there's a choice
             final choices = (_hasTmdbFeed && widget.catalog == null ? 1 : 0) + _groups.length;
             final hasFilters = cat == null || cat.catalog.genres.isNotEmpty || feeds.length > 1;
-            return _Results(
+            final first = _c.items.firstOrNull;
+            return LitBy(art: first?.backdrop('w780') ?? first?.poster(), child: _Results(
               controller: _c,
               scroll: _scroll,
               top: top,
@@ -619,28 +618,10 @@ class _DiscoverPageState extends State<DiscoverPage> {
               selectedGenre: _c.genre,
               onPickFeed: _pickFeed,
               onPickGenre: _pickGenre,
-            );
+            ));
           },
         ),
       ]),
-    );
-  }
-}
-
-class _Haze extends StatelessWidget {
-  const _Haze();
-
-  // (not on the weakest TV boxes: see PageGlow)
-  @override
-  Widget build(BuildContext context) {
-    final haze = VyseColors.haze(.12);
-    if (Lean.weak || haze == null) return const SizedBox.shrink();
-    return IgnorePointer(
-      child: SizedBox(
-        width: 640,
-        height: 640,
-        child: GradientBox(shape: BoxShape.circle, gradient: haze),
-      ),
     );
   }
 }
@@ -668,7 +649,7 @@ class _Header extends StatelessWidget {
       FadeSlideIn(
         offset: 10,
         child: Text(title,
-            style: TextStyle(fontSize: phone ? 28 : 32, fontWeight: FontWeight.w800, letterSpacing: -1, height: 1.05)),
+            style: Look.display(phone ? 34 : 44)),
       ),
       const SizedBox(height: 6),
       FadeSlideIn(
@@ -707,8 +688,8 @@ class _BackLink extends StatelessWidget {
           duration: const Duration(milliseconds: 150),
           padding: const EdgeInsets.fromLTRB(6, 5, 12, 5),
           decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(8),
-            color: hovered ? VyseColors.ink.withValues(alpha: .1) : Colors.transparent,
+            borderRadius: BorderRadius.circular(Look.chip),
+            color: hovered ? Look.fillHover : Colors.transparent,
           ),
           child: Row(mainAxisSize: MainAxisSize.min, children: [
             Icon(Icons.chevron_left_rounded, size: 20, color: hovered ? VyseColors.text : VyseColors.textDim),
@@ -1029,6 +1010,7 @@ class _DiscoverCard extends StatelessWidget {
     final tag = 'discover/${media.key}';
     return OutlineCard(
       label: media.title,
+      art: media.backdrop('w780') ?? media.poster(),
       onTap: () => openDetails(context, media, heroTag: tag),
       below: named ? CardName(title: media.title, detail: media.year ?? media.kind) : null,
       builder: (hovered) => Stack(fit: StackFit.expand, children: [
@@ -1087,7 +1069,7 @@ class _DiscoverCard extends StatelessWidget {
                   Text(media.title,
                       maxLines: 2,
                       overflow: TextOverflow.ellipsis,
-                      style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 12.5, height: 1.2)),
+                      style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 12.5, height: 1.2, color: Colors.white)),
                   const SizedBox(height: 3),
                 ],
                 Row(children: [
@@ -1108,7 +1090,7 @@ class _DiscoverCard extends StatelessWidget {
             child: Container(
               padding: const EdgeInsets.symmetric(horizontal: 5, vertical: 2),
               decoration: BoxDecoration(color: Colors.black.withValues(alpha: .6), borderRadius: BorderRadius.circular(4)),
-              child: const Text('SERIES', style: TextStyle(fontSize: 8.5, fontWeight: FontWeight.w800, letterSpacing: .4, color: Colors.white)),
+              child: const Text('Series', style: TextStyle(fontSize: 8.5, fontWeight: FontWeight.w800, letterSpacing: .4, color: Colors.white)),
             ),
           ),
       ]),
@@ -1175,8 +1157,7 @@ class _PillRow extends StatelessWidget {
         padding: const EdgeInsets.all(4),
         decoration: BoxDecoration(
           color: Colors.white.withValues(alpha: .05),
-          borderRadius: BorderRadius.circular(12),
-          border: Border.all(color: Colors.white.withValues(alpha: .06)),
+          borderRadius: BorderRadius.circular(16),
         ),
         child: DpadRail(
           child: Row(mainAxisSize: MainAxisSize.min, children: [
@@ -1191,9 +1172,8 @@ class _PillRow extends StatelessWidget {
                     curve: Curves.easeOutCubic,
                     padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
                     decoration: BoxDecoration(
-                      borderRadius: BorderRadius.circular(9),
-                      color: on ? const Color(0xFF242842) : Colors.white.withValues(alpha: hovered ? .05 : 0),
-                      boxShadow: on ? [BoxShadow(color: Colors.black.withValues(alpha: .35), blurRadius: 10, offset: const Offset(0, 3))] : null,
+                      borderRadius: BorderRadius.circular(13),
+                      color: on ? Look.fillStrong : Colors.white.withValues(alpha: hovered ? .05 : 0),
                     ),
                     child: Row(mainAxisSize: MainAxisSize.min, children: [
                       AnimatedContainer(
@@ -1244,8 +1224,7 @@ class _SortBar extends StatelessWidget {
             padding: const EdgeInsets.all(4),
             decoration: BoxDecoration(
               color: VyseColors.ink.withValues(alpha: .05),
-              borderRadius: BorderRadius.circular(12),
-              border: Border.all(color: VyseColors.ink.withValues(alpha: .06)),
+              borderRadius: BorderRadius.circular(16),
             ),
             child: Row(mainAxisSize: MainAxisSize.min, children: [
               for (final s in SortBy.values)
@@ -1258,9 +1237,8 @@ class _SortBar extends StatelessWidget {
                       curve: Curves.easeOutCubic,
                       padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
                       decoration: BoxDecoration(
-                        borderRadius: BorderRadius.circular(9),
-                        color: on ? const Color(0xFF242842) : VyseColors.ink.withValues(alpha: hovered ? .05 : 0),
-                        boxShadow: on ? [BoxShadow(color: Colors.black.withValues(alpha: .35), blurRadius: 10, offset: const Offset(0, 3))] : null,
+                        borderRadius: BorderRadius.circular(13),
+                        color: on ? Look.fillStrong : VyseColors.ink.withValues(alpha: hovered ? .05 : 0),
                       ),
                       child: Row(mainAxisSize: MainAxisSize.min, children: [
                         AnimatedContainer(
@@ -1272,11 +1250,11 @@ class _SortBar extends StatelessWidget {
                         ),
                         AnimatedDefaultTextStyle(
                           duration: const Duration(milliseconds: 220),
-                          style: TextStyle(
+                          style: DefaultTextStyle.of(context).style.merge(TextStyle(
                             fontSize: 13,
                             fontWeight: on ? FontWeight.w700 : FontWeight.w600,
                             color: on || hovered ? VyseColors.text : VyseColors.textDim,
-                          ),
+                          )),
                           child: Text(s.label),
                         ),
                       ]),
@@ -1304,9 +1282,8 @@ class _FiltersButton extends StatelessWidget {
             duration: const Duration(milliseconds: 180),
             padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
             decoration: BoxDecoration(
-              borderRadius: BorderRadius.circular(20),
+              borderRadius: BorderRadius.circular(26),
               color: VyseColors.ink.withValues(alpha: hovered ? .14 : .07),
-              border: Border.all(color: VyseColors.stroke),
             ),
             child: Row(mainAxisSize: MainAxisSize.min, children: [
               const Icon(Icons.tune_rounded, size: 16),
@@ -1319,7 +1296,7 @@ class _FiltersButton extends StatelessWidget {
                     : Container(
                         margin: const EdgeInsets.only(left: 6),
                         padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 1),
-                        decoration: BoxDecoration(color: VyseColors.accent, borderRadius: BorderRadius.circular(10)),
+                        decoration: BoxDecoration(color: VyseColors.accent, borderRadius: BorderRadius.circular(14)),
                         child: Text('$count',
                             style: TextStyle(fontSize: 11, fontWeight: FontWeight.w800, color: VyseColors.onAccent)),
                       ),
@@ -1405,9 +1382,8 @@ class _RemovablePill extends StatelessWidget {
         duration: const Duration(milliseconds: 150),
         padding: EdgeInsets.fromLTRB(mark == null ? 10 : 7, 5, 6, 5),
         decoration: BoxDecoration(
-          borderRadius: BorderRadius.circular(14),
+          borderRadius: BorderRadius.circular(18),
           color: tint.withValues(alpha: hovered ? .24 : .14),
-          border: Border.all(color: tint.withValues(alpha: .35)),
         ),
         child: Row(mainAxisSize: MainAxisSize.min, children: [
           if (mark != null) ...[Icon(mark, size: 13, color: tint), const SizedBox(width: 3)],
@@ -1449,9 +1425,8 @@ class _ExtensionActiveFilters extends StatelessWidget {
                       duration: const Duration(milliseconds: 150),
                       padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
                       decoration: BoxDecoration(
-                        borderRadius: BorderRadius.circular(14),
+                        borderRadius: BorderRadius.circular(18),
                         color: VyseColors.accent.withValues(alpha: hovered ? .24 : .14),
-                        border: Border.all(color: VyseColors.accent.withValues(alpha: .35)),
                       ),
                       child: Row(mainAxisSize: MainAxisSize.min, children: [
                         Text(genre, style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w600)),
@@ -1746,9 +1721,8 @@ class _Chip extends StatelessWidget {
             curve: Curves.easeOutCubic,
             padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
             decoration: BoxDecoration(
-              borderRadius: BorderRadius.circular(8),
+              borderRadius: BorderRadius.circular(12),
               color: selected ? Colors.white : VyseColors.ink.withValues(alpha: hovered ? .12 : .05),
-              border: Border.all(color: selected ? Colors.white : VyseColors.ink.withValues(alpha: .06)),
             ),
             child: Row(mainAxisSize: MainAxisSize.min, children: [
               if (icon != null) ...[
@@ -1779,8 +1753,7 @@ class _Segmented extends StatelessWidget {
         padding: const EdgeInsets.all(3),
         decoration: BoxDecoration(
           color: VyseColors.ink.withValues(alpha: .05),
-          borderRadius: BorderRadius.circular(10),
-          border: Border.all(color: VyseColors.ink.withValues(alpha: .05)),
+          borderRadius: BorderRadius.circular(14),
         ),
         child: LayoutBuilder(builder: (context, c) {
           final w = c.maxWidth / options.length;
@@ -1795,8 +1768,7 @@ class _Segmented extends StatelessWidget {
               child: Container(
                 decoration: BoxDecoration(
                   color: VyseColors.ink.withValues(alpha: .14),
-                  borderRadius: BorderRadius.circular(7),
-                  boxShadow: [BoxShadow(color: Colors.black.withValues(alpha: .25), blurRadius: 8, offset: const Offset(0, 2))],
+                  borderRadius: BorderRadius.circular(11),
                 ),
               ),
             ),
@@ -1809,11 +1781,11 @@ class _Segmented extends StatelessWidget {
                     builder: (context, hovered, _) => Center(
                       child: AnimatedDefaultTextStyle(
                         duration: const Duration(milliseconds: 200),
-                        style: TextStyle(
+                        style: DefaultTextStyle.of(context).style.merge(TextStyle(
                           fontSize: 12.5,
                           fontWeight: FontWeight.w600,
                           color: i == index ? VyseColors.text : (hovered ? VyseColors.text : VyseColors.textFaint),
-                        ),
+                        )),
                         child: Text(options[i]),
                       ),
                     ),
@@ -1840,7 +1812,7 @@ class _Toggle extends StatelessWidget {
           height: 21,
           padding: const EdgeInsets.all(2.5),
           decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(11),
+            borderRadius: BorderRadius.circular(15),
             color: value ? VyseColors.accent : VyseColors.ink.withValues(alpha: hovered ? .2 : .13),
           ),
           child: AnimatedAlign(
@@ -1853,7 +1825,6 @@ class _Toggle extends StatelessWidget {
               decoration: const BoxDecoration(
                 shape: BoxShape.circle,
                 color: Colors.white,
-                boxShadow: [BoxShadow(color: Colors.black26, blurRadius: 4, offset: Offset(0, 1))],
               ),
             ),
           ),
@@ -1878,8 +1849,8 @@ class _MenuButton<T> extends StatelessWidget {
       position: RelativeRect.fromRect(topLeft & Size(box.size.width, 0), Offset.zero & overlay.size),
       constraints: BoxConstraints(minWidth: box.size.width, maxWidth: box.size.width + 60, maxHeight: 320),
       color: VyseColors.surfaceHi,
-      elevation: 12,
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10), side: BorderSide(color: VyseColors.stroke)),
+      elevation: 0,
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
       items: [
         for (var i = 0; i < options.length; i++)
           PopupMenuItem<int>(
@@ -1906,9 +1877,8 @@ class _MenuButton<T> extends StatelessWidget {
             height: 34,
             padding: const EdgeInsets.symmetric(horizontal: 10),
             decoration: BoxDecoration(
-              borderRadius: BorderRadius.circular(8),
+              borderRadius: BorderRadius.circular(12),
               color: VyseColors.ink.withValues(alpha: hovered ? .1 : .05),
-              border: Border.all(color: active ? VyseColors.accent.withValues(alpha: .5) : VyseColors.ink.withValues(alpha: .06)),
             ),
             child: Row(children: [
               Expanded(
@@ -1967,11 +1937,8 @@ class _ProviderPickerState extends State<_ProviderPicker> {
                         width: 40,
                         height: 40,
                         decoration: BoxDecoration(
-                          borderRadius: BorderRadius.circular(10),
-                          border: Border.all(
-                            color: on ? Colors.white : VyseColors.ink.withValues(alpha: .06),
-                            width: on ? 2 : 1,
-                          ),
+                          borderRadius: BorderRadius.circular(14),
+                          color: Look.fill,
                         ),
                         clipBehavior: Clip.antiAlias,
                         child: AnimatedOpacity(

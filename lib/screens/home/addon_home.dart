@@ -195,7 +195,7 @@ class _SeeAllCard extends StatelessWidget {
     label: 'See all',
     onTap: onTap,
     builder: (hovered) => ColoredBox(
-      color: hovered ? VyseColors.surfaceHi : const Color(0xFF0D0F18),
+      color: hovered ? VyseColors.surfaceHi : const Color(0xFF0D0D0F),
       child: Column(
         mainAxisAlignment: MainAxisAlignment.center,
         children: [
@@ -323,7 +323,7 @@ class NoMetadata extends StatelessWidget {
               duration: const Duration(milliseconds: 150),
               padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 9),
               decoration: BoxDecoration(
-                borderRadius: BorderRadius.circular(20),
+                borderRadius: BorderRadius.circular(26),
                 color: hovered ? Colors.white : const Color(0xFFF1F1F5),
               ),
               child: const Text('Open Addons', style: TextStyle(color: Colors.black, fontWeight: FontWeight.w700, fontSize: 13)),

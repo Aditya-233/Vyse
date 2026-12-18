@@ -8,6 +8,7 @@ import 'package:url_launcher/url_launcher.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 
 import '../core/baked_gradient.dart';
+import '../core/look.dart';
 import '../core/platform/tizen_tv.dart';
 import '../core/theme.dart';
 import '../core/lean.dart';
@@ -48,7 +49,7 @@ class Pressable extends StatefulWidget {
     this.focusRadius,
     this.focusScale = 1,
     this.focusInset = EdgeInsets.zero,
-    this.focusGlow = true,
+    this.focusGlow = false,
     this.focusColor,
     this.focusBorderWidth,
     this.onFocusChange,
@@ -92,7 +93,7 @@ class Pressable extends StatefulWidget {
   /// control with no room of its own (a text link).
   final EdgeInsets focusInset;
 
-  /// The soft glow around the ring.
+  /// A soft glow around the ring (no control of VyseTV's own has one).
   final bool focusGlow;
 
   /// The ring's colour (transparent: no ring, for a control whose colour shows its focus) and
@@ -217,17 +218,16 @@ void showToast(BuildContext context, Widget message, {IconData icon = Icons.auto
   messenger.hideCurrentSnackBar();
   // Solid, not see-through: toasts also pop up over bright video (watch party, live sports).
   final Widget panel = Glass(
-    radius: 14,
+    radius: 22,
     solid: true,
-    borderColor: VyseColors.ink.withValues(alpha: .14),
-    padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+    padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 14),
     child: Row(children: [
       Icon(icon, size: 18, color: VyseColors.accent),
       const SizedBox(width: 10),
       // The SnackBar's own text style is dark (made for a light bar); ours is a dark panel.
       Expanded(
         child: DefaultTextStyle.merge(
-          style: const TextStyle(color: Colors.white, fontSize: 13, height: 1.3),
+          style: TextStyle(color: VyseColors.text, fontSize: 13, height: 1.3),
           child: message,
         ),
       ),
@@ -273,16 +273,15 @@ void _toastAbove(OverlayState overlay, Widget message, {required IconData icon, 
 
   clear();
   final Widget panel = Glass(
-    radius: 14,
+    radius: 22,
     solid: true,
-    borderColor: VyseColors.ink.withValues(alpha: .14),
-    padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+    padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 14),
     child: Row(mainAxisSize: MainAxisSize.min, children: [
       Icon(icon, size: 18, color: VyseColors.accent),
       const SizedBox(width: 10),
       Flexible(
         child: DefaultTextStyle.merge(
-          style: const TextStyle(color: Colors.white, fontSize: 13, height: 1.3),
+          style: TextStyle(color: VyseColors.text, fontSize: 13, height: 1.3),
           child: message,
         ),
       ),
@@ -342,7 +341,6 @@ class Glass extends StatelessWidget {
     this.padding,
     this.opacity = .55,
     this.blur = 22,
-    this.borderColor,
     this.solid = false,
   });
 
@@ -351,7 +349,6 @@ class Glass extends StatelessWidget {
   final EdgeInsetsGeometry? padding;
   final double opacity;
   final double blur;
-  final Color? borderColor;
 
   /// The no-blur look (as on Android). For panels over the video: the player draws it on a
   /// native surface behind Flutter, where a BackdropFilter can't see it.
@@ -366,8 +363,7 @@ class Glass extends StatelessWidget {
       decoration: BoxDecoration(
         borderRadius: r,
         // without the blur behind it, a denser tint keeps text just as readable
-        color: VyseColors.surface.withValues(alpha: light ? (opacity + .35).clamp(0, .96) : opacity),
-        border: Border.all(color: borderColor ?? VyseColors.stroke),
+        color: (solid ? VyseColors.surfaceHi : VyseColors.surface).withValues(alpha: light ? (opacity + .35).clamp(0, 1) : opacity),
       ),
       child: child,
     );
@@ -702,7 +698,7 @@ class _Slide extends GradientTransform {
 }
 
 class SkeletonBox extends StatelessWidget {
-  const SkeletonBox({super.key, required this.width, required this.height, this.radius = 12});
+  const SkeletonBox({super.key, required this.width, required this.height, this.radius = Look.card});
   final double width;
   final double height;
   final double radius;
@@ -736,8 +732,7 @@ class GlassIconButton extends StatelessWidget {
             height: size,
             decoration: BoxDecoration(
               shape: BoxShape.circle,
-              color: VyseColors.ink.withValues(alpha: hovered ? .2 : .1),
-              border: Border.all(color: VyseColors.ink.withValues(alpha: hovered ? .35 : .14)),
+              color: VyseColors.ink.withValues(alpha: hovered ? .24 : .12),
             ),
             child: Icon(icon, size: size * .45, color: VyseColors.text),
           ),
@@ -792,19 +787,15 @@ class PillButton extends StatelessWidget {
             curve: Curves.easeOut,
             child: AnimatedContainer(
               duration: const Duration(milliseconds: 180),
-              height: 46,
+              height: 48,
               padding: const EdgeInsets.symmetric(horizontal: 24),
               decoration: BoxDecoration(
-                borderRadius: BorderRadius.circular(12),
+                borderRadius: BorderRadius.circular(Look.control),
                 color: a != null
                     ? (hovered ? Color.lerp(a, Colors.white, .15) : a)
                     : primary
                     ? VyseColors.pill(hovered, rest: const Color(0xFFF1F1F5), lit: Colors.white)
                     : VyseColors.ink.withValues(alpha: hovered ? .2 : .1),
-                border: primary ? null : Border.all(color: VyseColors.ink.withValues(alpha: .14)),
-                boxShadow: primary && hovered
-                    ? [BoxShadow(color: (a ?? Colors.white).withValues(alpha: a != null ? .45 : .25), blurRadius: 24)]
-                    : null,
               ),
               child: Row(
                 mainAxisSize: expand ? MainAxisSize.max : MainAxisSize.min,

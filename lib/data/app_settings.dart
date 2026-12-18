@@ -3,15 +3,15 @@ import 'package:flutter/material.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import '../core/platform/platform_detector.dart' show PlatformDetector;
 
-/// One look for the app: the accent shown on the Appearance cards and the ambient glow the shell
-/// lays over every page. [glow] null keeps each page's own haze untouched.
+/// One accent for the app: progress, the visor and a remote's ring. (These were whole looks, each
+/// with its own coloured background. The ids are the same, so a saved choice keeps its colour;
+/// the background is black, or the artwork's light: widgets/ambient.dart.)
 class AppTheme {
-  const AppTheme(this.id, this.name, this.blurb, this.color, {this.glow = true, this.solidColor, this.solidBlurb});
+  const AppTheme(this.id, this.name, this.blurb, this.color, {this.solidColor, this.solidBlurb});
   final String id;
   final String name;
   final String blurb;
   final Color color;
-  final bool glow;
 
   /// In the Solid style ([AppSettings.themeStyle]): its own colour and words, where they differ.
   final Color? solidColor;
@@ -23,16 +23,16 @@ class AppTheme {
 }
 
 const appThemes = [
-  // VyseTV's own: amber on deep navy, a violet haze. In the Solid style: your system's colours
+  // VyseTV's own: amber. In the Solid style: your system's colours
   // (Material You), or monochrome like the logo, and on a TV the logo's white on dark.
-  AppTheme('vyse', 'Vyse', 'Amber light, violet haze', Color(0xFFFFA53A), glow: false, solidColor: Color(0xFFF1F1F1), solidBlurb: 'Your system colours, or monochrome like the logo'),
-  AppTheme('crimson', 'Crimson', 'Low red glow, like a cinema', Color(0xFFE5383B)),
-  AppTheme('abyss', 'Abyss', 'Deep navy, blue haze', Color(0xFF3B82F6)),
-  AppTheme('amber', 'Amber', 'Warm gold undertones', Color(0xFFF59E0B)),
-  AppTheme('bloom', 'Bloom', 'Dark rose, soft pink light', Color(0xFFEC4899)),
-  AppTheme('canopy', 'Canopy', 'Emerald mist', Color(0xFF10B981)),
-  AppTheme('glacier', 'Glacier', 'Steel blue, cyan frost', Color(0xFF06B6D4)),
-  AppTheme('violet', 'Violet', 'Purple dusk', Color(0xFF8B5CF6)),
+  AppTheme('vyse', 'Vyse', 'The amber of the visor', Color(0xFFFFA53A), solidColor: Color(0xFFF1F1F1), solidBlurb: 'Your system colours, or monochrome like the logo'),
+  AppTheme('crimson', 'Crimson', 'Cinema red', Color(0xFFE5383B)),
+  AppTheme('abyss', 'Abyss', 'Clear blue', Color(0xFF3B82F6)),
+  AppTheme('amber', 'Amber', 'Warm gold', Color(0xFFF59E0B)),
+  AppTheme('bloom', 'Bloom', 'Soft rose', Color(0xFFEC4899)),
+  AppTheme('canopy', 'Canopy', 'Emerald', Color(0xFF10B981)),
+  AppTheme('glacier', 'Glacier', 'Cyan frost', Color(0xFF06B6D4)),
+  AppTheme('violet', 'Violet', 'Dusk purple', Color(0xFF8B5CF6)),
 ];
 
 /// A saved preference you can listen to.

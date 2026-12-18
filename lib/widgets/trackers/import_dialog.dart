@@ -89,8 +89,8 @@ class _ImportDialogState extends State<_ImportDialog> {
     final p = _plan, label = widget.id.label;
     final nothing = p != null && p.isEmpty;
     return AlertDialog(
-      backgroundColor: VyseColors.surface,
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+      backgroundColor: VyseColors.surfaceHi,
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(30)),
       title: Text('Import from $label', style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w800)),
       content: SizedBox(
         width: 400,

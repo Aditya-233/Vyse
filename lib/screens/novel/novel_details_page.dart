@@ -4,7 +4,6 @@ import 'dart:ui';
 import 'package:flutter/material.dart';
 
 import '../../core/layout.dart';
-import '../../core/lean.dart';
 import '../../core/nav.dart' show ShellRoute;
 import '../../core/theme.dart';
 import '../../data/merge/cross_source_merge.dart';
@@ -18,6 +17,8 @@ import '../../widgets/media_rows.dart';
 import '../../widgets/page_scrollbar.dart';
 import '../../widgets/section_chrome.dart';
 import 'novel_reader_page.dart';
+import '../../widgets/ambient.dart';
+import '../../core/look.dart';
 
 /// A novel, built like a manga series' page: the cover blown up and blurred as a full-screen
 /// backdrop, cover + facts + actions over it, then every chapter as a grid of flat tiles. When
@@ -213,7 +214,7 @@ class _NovelDetailsPageState extends State<NovelDetailsPage> {
     // (over the phone's navbar, not under it)
     useRootNavigator: true,
     isScrollControlled: true,
-    backgroundColor: VyseColors.surface,
+    backgroundColor: VyseColors.surfaceHi,
     shape: const RoundedRectangleBorder(borderRadius: BorderRadius.vertical(top: Radius.circular(20))),
     builder: (_) => _MirrorSheet(canonical: _canonical),
   );
@@ -231,9 +232,9 @@ class _NovelDetailsPageState extends State<NovelDetailsPage> {
     final cover = _active.cover.isNotEmpty ? _active.cover : _canonical.cover;
 
     return ColoredBox(
-      color: VyseColors.bg,
+      color: Ambient.base(context),
       child: Stack(children: [
-        Positioned.fill(child: _Backdrop(url: cover.isEmpty ? null : cover, scroll: _scroll)),
+        Positioned.fill(child: LitBy(art: cover.isEmpty ? null : cover, child: const SizedBox.expand())),
         PageScrollbar(
           controller: _scroll,
           child: CustomScrollView(controller: _scroll, slivers: [
@@ -257,9 +258,8 @@ class _NovelDetailsPageState extends State<NovelDetailsPage> {
     width: w,
     height: w * 1.5,
     decoration: BoxDecoration(
-      borderRadius: BorderRadius.circular(10),
+      borderRadius: BorderRadius.circular(14),
       color: VyseColors.surface,
-      boxShadow: [BoxShadow(color: Colors.black.withValues(alpha: .55), blurRadius: 30, offset: const Offset(0, 14))],
     ),
     clipBehavior: Clip.antiAlias,
     child: Hero(
@@ -292,7 +292,7 @@ class _NovelDetailsPageState extends State<NovelDetailsPage> {
           n.title,
           maxLines: 3,
           overflow: TextOverflow.ellipsis,
-          style: TextStyle(fontSize: phone ? 26 : 38, fontWeight: FontWeight.w800, letterSpacing: -1, height: 1.08),
+          style: Look.display(phone ? 34 : 50),
         ),
         const SizedBox(height: 10),
         Text.rich(
@@ -337,7 +337,7 @@ class _NovelDetailsPageState extends State<NovelDetailsPage> {
             for (final g in n.genres.take(12))
               Container(
                 padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
-                decoration: BoxDecoration(borderRadius: BorderRadius.circular(14), color: VyseColors.ink.withValues(alpha: .06)),
+                decoration: BoxDecoration(borderRadius: BorderRadius.circular(18), color: VyseColors.ink.withValues(alpha: .06)),
                 child: Text(g, style: TextStyle(fontSize: 11.5, fontWeight: FontWeight.w600, color: VyseColors.textSoft)),
               ),
           ]),
@@ -501,45 +501,6 @@ class _NovelDetailsPageState extends State<NovelDetailsPage> {
   );
 }
 
-/// Full-screen backdrop, the manga page's recipe: even dim, a heavier left side behind the
-/// text, a melt into the page at the bottom, and more dark as you scroll. On a TV the cover is
-/// a wash of its colours instead of a live blur (core/lean.dart).
-class _Backdrop extends StatelessWidget {
-  const _Backdrop({required this.url, required this.scroll});
-  final String? url;
-  final ScrollController scroll;
-
-  @override
-  Widget build(BuildContext context) {
-    final bg = VyseColors.bg;
-    return Stack(fit: StackFit.expand, children: [
-      if (Lean.on)
-        ScrollVeil(scroll: scroll, base: .62, builder: (context, dim) => ArtWash(url: url, sigma: 36, filter: ArtWash.veil(dim)))
-      else ...[
-        if (url != null)
-          ClipRect(
-            child: ImageFiltered(
-              imageFilter: ImageFilter.blur(sigmaX: 36, sigmaY: 36, tileMode: TileMode.clamp),
-              child: Transform.scale(scale: 1.15, child: NetImage(url: url)),
-            ),
-          ),
-        ColoredBox(color: bg.withValues(alpha: .62)),
-      ],
-      Scrim.left(alphas: const [.75, .2, 0], stops: const [0, .45, .8]),
-      Scrim.bottom(alphas: const [1, .6, 0], stops: const [0, .3, .65]),
-      if (!Lean.on)
-        IgnorePointer(
-          child: ListenableBuilder(
-            listenable: scroll,
-            builder: (context, _) {
-              final t = scroll.hasClients ? (scroll.offset / 500).clamp(0.0, 1.0) : 0.0;
-              return ColoredBox(color: bg.withValues(alpha: .55 * t));
-            },
-          ),
-        ),
-    ]);
-  }
-}
 
 /// A small link under the synopsis (Translate). A focus stop like any button.
 class _TextLink extends StatelessWidget {
@@ -555,7 +516,7 @@ class _TextLink extends StatelessWidget {
     builder: (context, hovered, _) => AnimatedContainer(
       duration: const Duration(milliseconds: 150),
       padding: const EdgeInsets.fromLTRB(8, 6, 12, 6),
-      decoration: BoxDecoration(borderRadius: BorderRadius.circular(8), color: VyseColors.ink.withValues(alpha: hovered ? .1 : 0)),
+      decoration: BoxDecoration(borderRadius: BorderRadius.circular(12), color: VyseColors.ink.withValues(alpha: hovered ? .1 : 0)),
       child: Row(mainAxisSize: MainAxisSize.min, children: [
         if (busy)
           SizedBox.square(dimension: 14, child: CircularProgressIndicator(strokeWidth: 2, color: VyseColors.accent))
@@ -723,12 +684,11 @@ class _MirrorRow extends StatelessWidget {
       padding: const EdgeInsets.all(8),
       decoration: BoxDecoration(
         color: hovered ? VyseColors.surfaceHi : VyseColors.ink.withValues(alpha: .03),
-        borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: linked ? VyseColors.accent.withValues(alpha: .6) : VyseColors.stroke),
+        borderRadius: BorderRadius.circular(16),
       ),
       child: Row(children: [
         ClipRRect(
-          borderRadius: BorderRadius.circular(6),
+          borderRadius: BorderRadius.circular(10),
           child: SizedBox(width: 38, height: 54, child: NetImage(url: novel.cover, fallback: Icons.auto_stories_rounded, decodeWidth: 114)),
         ),
         const SizedBox(width: 12),

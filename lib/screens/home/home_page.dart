@@ -354,7 +354,7 @@ class _HomePageState extends State<HomePage> {
         ? (size.height * .74).clamp(460.0, 700.0)
         : tv
             ? size.height * .8
-            : (size.height * .9).clamp(500.0, 1200.0);
+            : (size.height * .86).clamp(500.0, 1200.0);
 
     // Settings > Appearance > Home (out of the box: classic, at the standard size)
     final cards = HomeLook.cards;
@@ -522,10 +522,10 @@ class _HomePageState extends State<HomePage> {
                         // for the hero's Play instead of taking the row that peeks under the
                         // shorter hero, and the page scrolling down after it)
                         height: tv ? size.height : heroH,
-                        child: Shimmer(
-                          child: ColoredBox(
-                            color: VyseColors.surface,
-                            child: SizedBox.expand(),
+                        child: Padding(
+                          padding: HeroCarousel.frame(context),
+                          child: Shimmer(
+                            child: SkeletonBox(width: double.infinity, height: double.infinity, radius: HeroCarousel.corner(context)),
                           ),
                         ),
                       );
@@ -682,7 +682,6 @@ class _Footer extends StatelessWidget {
     child: Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Container(height: 1, color: VyseColors.stroke),
         const SizedBox(height: 22),
         const Row(
           children: [
@@ -808,7 +807,7 @@ class _SeedPicker extends StatelessWidget {
             padding: const WidgetStatePropertyAll(EdgeInsets.symmetric(vertical: 8)),
             maximumSize: WidgetStatePropertyAll(Size(phone ? 300 : 340, 440)),
             shape: WidgetStatePropertyAll(
-              RoundedRectangleBorder(borderRadius: BorderRadius.circular(16), side: BorderSide(color: VyseColors.ink.withValues(alpha: .08))),
+              RoundedRectangleBorder(borderRadius: BorderRadius.circular(22)),
             ),
           ),
           menuChildren: [
@@ -828,9 +827,8 @@ class _SeedPicker extends StatelessWidget {
               duration: const Duration(milliseconds: 160),
               padding: const EdgeInsets.fromLTRB(8, 2, 4, 2),
               decoration: BoxDecoration(
-                borderRadius: BorderRadius.circular(8),
+                borderRadius: BorderRadius.circular(12),
                 color: VyseColors.accent.withValues(alpha: hovered || controller.isOpen ? .16 : .08),
-                border: Border.all(color: VyseColors.accent.withValues(alpha: hovered || controller.isOpen ? .45 : .2)),
               ),
               child: Row(mainAxisSize: MainAxisSize.min, children: [
                 Flexible(child: Text(seed.title, maxLines: 1, overflow: TextOverflow.ellipsis)),

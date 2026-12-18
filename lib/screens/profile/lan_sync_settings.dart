@@ -56,8 +56,8 @@ class _BubbleOfferDialogState extends State<_BubbleOfferDialog> {
 
   @override
   Widget build(BuildContext context) => Dialog(
-    backgroundColor: VyseColors.surface,
-    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(18)),
+    backgroundColor: VyseColors.surfaceHi,
+    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(30)),
     insetPadding: const EdgeInsets.all(24),
     child: ConstrainedBox(
       constraints: const BoxConstraints(maxWidth: 460),
@@ -78,8 +78,7 @@ class _BubbleOfferDialogState extends State<_BubbleOfferDialog> {
               padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
               decoration: BoxDecoration(
                 color: VyseColors.bg,
-                borderRadius: BorderRadius.circular(10),
-                border: Border.all(color: VyseColors.stroke),
+                borderRadius: BorderRadius.circular(14),
               ),
               child: Row(
                 mainAxisSize: MainAxisSize.min,
@@ -356,8 +355,8 @@ class _LanSyncSettingsViewState extends State<LanSyncSettingsView> {
                 return KeyEventResult.ignored;
               },
               child: Dialog(
-                backgroundColor: VyseColors.surface,
-                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(18)),
+                backgroundColor: VyseColors.surfaceHi,
+                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(30)),
                 insetPadding: const EdgeInsets.all(24),
                 child: ConstrainedBox(
                   constraints: const BoxConstraints(maxWidth: 420),
@@ -391,8 +390,7 @@ class _LanSyncSettingsViewState extends State<LanSyncSettingsView> {
                           padding: const EdgeInsets.symmetric(vertical: 12, horizontal: 14),
                           decoration: BoxDecoration(
                             color: VyseColors.bg,
-                            borderRadius: BorderRadius.circular(12),
-                            border: Border.all(color: VyseColors.stroke),
+                            borderRadius: BorderRadius.circular(16),
                           ),
                           child: FittedBox(
                             fit: BoxFit.scaleDown,
@@ -862,8 +860,7 @@ class _PadDigitButton extends StatelessWidget {
       alignment: Alignment.center,
       decoration: BoxDecoration(
         color: hovered || focused ? VyseColors.ink.withValues(alpha: .2) : VyseColors.bg,
-        borderRadius: BorderRadius.circular(10),
-        border: Border.all(color: focused ? VyseColors.accent : VyseColors.stroke),
+        borderRadius: BorderRadius.circular(14),
       ),
       child: Text(label, style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w700)),
     ),
@@ -882,8 +879,8 @@ class _PinAndQrShareDialog extends StatelessWidget {
     builder: (ctx, live, _) {
       final session = live ?? initialSession;
       return Dialog(
-        backgroundColor: VyseColors.surface,
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(18)),
+        backgroundColor: VyseColors.surfaceHi,
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(30)),
         insetPadding: const EdgeInsets.all(24),
         child: ConstrainedBox(
           constraints: const BoxConstraints(maxWidth: 640),
@@ -900,7 +897,7 @@ class _PinAndQrShareDialog extends StatelessWidget {
                   width: 170,
                   height: 170,
                   padding: const EdgeInsets.all(10),
-                  decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(12)),
+                  decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(16)),
                   child: QrImageView(
                     data: joinUrl,
                     errorCorrectionLevel: QrErrorCorrectLevel.M,
@@ -979,8 +976,8 @@ class _TvWebQrDialog extends StatelessWidget {
     builder: (ctx, _) {
       final paired = node.config.value.paired;
       return Dialog(
-        backgroundColor: VyseColors.surface,
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(18)),
+        backgroundColor: VyseColors.surfaceHi,
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(30)),
         insetPadding: const EdgeInsets.all(24),
         child: ConstrainedBox(
           constraints: const BoxConstraints(maxWidth: 660),
@@ -993,7 +990,7 @@ class _TvWebQrDialog extends StatelessWidget {
                   width: 180,
                   height: 180,
                   padding: const EdgeInsets.all(10),
-                  decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(12)),
+                  decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(16)),
                   child: QrImageView(
                     data: session.url,
                     errorCorrectionLevel: QrErrorCorrectLevel.M,
@@ -1092,8 +1089,8 @@ class _QrScannerDialogState extends State<_QrScannerDialog> {
 
   @override
   Widget build(BuildContext context) => Dialog(
-    backgroundColor: VyseColors.surface,
-    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(18)),
+    backgroundColor: VyseColors.surfaceHi,
+    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(30)),
     insetPadding: const EdgeInsets.all(20),
     child: ConstrainedBox(
       constraints: const BoxConstraints(maxWidth: 460),
@@ -1111,7 +1108,7 @@ class _QrScannerDialogState extends State<_QrScannerDialog> {
             ),
             const SizedBox(height: 14),
             ClipRRect(
-              borderRadius: BorderRadius.circular(14),
+              borderRadius: BorderRadius.circular(18),
               child: AspectRatio(
                 aspectRatio: 1.0,
                 child: Stack(
@@ -1203,8 +1200,7 @@ class _LanSection extends StatelessWidget {
         Container(
           decoration: BoxDecoration(
             color: VyseColors.surface,
-            borderRadius: BorderRadius.circular(14),
-            border: Border.all(color: VyseColors.stroke),
+            borderRadius: BorderRadius.circular(18),
           ),
           padding: const EdgeInsets.symmetric(horizontal: 20),
           child: Column(
@@ -1264,7 +1260,7 @@ InputDecoration _lanField(String label) => InputDecoration(
   filled: true,
   fillColor: VyseColors.ink.withValues(alpha: .05),
   contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
-  border: OutlineInputBorder(borderRadius: BorderRadius.circular(10), borderSide: BorderSide.none),
+  border: OutlineInputBorder(borderRadius: BorderRadius.circular(14), borderSide: BorderSide.none),
 );
 
 /// A button of these settings, drawn as Settings draws its own (a small pill, the main one
@@ -1296,7 +1292,7 @@ class _LanButton extends StatelessWidget {
             duration: const Duration(milliseconds: 160),
             padding: const EdgeInsets.fromLTRB(14, 11, 18, 11),
             decoration: BoxDecoration(
-              borderRadius: BorderRadius.circular(10),
+              borderRadius: BorderRadius.circular(14),
               color: primary ? VyseColors.pill(hovered, rest: const Color(0xFFF1F1F5), lit: Colors.white) : VyseColors.ink.withValues(alpha: hovered ? .14 : .07),
             ),
             child: Row(mainAxisSize: MainAxisSize.min, children: [
@@ -1326,7 +1322,7 @@ class _LanSwitch extends StatelessWidget {
             height: 28,
             padding: const EdgeInsets.all(3),
             decoration: BoxDecoration(
-              borderRadius: BorderRadius.circular(14),
+              borderRadius: BorderRadius.circular(18),
               color: value ? VyseColors.accent : VyseColors.ink.withValues(alpha: hovered ? .22 : .14),
             ),
             child: AnimatedAlign(

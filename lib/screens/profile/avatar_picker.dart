@@ -210,11 +210,10 @@ class _AvatarPickerState extends State<_AvatarPicker> {
     final phone = Layout.isPhone(context);
     final size = MediaQuery.sizeOf(context);
     return Dialog(
-      backgroundColor: VyseColors.bg,
+      backgroundColor: VyseColors.surfaceHi,
       insetPadding: EdgeInsets.all(phone ? 12 : 40),
       shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(18),
-        side: BorderSide(color: VyseColors.stroke),
+        borderRadius: BorderRadius.circular(24),
       ),
       clipBehavior: Clip.antiAlias,
       child: SizedBox(
@@ -372,9 +371,8 @@ class _ShowCast extends StatelessWidget {
                             height: tile,
                             clipBehavior: Clip.antiAlias,
                             decoration: BoxDecoration(
-                              borderRadius: BorderRadius.circular(10),
+                              borderRadius: BorderRadius.circular(14),
                               color: VyseColors.surfaceHi,
-                              border: Border.all(color: hovered ? Colors.white : Colors.transparent, width: 2),
                             ),
                             child: CachedNetworkImage(
                               imageUrl: c.photo,
@@ -408,7 +406,7 @@ class _SourceSwitch extends StatelessWidget {
     scrollDirection: Axis.horizontal,
     child: Container(
       padding: const EdgeInsets.all(4),
-      decoration: BoxDecoration(color: VyseColors.ink.withValues(alpha: .05), borderRadius: BorderRadius.circular(14)),
+      decoration: BoxDecoration(color: VyseColors.ink.withValues(alpha: .05), borderRadius: BorderRadius.circular(18)),
       child: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
@@ -423,7 +421,7 @@ class _SourceSwitch extends StatelessWidget {
                 duration: const Duration(milliseconds: 170),
                 padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
                 decoration: BoxDecoration(
-                  borderRadius: BorderRadius.circular(10),
+                  borderRadius: BorderRadius.circular(14),
                   color: source == v ? VyseColors.ink.withValues(alpha: .14) : (hovered ? VyseColors.ink.withValues(alpha: .05) : Colors.transparent),
                 ),
                 child: Column(
@@ -496,7 +494,6 @@ class _AvatarGroup extends StatelessWidget {
                       decoration: BoxDecoration(
                         borderRadius: BorderRadius.circular(rounded),
                         color: VyseColors.surfaceHi,
-                        border: Border.all(color: hovered ? Colors.white : Colors.transparent, width: 2),
                       ),
                       child: CachedNetworkImage(
                         imageUrl: c.photo,

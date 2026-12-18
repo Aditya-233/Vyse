@@ -162,9 +162,8 @@ class _YtArtistPageState extends State<YtArtistPage> {
                     builder: (context, hovered, _) => Container(
                       padding: const EdgeInsets.all(18),
                       decoration: BoxDecoration(
-                        borderRadius: BorderRadius.circular(14),
+                        borderRadius: BorderRadius.circular(18),
                         color: VyseColors.ink.withValues(alpha: hovered ? .07 : .045),
-                        border: Border.all(color: VyseColors.stroke),
                       ),
                       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                         if (a.listeners != null) Text(a.listeners!, style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w800)),
@@ -533,8 +532,8 @@ class _MyPlaylistPageState extends State<MyPlaylistPage> {
     final ok = await showDialog<bool>(
       context: context,
       builder: (ctx) => AlertDialog(
-        backgroundColor: VyseColors.bg,
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
+        backgroundColor: VyseColors.surfaceHi,
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(30)),
         title: Text('Delete ${p.name}?', style: const TextStyle(fontWeight: FontWeight.w800)),
         content: Text("It's removed from every device you're signed in on.", style: TextStyle(color: VyseColors.textDim, height: 1.4)),
         actions: [
@@ -1074,9 +1073,8 @@ class MoodChip extends StatelessWidget {
           width: Layout.isPhone(context) ? 150 : 180,
           height: 48,
           decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(10),
+            borderRadius: BorderRadius.circular(14),
             color: VyseColors.ink.withValues(alpha: hovered ? .11 : .06),
-            border: Border.all(color: VyseColors.stroke),
           ),
           clipBehavior: Clip.antiAlias,
           child: Row(children: [

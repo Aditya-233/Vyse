@@ -358,7 +358,7 @@ class _RepoCard extends StatelessWidget {
           duration: const Duration(milliseconds: 180),
           padding: const EdgeInsets.fromLTRB(16, 16, 16, 14),
           decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(18),
+            borderRadius: BorderRadius.circular(24),
             gradient: LinearGradient(
               begin: Alignment.topLeft,
               end: Alignment.bottomRight,
@@ -367,7 +367,6 @@ class _RepoCard extends StatelessWidget {
                 VyseColors.surface,
               ],
             ),
-            border: Border.all(color: p.featured ? VyseColors.accent.withValues(alpha: hovered ? .55 : .3) : (hovered ? VyseColors.strokeHi : VyseColors.stroke)),
           ),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
@@ -459,7 +458,7 @@ class _Icon extends StatelessWidget {
       child: Text(p.name.isEmpty ? '?' : p.name.characters.first.toUpperCase(), style: const TextStyle(fontSize: 20, fontWeight: FontWeight.w800, color: Colors.white)),
     );
     return ClipRRect(
-      borderRadius: BorderRadius.circular(13),
+      borderRadius: BorderRadius.circular(17),
       child: SizedBox.square(
         dimension: 46,
         child: p.icon == null
@@ -489,7 +488,7 @@ class _Action extends StatelessWidget {
       return Container(
         height: 34,
         padding: const EdgeInsets.symmetric(horizontal: 12),
-        decoration: BoxDecoration(borderRadius: BorderRadius.circular(17), color: const Color(0x1F3DDC97)),
+        decoration: BoxDecoration(borderRadius: BorderRadius.circular(22), color: const Color(0x1F3DDC97)),
         child: const Row(
           mainAxisSize: MainAxisSize.min,
           children: [
@@ -504,7 +503,7 @@ class _Action extends StatelessWidget {
       duration: const Duration(milliseconds: 160),
       height: 34,
       padding: const EdgeInsets.symmetric(horizontal: 14),
-      decoration: BoxDecoration(borderRadius: BorderRadius.circular(17), color: hovered ? Colors.white : const Color(0xFFF1F1F5)),
+      decoration: BoxDecoration(borderRadius: BorderRadius.circular(22), color: hovered ? Colors.white : const Color(0xFFF1F1F5)),
       child: const Row(
         mainAxisSize: MainAxisSize.min,
         children: [
@@ -526,7 +525,7 @@ class _Tag extends StatelessWidget {
   Widget build(BuildContext context) => Container(
     padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
     decoration: BoxDecoration(
-      borderRadius: BorderRadius.circular(8),
+      borderRadius: BorderRadius.circular(12),
       color: strong ? VyseColors.accent.withValues(alpha: .14) : Colors.white.withValues(alpha: .06),
     ),
     child: Row(
@@ -564,9 +563,8 @@ class _Chip extends StatelessWidget {
       height: 36,
       padding: const EdgeInsets.symmetric(horizontal: 14),
       decoration: BoxDecoration(
-        borderRadius: BorderRadius.circular(18),
+        borderRadius: BorderRadius.circular(24),
         color: on ? VyseColors.accent.withValues(alpha: .18) : Colors.white.withValues(alpha: hovered ? .12 : .06),
-        border: Border.all(color: on ? VyseColors.accent.withValues(alpha: .6) : Colors.transparent),
       ),
       child: Row(
         mainAxisSize: MainAxisSize.min,
@@ -602,8 +600,8 @@ class _SearchBox extends StatelessWidget {
         contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
         prefixIcon: Icon(Icons.search_rounded, size: 20, color: VyseColors.textDim),
         suffixIcon: controller.text.isEmpty ? null : IconButton(tooltip: 'Clear', icon: const Icon(Icons.close_rounded, size: 18), onPressed: controller.clear),
-        border: OutlineInputBorder(borderRadius: BorderRadius.circular(14), borderSide: BorderSide.none),
-        focusedBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(14), borderSide: BorderSide(color: VyseColors.accent.withValues(alpha: .7))),
+        border: OutlineInputBorder(borderRadius: BorderRadius.circular(18), borderSide: BorderSide.none),
+        focusedBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(18), borderSide: BorderSide(color: VyseColors.accent.withValues(alpha: .7))),
       ),
     ),
   );

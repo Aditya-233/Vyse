@@ -6,13 +6,13 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 
 import '../../core/layout.dart';
-import '../../core/theme.dart';
 import '../../data/telegram/telegram.dart';
 import '../../widgets/common.dart';
 import '../../widgets/page_scrollbar.dart';
 import '../../widgets/section_chrome.dart';
 import 'telegram_page.dart' show TgVideoFeed, tgVideoGrid;
 import 'telegram_widgets.dart';
+import '../../widgets/ambient.dart';
 
 class TelegramChatPage extends StatefulWidget {
   const TelegramChatPage({super.key, required this.chat});
@@ -72,7 +72,7 @@ class _TelegramChatPageState extends State<TelegramChatPage> {
     final kind = [c.kindLabel, if (c.username != null && c.username!.isNotEmpty) '@${c.username}'].join(' · ');
     final count = _feed.videos.length;
     return ColoredBox(
-      color: VyseColors.bg,
+      color: Ambient.base(context),
       child: Stack(children: [
         const Positioned(top: -220, right: -160, child: PageGlow()),
         PageScrollbar(

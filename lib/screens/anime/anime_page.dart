@@ -16,6 +16,8 @@ import '../../widgets/media_rows.dart';
 import '../../widgets/page_scrollbar.dart';
 import '../../widgets/section_chrome.dart' show NetImage, GenreChip, GenreLegend;
 import '../details/details_page.dart' show openAnime, animeColor, airsIn;
+import '../../core/look.dart';
+import '../../widgets/ambient.dart';
 
 /// The Anime tab: AniList's catalogue with search and every filter AniList's own browse page has.
 class AnimePage extends StatefulWidget {
@@ -238,7 +240,7 @@ class _AnimePageState extends State<AnimePage> {
           color: VyseColors.surface,
           child: Container(
             width: 420,
-            decoration: BoxDecoration(border: Border(left: BorderSide(color: VyseColors.stroke))),
+            decoration: BoxDecoration(color: Look.fill),
             child: Column(children: [
               Padding(
                 padding: EdgeInsets.fromLTRB(24, Layout.topChrome(context) + 8, 12, 4),
@@ -286,7 +288,6 @@ class _AnimePageState extends State<AnimePage> {
           decoration: BoxDecoration(
             color: VyseColors.surface,
             borderRadius: BorderRadius.vertical(top: Radius.circular(22)),
-            border: Border(top: BorderSide(color: VyseColors.stroke)),
           ),
           child: Column(children: [
             Expanded(
@@ -324,8 +325,8 @@ class _AnimePageState extends State<AnimePage> {
     };
 
     return ColoredBox(
-      color: VyseColors.bg,
-      child: PageScrollbar(
+      color: Ambient.base(context),
+      child: LitBy(art: _items.firstOrNull?.banner ?? _items.firstOrNull?.cover, child: PageScrollbar(
         controller: _scroll,
         child: CustomScrollView(controller: _scroll, slivers: [
           SliverPadding(
@@ -339,7 +340,7 @@ class _AnimePageState extends State<AnimePage> {
                         Transform.translate(offset: const Offset(-8, 0), child: _BackLink(onTap: () => Navigator.of(context).maybePop())),
                         const SizedBox(height: 10),
                       ],
-                      Text(widget.title, style: TextStyle(fontSize: phone ? 28 : 32, fontWeight: FontWeight.w800, letterSpacing: -1, height: 1.05)),
+                      Text(widget.title, style: Look.display(phone ? 34 : 44)),
                       const SizedBox(height: 6),
                       Text(
                         _total > 0 ? 'From AniList  ·  ${_countLabel(_total)}' : 'From AniList',
@@ -408,7 +409,7 @@ class _AnimePageState extends State<AnimePage> {
             ),
           ),
         ]),
-      ),
+      )),
     );
   }
 
@@ -510,7 +511,6 @@ class _RoundButton extends StatelessWidget {
             decoration: BoxDecoration(
               shape: BoxShape.circle,
               color: active ? VyseColors.accent.withValues(alpha: .22) : VyseColors.ink.withValues(alpha: hovered ? .14 : .07),
-              border: Border.all(color: active ? VyseColors.accent.withValues(alpha: .5) : VyseColors.stroke),
             ),
             child: Icon(icon, size: 21, color: active ? VyseColors.accent : VyseColors.text),
           ),
@@ -561,9 +561,9 @@ class _SearchField extends StatelessWidget {
             filled: true,
             fillColor: VyseColors.ink.withValues(alpha: .06),
             contentPadding: const EdgeInsets.symmetric(vertical: 14),
-            border: OutlineInputBorder(borderRadius: BorderRadius.circular(14), borderSide: BorderSide(color: VyseColors.stroke)),
-            enabledBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(14), borderSide: BorderSide(color: VyseColors.stroke)),
-            focusedBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(14), borderSide: BorderSide(color: VyseColors.accent.withValues(alpha: .6))),
+            border: OutlineInputBorder(borderRadius: BorderRadius.circular(18), borderSide: BorderSide(color: VyseColors.stroke)),
+            enabledBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(18), borderSide: BorderSide(color: VyseColors.stroke)),
+            focusedBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(18), borderSide: BorderSide(color: VyseColors.accent.withValues(alpha: .6))),
           ),
         ),
       );
@@ -588,9 +588,10 @@ class AnimeCard extends StatelessWidget {
     final cover = Layout.isPhone(context) ? a.coverSmall : a.cover;
     final badge = a.nextEpisode != null && a.nextEpisodeAt != null
         ? 'EP ${a.nextEpisode} · ${airsIn(a.nextEpisodeAt!)}'
-        : (a.format != 'TV' && a.format.isNotEmpty ? a.formatLabel.toUpperCase() : null);
+        : (a.format != 'TV' && a.format.isNotEmpty ? a.formatLabel : null);
     return OutlineCard(
       label: a.title,
+      art: a.banner ?? a.cover,
       onTap: () => openAnime(context, a, heroTag: tag),
       below: named ? CardName(title: a.title, detail: [if (a.formatLabel.isNotEmpty) a.formatLabel, if (a.year != null) '${a.year}'].join(' · ')) : null,
       builder: (hovered) => Stack(fit: StackFit.expand, children: [
@@ -639,7 +640,7 @@ class AnimeCard extends StatelessWidget {
               child: Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisSize: MainAxisSize.min, children: [
                 // (named: the name is under the cover already)
                 if (!named) ...[
-                  Text(a.title, maxLines: 2, overflow: TextOverflow.ellipsis, style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 12.5, height: 1.2)),
+                  Text(a.title, maxLines: 2, overflow: TextOverflow.ellipsis, style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 12.5, height: 1.2, color: Colors.white)),
                   const SizedBox(height: 3),
                 ],
                 Row(children: [
@@ -700,7 +701,7 @@ class _BackLink extends StatelessWidget {
           duration: const Duration(milliseconds: 150),
           padding: const EdgeInsets.fromLTRB(6, 5, 12, 5),
           decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(8),
+            borderRadius: BorderRadius.circular(12),
             color: hovered ? VyseColors.ink.withValues(alpha: .1) : Colors.transparent,
           ),
           child: Row(mainAxisSize: MainAxisSize.min, children: [
@@ -753,8 +754,7 @@ class _SortBar extends StatelessWidget {
             padding: const EdgeInsets.all(4),
             decoration: BoxDecoration(
               color: VyseColors.ink.withValues(alpha: .05),
-              borderRadius: BorderRadius.circular(12),
-              border: Border.all(color: VyseColors.ink.withValues(alpha: .06)),
+              borderRadius: BorderRadius.circular(16),
             ),
             // one row to a D-pad: the page starts on the order in use, and coming up from the
             // grid lands on it
@@ -770,9 +770,8 @@ class _SortBar extends StatelessWidget {
                       curve: Curves.easeOutCubic,
                       padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
                       decoration: BoxDecoration(
-                        borderRadius: BorderRadius.circular(9),
-                        color: on ? const Color(0xFF242842) : VyseColors.ink.withValues(alpha: hovered ? .05 : 0),
-                        boxShadow: on ? [BoxShadow(color: Colors.black.withValues(alpha: .35), blurRadius: 10, offset: const Offset(0, 3))] : null,
+                        borderRadius: BorderRadius.circular(13),
+                        color: on ? Look.fillStrong : VyseColors.ink.withValues(alpha: hovered ? .05 : 0),
                       ),
                       child: Row(mainAxisSize: MainAxisSize.min, children: [
                         AnimatedContainer(
@@ -815,9 +814,8 @@ class _FiltersButton extends StatelessWidget {
             duration: const Duration(milliseconds: 180),
             padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
             decoration: BoxDecoration(
-              borderRadius: BorderRadius.circular(20),
+              borderRadius: BorderRadius.circular(26),
               color: VyseColors.ink.withValues(alpha: hovered ? .14 : .07),
-              border: Border.all(color: VyseColors.stroke),
             ),
             child: Row(mainAxisSize: MainAxisSize.min, children: [
               const Icon(Icons.tune_rounded, size: 16),
@@ -827,7 +825,7 @@ class _FiltersButton extends StatelessWidget {
                 Container(
                   margin: const EdgeInsets.only(left: 6),
                   padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 1),
-                  decoration: BoxDecoration(color: VyseColors.accent, borderRadius: BorderRadius.circular(10)),
+                  decoration: BoxDecoration(color: VyseColors.accent, borderRadius: BorderRadius.circular(14)),
                   child: Text('$count', style: TextStyle(fontSize: 11, fontWeight: FontWeight.w800, color: VyseColors.onAccent)),
                 ),
             ]),
@@ -897,9 +895,8 @@ class _ActiveFilters extends StatelessWidget {
                         duration: const Duration(milliseconds: 150),
                         padding: EdgeInsets.fromLTRB(mark == null ? 10 : 7, 5, 6, 5),
                         decoration: BoxDecoration(
-                          borderRadius: BorderRadius.circular(14),
+                          borderRadius: BorderRadius.circular(18),
                           color: tint.withValues(alpha: hovered ? .24 : .14),
-                          border: Border.all(color: tint.withValues(alpha: .35)),
                         ),
                         child: Row(mainAxisSize: MainAxisSize.min, children: [
                           if (mark != null) ...[Icon(mark, size: 13, color: tint), const SizedBox(width: 3)],
@@ -957,8 +954,8 @@ class _AnimeFiltersState extends State<_AnimeFilters> {
     final ok = await showDialog<bool>(
       context: context,
       builder: (ctx) => AlertDialog(
-        backgroundColor: VyseColors.surface,
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+        backgroundColor: VyseColors.surfaceHi,
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(30)),
         title: const Text('Adult anime (18+)', style: TextStyle(fontSize: 18, fontWeight: FontWeight.w800)),
         content: SizedBox(
           width: 380,
@@ -1034,7 +1031,7 @@ class _AnimeFiltersState extends State<_AnimeFilters> {
                   filled: true,
                   fillColor: VyseColors.ink.withValues(alpha: .05),
                   contentPadding: const EdgeInsets.symmetric(vertical: 10),
-                  border: OutlineInputBorder(borderRadius: BorderRadius.circular(10), borderSide: BorderSide.none),
+                  border: OutlineInputBorder(borderRadius: BorderRadius.circular(14), borderSide: BorderSide.none),
                 ),
               ),
               if (picked.isNotEmpty || matches.isNotEmpty) const SizedBox(height: 10),
@@ -1236,19 +1233,12 @@ class _TriChip extends StatelessWidget {
             curve: Curves.easeOutCubic,
             padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
             decoration: BoxDecoration(
-              borderRadius: BorderRadius.circular(8),
+              borderRadius: BorderRadius.circular(12),
               color: switch (state) {
                 1 => Colors.white,
                 2 => const Color(0x33FF4D4F),
                 _ => VyseColors.ink.withValues(alpha: hovered ? .12 : .05),
               },
-              border: Border.all(
-                color: switch (state) {
-                  1 => Colors.white,
-                  2 => const Color(0x99FF4D4F),
-                  _ => VyseColors.ink.withValues(alpha: .06),
-                },
-              ),
             ),
             child: Row(mainAxisSize: MainAxisSize.min, children: [
               if (state == 2) ...[const Icon(Icons.remove_circle_outline_rounded, size: 13, color: Color(0xFFFF8A8C)), const SizedBox(width: 4)],
@@ -1284,7 +1274,7 @@ class _YearPick extends StatelessWidget {
         tooltip: '',
         color: VyseColors.surfaceHi,
         constraints: const BoxConstraints(maxHeight: 320, minWidth: 140),
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10), side: BorderSide(color: VyseColors.stroke)),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
         onSelected: (y) => onPicked(y == 0 ? null : y),
         itemBuilder: (_) => [
           const PopupMenuItem(value: 0, height: 34, child: Text('Any year', style: TextStyle(fontSize: 13))),
@@ -1294,9 +1284,8 @@ class _YearPick extends StatelessWidget {
           height: 36,
           padding: const EdgeInsets.symmetric(horizontal: 10),
           decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(8),
-            color: VyseColors.ink.withValues(alpha: .05),
-            border: Border.all(color: active ? VyseColors.accent.withValues(alpha: .5) : VyseColors.ink.withValues(alpha: .06)),
+            borderRadius: BorderRadius.circular(12),
+            color: active ? Look.fillStrong : Look.fill,
           ),
           child: Row(children: [
             Expanded(child: Text(label, style: TextStyle(fontSize: 12.5, color: active ? VyseColors.text : VyseColors.textDim))),

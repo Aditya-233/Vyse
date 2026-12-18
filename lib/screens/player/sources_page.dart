@@ -602,7 +602,7 @@ class _SourcesPageState extends State<SourcesPage> {
     context: context,
     builder: (ctx) => AlertDialog(
       backgroundColor: VyseDark.surface,
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(30)),
       title: Text('${s.addon.name} says', style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w800)),
       content: SizedBox(
         width: 420,
@@ -1309,10 +1309,10 @@ class _Dropdown<T> extends StatelessWidget {
     final at = box.localToGlobal(Offset(0, box.size.height + 6));
     final picked = await showMenu<Object>(
       context: context,
-      color: const Color(0xFF151827),
-      elevation: 12,
+      color: const Color(0xFF1D1D20),
+      elevation: 0,
       shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(12),
+        borderRadius: BorderRadius.circular(16),
         side: const BorderSide(color: VyseDark.stroke),
       ),
       position: RelativeRect.fromLTRB(InterfaceScale.inApp(at).dx, InterfaceScale.inApp(at).dy, InterfaceScale.inApp(at).dx + 1, InterfaceScale.inApp(at).dy + 1),
@@ -1350,9 +1350,8 @@ class _Dropdown<T> extends StatelessWidget {
       height: 34,
       padding: EdgeInsets.fromLTRB(icon == null ? 13 : 10, 0, 9, 0),
       decoration: BoxDecoration(
-        borderRadius: BorderRadius.circular(8),
+        borderRadius: BorderRadius.circular(12),
         color: active ? Colors.white.withValues(alpha: hovered ? .18 : .13) : Colors.white.withValues(alpha: hovered ? .08 : .04),
-        border: Border.all(color: active ? Colors.white.withValues(alpha: .22) : VyseDark.stroke),
       ),
       child: Row(
         mainAxisSize: MainAxisSize.min,
@@ -1473,9 +1472,8 @@ class _SourceRow extends StatelessWidget {
               duration: const Duration(milliseconds: 140),
               padding: EdgeInsets.fromLTRB(phone ? 14 : 18, 14, phone ? 14 : 16, 14),
               decoration: BoxDecoration(
-                borderRadius: BorderRadius.circular(12),
+                borderRadius: BorderRadius.circular(16),
                 color: pressed ? const Color(0x1FFFFFFF) : (hovered ? const Color(0x14FFFFFF) : const Color(0x0BFFFFFF)),
-                border: playing ? Border.all(color: VyseColors.accent.withValues(alpha: .55)) : null,
               ),
               child: phone
                   ? Column(
@@ -1686,7 +1684,6 @@ class _BadgeView extends StatelessWidget {
       decoration: BoxDecoration(
         borderRadius: BorderRadius.circular(4),
         color: b.tag != null && (b.tag! >> 24) > 0 ? Color(b.tag!) : const Color(0x1AFFFFFF),
-        border: b.border != null && (b.border! >> 24) > 0 ? Border.all(color: Color(b.border!)) : null,
       ),
       // (as wide as its words: a tag in a row of badges doesn't take the row)
       child: Center(
@@ -1734,7 +1731,7 @@ class _Primary extends StatelessWidget {
         duration: const Duration(milliseconds: 140),
         height: 42,
         padding: const EdgeInsets.fromLTRB(16, 0, 20, 0),
-        decoration: BoxDecoration(borderRadius: BorderRadius.circular(10), color: hovered ? const Color(0xFFE6E7EE) : Colors.white),
+        decoration: BoxDecoration(borderRadius: BorderRadius.circular(14), color: hovered ? const Color(0xFFE6E7EE) : Colors.white),
         child: Row(
           mainAxisSize: MainAxisSize.min,
           children: [
@@ -1765,7 +1762,7 @@ class _Secondary extends StatelessWidget {
       padding: const EdgeInsets.symmetric(horizontal: 18),
       alignment: Alignment.center,
       decoration: BoxDecoration(
-        borderRadius: BorderRadius.circular(10),
+        borderRadius: BorderRadius.circular(14),
         color: Colors.white.withValues(alpha: hovered ? .16 : .09),
       ),
       child: Text(label, style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w700)),
@@ -1829,7 +1826,7 @@ class _SkeletonState extends State<_Skeleton> with SingleTickerProviderStateMixi
         padding: const EdgeInsets.only(bottom: 8),
         child: Container(
           padding: const EdgeInsets.all(16),
-          decoration: BoxDecoration(borderRadius: BorderRadius.circular(12), color: const Color(0x0BFFFFFF)),
+          decoration: BoxDecoration(borderRadius: BorderRadius.circular(16), color: const Color(0x0BFFFFFF)),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [

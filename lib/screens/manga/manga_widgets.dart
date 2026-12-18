@@ -66,9 +66,8 @@ class MangaCard extends StatelessWidget {
                 child: Container(
                   padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 3),
                   decoration: BoxDecoration(
-                    borderRadius: BorderRadius.circular(6),
+                    borderRadius: BorderRadius.circular(10),
                     color: Colors.black.withValues(alpha: .78),
-                    border: Border.all(color: VyseColors.accent.withValues(alpha: .65)),
                   ),
                   child: Text(
                     sourceBadge!,
@@ -131,7 +130,7 @@ class TagPill extends StatelessWidget {
           duration: const Duration(milliseconds: 150),
           padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
           decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(14),
+            borderRadius: BorderRadius.circular(18),
             color: VyseColors.ink.withValues(alpha: hovered && onTap != null ? .12 : .05),
           ),
           child: Text(label, style: TextStyle(fontSize: 11.5, fontWeight: FontWeight.w600, color: VyseColors.textSoft)),

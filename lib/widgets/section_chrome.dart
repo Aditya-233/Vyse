@@ -8,16 +8,15 @@ import 'package:flutter/rendering.dart' show SliverConstraints, SliverGridLayout
 import 'package:flutter_cache_manager/flutter_cache_manager.dart';
 import 'package:http/http.dart' as http;
 
-import '../core/baked_gradient.dart';
 import '../core/platform/apple_tv.dart';
 import '../data/catalog/genre_mode.dart';
 import '../data/net.dart' show defaultImageUserAgent, learnHotlinkReferer, netClient;
 import '../core/layout.dart';
+import '../core/look.dart';
 import '../core/theme.dart';
 import '../core/tv_theme.dart' show tvLook;
 import 'm3.dart';
 import 'tv.dart' show TvButton;
-import '../core/lean.dart';
 import '../dpad/dpad_root.dart' show backBindings;
 import '../dpad/dpad_traversal.dart';
 import '../dpad/input_mode_tracker.dart';
@@ -34,24 +33,13 @@ double pageRight(BuildContext context) => Layout.isPhone(context) ? 16 : 40;
 double pageBottom(BuildContext context) =>
     Layout.isPhone(context) ? 180 + MediaQuery.paddingOf(context).bottom : 110;
 
-/// A soft haze in the theme's accent, parked in the top-right corner so pages aren't a flat slab.
+/// Where a page's own haze used to be. The light behind a page is the artwork's now
+/// (widgets/ambient.dart), so this draws nothing.
 class PageGlow extends StatelessWidget {
   const PageGlow({super.key});
 
-  // (not on the weakest TV boxes, core/lean.dart: it is a third of the screen blended through a
-  // round gradient for every frame, to look at)
   @override
-  Widget build(BuildContext context) {
-    final haze = VyseColors.haze(.12);
-    if (Lean.weak || haze == null) return const SizedBox.shrink();
-    return IgnorePointer(
-      child: SizedBox(
-        width: 640,
-        height: 640,
-        child: GradientBox(shape: BoxShape.circle, gradient: haze),
-      ),
-    );
-  }
+  Widget build(BuildContext context) => const SizedBox.shrink();
 }
 
 class SectionHeader extends StatelessWidget {
@@ -75,13 +63,13 @@ class SectionHeader extends StatelessWidget {
             FadeSlideIn(
               offset: 10,
               child: Text(title,
-                  style: TextStyle(fontSize: phone ? 28 : 32, fontWeight: FontWeight.w800, letterSpacing: -1, height: 1.05)),
+                  style: Look.display(phone ? 34 : 44)),
             ),
-            const SizedBox(height: 6),
+            const SizedBox(height: 10),
             FadeSlideIn(
               delay: const Duration(milliseconds: 60),
               offset: 8,
-              child: Text(subtitle, style: TextStyle(color: VyseColors.textDim, fontSize: 13)),
+              child: Text(subtitle, style: TextStyle(color: VyseColors.textDim, fontSize: 14, height: 1.35)),
             ),
           ]),
         ),
@@ -113,8 +101,8 @@ class BackLink extends StatelessWidget {
           duration: const Duration(milliseconds: 150),
           padding: const EdgeInsets.fromLTRB(6, 5, 12, 5),
           decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(8),
-            color: hovered ? VyseColors.ink.withValues(alpha: .1) : Colors.transparent,
+            borderRadius: BorderRadius.circular(Look.chip),
+            color: hovered ? Look.fillHover : Colors.transparent,
           ),
           child: Row(mainAxisSize: MainAxisSize.min, children: [
             Icon(Icons.chevron_left_rounded, size: 20, color: hovered ? VyseColors.text : VyseColors.textDim),
@@ -125,7 +113,7 @@ class BackLink extends StatelessWidget {
       );
 }
 
-/// The glowing search bar from the Search tab, sized for a section header.
+/// The search bar, sized for a section header: a step of light, brighter while you type.
 class VyseSearchField extends StatefulWidget {
   const VyseSearchField({
     super.key,
@@ -196,19 +184,8 @@ class _VyseSearchFieldState extends State<VyseSearchField> {
           height: widget.height ?? (phone ? 48 : 52),
           padding: EdgeInsets.symmetric(horizontal: (widget.height ?? 52) < 46 ? 12 : 16),
           decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(16),
-            color: VyseColors.ink.withValues(alpha: _focused ? .09 : (_hovered ? .07 : .05)),
-            border: Border.all(
-              color: _focused ? VyseColors.accent.withValues(alpha: .55) : VyseColors.ink.withValues(alpha: _hovered ? .14 : .08),
-              width: _focused ? 1.5 : 1,
-            ),
-            boxShadow: [
-              BoxShadow(
-                color: _focused ? VyseColors.accent.withValues(alpha: .16) : Colors.black.withValues(alpha: .25),
-                blurRadius: _focused ? 32 : 18,
-                offset: Offset(0, _focused ? 0 : 6),
-              ),
-            ],
+            borderRadius: BorderRadius.circular((widget.height ?? 52) < 46 ? Look.control : 20),
+            color: VyseColors.ink.withValues(alpha: _focused ? .16 : (_hovered ? .11 : .08)),
           ),
           child: Row(children: [
             AnimatedSwitcher(
@@ -220,7 +197,7 @@ class _VyseSearchFieldState extends State<VyseSearchField> {
                       child: CircularProgressIndicator(strokeWidth: 2, color: VyseColors.accent),
                     )
                   : Icon(Icons.search_rounded,
-                      key: const ValueKey('icon'), size: 20, color: _focused ? VyseColors.accent : VyseColors.textDim),
+                      key: const ValueKey('icon'), size: 20, color: _focused ? VyseColors.text : VyseColors.textDim),
             ),
             const SizedBox(width: 12),
             Expanded(
@@ -343,7 +320,7 @@ class FilterChipPill extends StatelessWidget {
                 Flexible(
                   child: AnimatedDefaultTextStyle(
                     duration: const Duration(milliseconds: 220),
-                    style: TextStyle(fontSize: 13, fontWeight: FontWeight.w600, color: fg),
+                    style: DefaultTextStyle.of(context).style.merge(TextStyle(fontSize: 13, fontWeight: FontWeight.w600, color: fg)),
                     child: Text(label, maxLines: 1, overflow: TextOverflow.ellipsis, softWrap: false),
                   ),
                 ),
@@ -403,9 +380,8 @@ class GenreChip extends StatelessWidget {
             curve: Curves.easeOutCubic,
             padding: EdgeInsets.fromLTRB(on ? 7 : 10, 6, 10, 6),
             decoration: BoxDecoration(
-              borderRadius: BorderRadius.circular(8),
-              color: on ? tone.withValues(alpha: hovered ? .26 : .16) : VyseColors.ink.withValues(alpha: hovered ? .12 : .05),
-              border: Border.all(color: on ? tone.withValues(alpha: .6) : VyseColors.ink.withValues(alpha: .06)),
+              borderRadius: BorderRadius.circular(Look.chip),
+              color: on ? tone.withValues(alpha: hovered ? .3 : .2) : Look.fillFor(hovered),
             ),
             child: Row(mainAxisSize: MainAxisSize.min, children: [
               if (icon != null) ...[Icon(icon, size: 14, color: tone), const SizedBox(width: 3)],
@@ -460,16 +436,11 @@ class EmptyState extends StatelessWidget {
           padding: const EdgeInsets.symmetric(vertical: 60, horizontal: 24),
           child: Center(
             child: Column(mainAxisSize: MainAxisSize.min, children: [
-              Container(
-                width: 64,
-                height: 64,
-                decoration: BoxDecoration(shape: BoxShape.circle, color: VyseColors.ink.withValues(alpha: .05)),
-                child: Icon(icon, size: 28, color: VyseColors.textDim),
-              ),
+              Icon(icon, size: 34, color: VyseColors.textFaint),
               const SizedBox(height: 16),
-              Text(title, textAlign: TextAlign.center, style: const TextStyle(fontSize: 17, fontWeight: FontWeight.w700)),
+              Text(title, textAlign: TextAlign.center, style: Look.heading),
               const SizedBox(height: 6),
-              Text(body, textAlign: TextAlign.center, style: TextStyle(color: VyseColors.textDim, fontSize: 13)),
+              Text(body, textAlign: TextAlign.center, style: TextStyle(color: VyseColors.textDim, fontSize: 14, height: 1.45)),
               if (action != null) ...[
                 const SizedBox(height: 16),
                 // (the app's own button, which a remote reaches and rings like the rest)

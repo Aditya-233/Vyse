@@ -12,6 +12,7 @@ import '../../widgets/section_chrome.dart';
 import 'lounge_page.dart';
 import 'party_widgets.dart';
 import 'rooms_view.dart' show PartyField, PartySheet;
+import '../../widgets/ambient.dart';
 
 // Lounges: public chat rooms in Party, for talking rather than watching. Party's Lounges tab
 // (official ones on top, then yours), the page to find others, and making one.
@@ -108,15 +109,14 @@ class _LoungeList extends StatelessWidget {
         Padding(
           padding: const EdgeInsets.only(left: 4, bottom: 8),
           child: Text(
-            title.toUpperCase(),
+            title,
             style: TextStyle(fontSize: 11, fontWeight: FontWeight.w800, letterSpacing: .7, color: VyseColors.textDim),
           ),
         ),
         Container(
           decoration: BoxDecoration(
             color: partyCard,
-            borderRadius: BorderRadius.circular(14),
-            border: Border.all(color: VyseColors.stroke),
+            borderRadius: BorderRadius.circular(18),
           ),
           clipBehavior: Clip.antiAlias,
           child: Column(
@@ -160,7 +160,7 @@ class LoungeRow extends StatelessWidget {
               height: 40,
               decoration: BoxDecoration(
                 color: VyseColors.accent.withValues(alpha: lit ? .22 : .1),
-                borderRadius: BorderRadius.circular(12),
+                borderRadius: BorderRadius.circular(16),
               ),
               child: Icon(loungeIcon(l.topic), size: 20, color: lit ? VyseColors.accent : VyseColors.textDim),
             ),
@@ -195,7 +195,7 @@ class LoungeRow extends StatelessWidget {
               const SizedBox(width: 8),
               Container(
                 padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 1),
-                decoration: BoxDecoration(color: VyseColors.accent, borderRadius: BorderRadius.circular(9)),
+                decoration: BoxDecoration(color: VyseColors.accent, borderRadius: BorderRadius.circular(13)),
                 child: Text(
                   '@${l.replies > 9 ? '9+' : l.replies}',
                   style: const TextStyle(fontSize: 11, fontWeight: FontWeight.w900, color: Colors.black),
@@ -281,7 +281,7 @@ class _LoungesPageState extends State<LoungesPage> {
     final right = pageRight(context);
     final nav = Navigator.of(context);
     return Material(
-      color: VyseColors.bg,
+      color: Ambient.base(context),
       child: CustomScrollView(
         slivers: [
           SliverPadding(
@@ -341,11 +341,11 @@ class _LoungesPageState extends State<LoungesPage> {
                       fillColor: Colors.white.withValues(alpha: .05),
                       contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
                       enabledBorder: OutlineInputBorder(
-                        borderRadius: BorderRadius.circular(14),
+                        borderRadius: BorderRadius.circular(18),
                         borderSide: BorderSide(color: Colors.white.withValues(alpha: .06)),
                       ),
                       focusedBorder: OutlineInputBorder(
-                        borderRadius: BorderRadius.circular(14),
+                        borderRadius: BorderRadius.circular(18),
                         borderSide: BorderSide(color: VyseColors.accent.withValues(alpha: .7), width: 1.5),
                       ),
                     ),
@@ -478,9 +478,8 @@ class LoungeCard extends StatelessWidget {
         height: 128,
         padding: const EdgeInsets.fromLTRB(14, 12, 14, 12),
         decoration: BoxDecoration(
-          color: hovered ? const Color(0xFF141725) : partyCard,
-          borderRadius: BorderRadius.circular(14),
-          border: Border.all(color: l.joined ? VyseColors.accent.withValues(alpha: .45) : VyseColors.stroke),
+          color: hovered ? const Color(0xFF1D1D20) : partyCard,
+          borderRadius: BorderRadius.circular(18),
         ),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
@@ -502,7 +501,7 @@ class LoungeCard extends StatelessWidget {
                   Container(
                     margin: const EdgeInsets.only(left: 6),
                     padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 1),
-                    decoration: BoxDecoration(color: VyseColors.accent, borderRadius: BorderRadius.circular(9)),
+                    decoration: BoxDecoration(color: VyseColors.accent, borderRadius: BorderRadius.circular(13)),
                     child: Text('@${l.replies}', style: const TextStyle(fontSize: 11, fontWeight: FontWeight.w900, color: Colors.black)),
                   ),
               ],

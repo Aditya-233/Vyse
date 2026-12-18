@@ -447,8 +447,7 @@ class _Cover extends StatelessWidget {
           child: Container(
             key: ValueKey(track.id),
             decoration: BoxDecoration(
-              borderRadius: BorderRadius.circular(18),
-              boxShadow: [BoxShadow(color: Colors.black.withValues(alpha: .6), blurRadius: 50, offset: const Offset(0, 24))],
+              borderRadius: BorderRadius.circular(24),
             ),
             child: Hero(tag: 'music/art', child: Artwork(url: track.coverUrl, radius: 18)),
           ),
@@ -753,7 +752,7 @@ class _LyricsViewState extends State<_LyricsView> {
                       padding: const EdgeInsets.symmetric(vertical: 7),
                       child: AnimatedDefaultTextStyle(
                         duration: const Duration(milliseconds: 260),
-                        style: TextStyle(
+                        style: DefaultTextStyle.of(context).style.merge(TextStyle(
                           fontSize: i == _current ? 24 : 20,
                           height: 1.3,
                           fontWeight: FontWeight.w800,
@@ -763,7 +762,7 @@ class _LyricsViewState extends State<_LyricsView> {
                               : hovered
                                   ? Colors.white.withValues(alpha: .7)
                                   : Colors.white.withValues(alpha: i < _current ? .35 : .45),
-                        ),
+                        )),
                         child: Text(_lines[i].text.isEmpty ? '♪' : _lines[i].text),
                       ),
                     ),
@@ -804,7 +803,7 @@ class _QueueView extends StatelessWidget {
                 height: 58,
                 padding: const EdgeInsets.symmetric(horizontal: 8),
                 decoration: BoxDecoration(
-                  borderRadius: BorderRadius.circular(10),
+                  borderRadius: BorderRadius.circular(14),
                   color: Colors.white.withValues(alpha: hovered ? .06 : 0),
                 ),
                 child: Row(children: [

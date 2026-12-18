@@ -313,7 +313,6 @@ class _RisingWordmark extends StatelessWidget {
                     letterSpacing: -.5,
                     height: 1,
                     color: tv ? VyseColors.accent : VyseColors.text,
-                    shadows: tv ? [Shadow(color: VyseColors.accentHot.withValues(alpha: .5 * t), blurRadius: 20)] : null,
                   ),
                 ),
               ),

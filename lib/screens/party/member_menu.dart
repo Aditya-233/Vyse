@@ -103,8 +103,7 @@ class _MemberMenuState extends State<_MemberMenu> {
     return Container(
       decoration: BoxDecoration(
         color: VyseColors.surface,
-        borderRadius: BorderRadius.circular(20),
-        border: Border.all(color: VyseColors.stroke),
+        borderRadius: BorderRadius.circular(26),
       ),
       padding: const EdgeInsets.fromLTRB(18, 18, 18, 10),
       child: Column(
@@ -137,7 +136,7 @@ class _MemberMenuState extends State<_MemberMenu> {
           // their volume, for you only
           Container(
             padding: const EdgeInsets.fromLTRB(6, 6, 14, 6),
-            decoration: BoxDecoration(color: VyseColors.ink.withValues(alpha: .04), borderRadius: BorderRadius.circular(14)),
+            decoration: BoxDecoration(color: VyseColors.ink.withValues(alpha: .04), borderRadius: BorderRadius.circular(18)),
             child: Row(
               children: [
                 // (with a D-pad the slider beside it is the stop: Left and Right are their
@@ -238,7 +237,7 @@ class _Action extends StatelessWidget {
         padding: const EdgeInsets.symmetric(horizontal: 12),
         decoration: BoxDecoration(
           color: hovered ? (danger ? _red.withValues(alpha: .08) : VyseColors.ink.withValues(alpha: .06)) : Colors.transparent,
-          borderRadius: BorderRadius.circular(12),
+          borderRadius: BorderRadius.circular(16),
         ),
         child: Row(
           children: [

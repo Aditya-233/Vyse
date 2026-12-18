@@ -260,8 +260,8 @@ class _BackupSettingsViewState extends State<BackupSettingsView> {
         await showDialog<bool>(
           context: context,
           builder: (ctx) => AlertDialog(
-            backgroundColor: VyseColors.surface,
-            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+            backgroundColor: VyseColors.surfaceHi,
+            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(30)),
             title: const Text('Delete Backup?', style: TextStyle(fontSize: 18, fontWeight: FontWeight.w800)),
             content: Text('Delete ${info.fileName} from this device?', style: TextStyle(color: VyseColors.textDim)),
             actions: [
@@ -327,8 +327,8 @@ class _BackupSettingsViewState extends State<BackupSettingsView> {
       return await showDialog<String>(
         context: context,
         builder: (ctx) => AlertDialog(
-          backgroundColor: VyseColors.surface,
-          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+          backgroundColor: VyseColors.surfaceHi,
+          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(30)),
           title: Text(title, style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w800)),
           content: ConstrainedBox(
             constraints: const BoxConstraints(maxWidth: 460),
@@ -346,7 +346,7 @@ class _BackupSettingsViewState extends State<BackupSettingsView> {
                     isDense: true,
                     filled: true,
                     fillColor: VyseColors.ink.withValues(alpha: .05),
-                    border: OutlineInputBorder(borderRadius: BorderRadius.circular(10), borderSide: BorderSide.none),
+                    border: OutlineInputBorder(borderRadius: BorderRadius.circular(14), borderSide: BorderSide.none),
                   ),
                 ),
               ],
@@ -594,8 +594,8 @@ class _ImportPreviewDialogState extends State<_ImportPreviewDialog> {
   Widget build(BuildContext context) {
     final p = widget.preview;
     return Dialog(
-      backgroundColor: VyseColors.surface,
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(18)),
+      backgroundColor: VyseColors.surfaceHi,
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(30)),
       insetPadding: const EdgeInsets.all(20),
       child: ConstrainedBox(
         constraints: const BoxConstraints(maxWidth: 560, maxHeight: 680),
@@ -624,8 +624,7 @@ class _ImportPreviewDialogState extends State<_ImportPreviewDialog> {
                   padding: const EdgeInsets.all(10),
                   decoration: BoxDecoration(
                     color: VyseColors.accent.withValues(alpha: .14),
-                    borderRadius: BorderRadius.circular(10),
-                    border: Border.all(color: VyseColors.accent.withValues(alpha: .4)),
+                    borderRadius: BorderRadius.circular(14),
                   ),
                   child: const Text(
                     'This backup includes API keys / Usenet credentials. Uncheck "API Keys & Usenet Credentials" below if you want to skip restoring keys.',
@@ -713,8 +712,8 @@ class _WebBridgeDialog extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Dialog(
-    backgroundColor: VyseColors.surface,
-    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(18)),
+    backgroundColor: VyseColors.surfaceHi,
+    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(30)),
     insetPadding: const EdgeInsets.all(24),
     child: ConstrainedBox(
       constraints: const BoxConstraints(maxWidth: 660),
@@ -727,7 +726,7 @@ class _WebBridgeDialog extends StatelessWidget {
               width: 180,
               height: 180,
               padding: const EdgeInsets.all(10),
-              decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(12)),
+              decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(16)),
               child: QrImageView(
                 data: session.url,
                 errorCorrectionLevel: QrErrorCorrectLevel.M,
@@ -813,8 +812,7 @@ class _BackupSection extends StatelessWidget {
         Container(
           decoration: BoxDecoration(
             color: VyseColors.surface,
-            borderRadius: BorderRadius.circular(14),
-            border: Border.all(color: VyseColors.stroke),
+            borderRadius: BorderRadius.circular(18),
           ),
           padding: const EdgeInsets.symmetric(horizontal: 20),
           child: Column(
@@ -896,7 +894,7 @@ class _BackupButton extends StatelessWidget {
             duration: const Duration(milliseconds: 160),
             padding: const EdgeInsets.fromLTRB(14, 11, 18, 11),
             decoration: BoxDecoration(
-              borderRadius: BorderRadius.circular(10),
+              borderRadius: BorderRadius.circular(14),
               color: primary ? VyseColors.pill(hovered, rest: const Color(0xFFF1F1F5), lit: Colors.white) : VyseColors.ink.withValues(alpha: hovered ? .14 : .07),
             ),
             child: Row(mainAxisSize: MainAxisSize.min, children: [
@@ -929,16 +927,15 @@ class _CheckRow extends StatelessWidget {
       builder: (context, hovered, _) => AnimatedContainer(
         duration: const Duration(milliseconds: 140),
         padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 9),
-        decoration: BoxDecoration(borderRadius: BorderRadius.circular(10), color: VyseColors.ink.withValues(alpha: hovered ? .06 : 0)),
+        decoration: BoxDecoration(borderRadius: BorderRadius.circular(14), color: VyseColors.ink.withValues(alpha: hovered ? .06 : 0)),
         child: Row(children: [
           AnimatedContainer(
             duration: const Duration(milliseconds: 140),
             width: 22,
             height: 22,
             decoration: BoxDecoration(
-              borderRadius: BorderRadius.circular(6),
+              borderRadius: BorderRadius.circular(10),
               color: value ? VyseColors.accent : Colors.transparent,
-              border: Border.all(color: value ? VyseColors.accent : VyseColors.textFaint, width: 1.6),
             ),
             child: value ? Icon(Icons.check_rounded, size: 16, color: VyseColors.onAccent) : null,
           ),
@@ -971,7 +968,7 @@ class _BackupSwitch extends StatelessWidget {
             height: 28,
             padding: const EdgeInsets.all(3),
             decoration: BoxDecoration(
-              borderRadius: BorderRadius.circular(14),
+              borderRadius: BorderRadius.circular(18),
               color: value ? VyseColors.accent : VyseColors.ink.withValues(alpha: hovered ? .22 : .14),
             ),
             child: AnimatedAlign(

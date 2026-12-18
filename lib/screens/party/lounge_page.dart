@@ -15,6 +15,8 @@ import '../../widgets/section_chrome.dart';
 import 'chat_view.dart';
 import 'lounges_view.dart' show loungeIcon, showMakeLoungeDialog;
 import 'party_widgets.dart';
+import '../../core/look.dart';
+import '../../widgets/ambient.dart';
 
 const _red = Color(0xFFFF8A8C);
 
@@ -296,8 +298,8 @@ class _LoungePageState extends State<LoungePage> {
         useRootNavigator: true,
         barrierColor: Colors.black.withValues(alpha: .6),
         builder: (context) => AlertDialog(
-          backgroundColor: const Color(0xFF0B0D16),
-          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(18), side: BorderSide(color: VyseColors.stroke)),
+          backgroundColor: const Color(0xFF141416),
+          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(30)),
           title: Text(title, style: const TextStyle(fontWeight: FontWeight.w800)),
           content: Text(body, style: TextStyle(color: VyseColors.textDim, height: 1.4)),
           actions: [
@@ -484,8 +486,8 @@ class _LoungePageState extends State<LoungePage> {
       useRootNavigator: true,
       barrierColor: Colors.black.withValues(alpha: .6),
       builder: (context) => SimpleDialog(
-        backgroundColor: const Color(0xFF0B0D16),
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(18), side: BorderSide(color: VyseColors.stroke)),
+        backgroundColor: const Color(0xFF141416),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(30)),
         title: const Text('Slow mode', style: TextStyle(fontWeight: FontWeight.w800)),
         children: [
           Padding(
@@ -529,8 +531,8 @@ class _LoungePageState extends State<LoungePage> {
       barrierColor: Colors.black.withValues(alpha: .6),
       builder: (context) => StatefulBuilder(
         builder: (context, set) => AlertDialog(
-          backgroundColor: const Color(0xFF0B0D16),
-          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(18), side: BorderSide(color: VyseColors.stroke)),
+          backgroundColor: const Color(0xFF141416),
+          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(30)),
           title: const Text('Banned people', style: TextStyle(fontWeight: FontWeight.w800)),
           content: SizedBox(
             width: 380,
@@ -599,8 +601,8 @@ class _LoungePageState extends State<LoungePage> {
       useRootNavigator: true,
       barrierColor: Colors.black.withValues(alpha: .6),
       builder: (context) => AlertDialog(
-        backgroundColor: const Color(0xFF0B0D16),
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(18), side: BorderSide(color: VyseColors.stroke)),
+        backgroundColor: const Color(0xFF141416),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(30)),
         title: const Text('Moderation log', style: TextStyle(fontWeight: FontWeight.w800)),
         content: SizedBox(
           width: 420,
@@ -639,7 +641,7 @@ class _LoungePageState extends State<LoungePage> {
     showModalBottomSheet<void>(
       context: context,
       useRootNavigator: true,
-      backgroundColor: const Color(0xFF0B0D16),
+      backgroundColor: const Color(0xFF141416),
       isScrollControlled: true,
       shape: const RoundedRectangleBorder(borderRadius: BorderRadius.vertical(top: Radius.circular(20))),
       builder: (context) => ConstrainedBox(
@@ -671,7 +673,7 @@ class _LoungePageState extends State<LoungePage> {
     return Container(
       padding: EdgeInsets.fromLTRB(side - 8, Layout.windowChrome(context) + (phone ? 6 : 14), right - 8, 10),
       decoration: BoxDecoration(
-        border: Border(bottom: BorderSide(color: VyseColors.stroke)),
+        color: Look.fill,
       ),
       child: Row(
         children: [
@@ -748,8 +750,7 @@ class _LoungePageState extends State<LoungePage> {
             padding: const EdgeInsets.fromLTRB(24, 26, 24, 22),
             decoration: BoxDecoration(
               color: partyCard,
-              borderRadius: BorderRadius.circular(20),
-              border: Border.all(color: VyseColors.stroke),
+              borderRadius: BorderRadius.circular(26),
             ),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
@@ -758,7 +759,7 @@ class _LoungePageState extends State<LoungePage> {
                 Container(
                   width: 52,
                   height: 52,
-                  decoration: BoxDecoration(color: VyseColors.accent.withValues(alpha: .14), borderRadius: BorderRadius.circular(16)),
+                  decoration: BoxDecoration(color: VyseColors.accent.withValues(alpha: .14), borderRadius: BorderRadius.circular(22)),
                   child: Icon(loungeIcon(l.topic), color: VyseColors.accent, size: 26),
                 ),
                 const SizedBox(height: 16),
@@ -792,7 +793,7 @@ class _LoungePageState extends State<LoungePage> {
                         backgroundColor: Colors.white,
                         foregroundColor: Colors.black,
                         padding: const EdgeInsets.symmetric(vertical: 14),
-                        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
+                        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(18)),
                       ),
                       onPressed: d == null || _joining ? null : _join,
                       child: _joining || d == null
@@ -841,7 +842,7 @@ class _LoungePageState extends State<LoungePage> {
   Widget build(BuildContext context) {
     final phone = Layout.isPhone(context);
     return Material(
-      color: VyseColors.bg,
+      color: Ambient.base(context),
       child: LayoutBuilder(
         builder: (context, page) {
           // who's here beside the chat when there's width for both (a TV's 960 keeps the chat whole)
@@ -864,8 +865,7 @@ class _LoungePageState extends State<LoungePage> {
                       Container(
                         width: 250,
                         decoration: BoxDecoration(
-                          color: Color(0xFF0A0B13),
-                          border: Border(left: BorderSide(color: VyseColors.stroke)),
+                          color: Color(0xFF141416),
                         ),
                         child: _Members(detail: _detail!, onMenu: _memberMenu),
                       ),
@@ -926,11 +926,11 @@ class _Members extends StatelessWidget {
                 padding: const EdgeInsets.fromLTRB(8, 6, 8, 6),
                 decoration: BoxDecoration(
                   color: Colors.white.withValues(alpha: hovered ? .06 : 0),
-                  borderRadius: BorderRadius.circular(8),
+                  borderRadius: BorderRadius.circular(12),
                 ),
                 child: Row(
                   children: [
-                    PartyAvatar(url: m.avatarUrl, name: m.name, size: 30, presence: m.presence, ring: const Color(0xFF0A0B13)),
+                    PartyAvatar(url: m.avatarUrl, name: m.name, size: 30, presence: m.presence, ring: const Color(0xFF141416)),
                     const SizedBox(width: 10),
                     Expanded(
                       child: Text(

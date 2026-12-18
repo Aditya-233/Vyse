@@ -800,8 +800,7 @@ class _MangaReaderPageState extends State<MangaReaderPage> {
                   height: 3,
                   width: size.width * progress,
                   decoration: BoxDecoration(
-                    gradient: LinearGradient(colors: [VyseColors.accentHot, VyseColors.accent]),
-                    boxShadow: [BoxShadow(color: VyseColors.accent.withValues(alpha: .6), blurRadius: 8)],
+                    color: VyseColors.accent,
                   ),
                 ),
               ),
@@ -1200,9 +1199,7 @@ class _MangaTranslationOverlay extends StatelessWidget {
                     padding: const EdgeInsets.symmetric(horizontal: 5, vertical: 3),
                     decoration: BoxDecoration(
                       color: const Color(0xF5FFFFFF),
-                      borderRadius: BorderRadius.circular(8),
-                      border: Border.all(color: const Color(0xCC111318), width: 1.1),
-                      boxShadow: const [BoxShadow(color: Color(0x44000000), blurRadius: 4, offset: Offset(0, 1))],
+                      borderRadius: BorderRadius.circular(12),
                     ),
                     alignment: Alignment.center,
                     child: FittedBox(

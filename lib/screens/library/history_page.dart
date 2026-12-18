@@ -12,6 +12,7 @@ import '../../widgets/page_scrollbar.dart';
 import '../../widgets/section_chrome.dart' show NetImage;
 import '../../data/trackers/tracker_hub.dart';
 import '../player/player_page.dart';
+import '../../core/look.dart';
 
 enum _Filter {
   all('All'),
@@ -88,8 +89,8 @@ class _HistoryPageState extends State<HistoryPage> {
     final ok = await showDialog<bool>(
       context: context,
       builder: (context) => AlertDialog(
-        backgroundColor: VyseColors.bg,
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
+        backgroundColor: VyseColors.surfaceHi,
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(30)),
         title: const Text('Clear watch history?', style: TextStyle(fontWeight: FontWeight.w800)),
         content: Text(
           'This removes everything here and empties Continue watching. It can\'t be undone.',
@@ -248,9 +249,8 @@ class _ClearButton extends StatelessWidget {
         duration: const Duration(milliseconds: 150),
         padding: EdgeInsets.symmetric(horizontal: compact ? 12 : 18, vertical: compact ? 9 : 12),
         decoration: BoxDecoration(
-          borderRadius: BorderRadius.circular(14),
+          borderRadius: BorderRadius.circular(18),
           color: hovered ? const Color(0xFFFF4D4F).withValues(alpha: .18) : VyseColors.ink.withValues(alpha: .07),
-          border: Border.all(color: hovered ? const Color(0xFFFF4D4F).withValues(alpha: .4) : VyseColors.ink.withValues(alpha: .06)),
         ),
         child: Row(mainAxisSize: MainAxisSize.min, children: [
           Icon(Icons.delete_sweep_outlined, size: 18, color: hovered ? const Color(0xFFFF8A8C) : VyseColors.text),
@@ -277,7 +277,7 @@ class _Toolbar extends StatelessWidget {
     // segmented pill like a tab strip
     final segments = Container(
       padding: const EdgeInsets.all(4),
-      decoration: BoxDecoration(color: VyseColors.ink.withValues(alpha: .05), borderRadius: BorderRadius.circular(14)),
+      decoration: BoxDecoration(color: VyseColors.ink.withValues(alpha: .05), borderRadius: BorderRadius.circular(18)),
       child: SingleChildScrollView(
         scrollDirection: Axis.horizontal,
         child: Row(mainAxisSize: MainAxisSize.min, children: [
@@ -289,7 +289,7 @@ class _Toolbar extends StatelessWidget {
                   duration: const Duration(milliseconds: 170),
                   padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 9),
                   decoration: BoxDecoration(
-                    borderRadius: BorderRadius.circular(10),
+                    borderRadius: BorderRadius.circular(14),
                     color: f == filter ? VyseColors.ink.withValues(alpha: .14) : (hovered ? VyseColors.ink.withValues(alpha: .05) : Colors.transparent),
                   ),
                   child: Row(mainAxisSize: MainAxisSize.min, children: [
@@ -330,7 +330,7 @@ class _Toolbar extends StatelessWidget {
           contentPadding: const EdgeInsets.symmetric(vertical: 12),
           filled: true,
           fillColor: VyseColors.ink.withValues(alpha: .05),
-          border: OutlineInputBorder(borderRadius: BorderRadius.circular(14), borderSide: BorderSide.none),
+          border: OutlineInputBorder(borderRadius: BorderRadius.circular(18), borderSide: BorderSide.none),
         ),
       ),
     );
@@ -383,13 +383,12 @@ class _HistoryRow extends StatelessWidget {
           duration: const Duration(milliseconds: 160),
           padding: EdgeInsets.all(phone ? 10 : 14),
           decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(16),
+            borderRadius: BorderRadius.circular(22),
             color: VyseColors.ink.withValues(alpha: hovered ? .065 : .035),
-            border: Border.all(color: VyseColors.ink.withValues(alpha: hovered ? .12 : .04)),
           ),
           child: Row(children: [
             ClipRRect(
-              borderRadius: BorderRadius.circular(8),
+              borderRadius: BorderRadius.circular(12),
               child: SizedBox(
                 width: thumbW,
                 height: thumbW * 1.5,
@@ -441,9 +440,6 @@ class _HistoryRow extends StatelessWidget {
                             height: 4,
                             decoration: BoxDecoration(
                               color: e.finished ? const Color(0xFF3DDC97) : VyseColors.accent,
-                              boxShadow: [
-                                BoxShadow(color: (e.finished ? const Color(0xFF3DDC97) : VyseColors.accent).withValues(alpha: .55), blurRadius: 6),
-                              ],
                             ),
                           ),
                         ),
@@ -500,7 +496,7 @@ class _FinishedBadge extends StatelessWidget {
   Widget build(BuildContext context) => Container(
     padding: const EdgeInsets.fromLTRB(6, 3, 8, 3),
     decoration: BoxDecoration(
-      borderRadius: BorderRadius.circular(10),
+      borderRadius: BorderRadius.circular(14),
       color: const Color(0xFF3DDC97).withValues(alpha: .14),
       border: Border.all(color: const Color(0xFF3DDC97).withValues(alpha: .35)),
     ),
@@ -560,7 +556,7 @@ class _Empty extends StatelessWidget {
         height: 84,
         decoration: BoxDecoration(
           shape: BoxShape.circle,
-          gradient: RadialGradient(colors: [VyseColors.accent.withValues(alpha: .25), Colors.transparent]),
+          color: Look.fill,
         ),
         child: Icon(Icons.history_rounded, size: 40, color: VyseColors.accent),
       ),

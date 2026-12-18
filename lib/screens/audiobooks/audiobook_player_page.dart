@@ -125,8 +125,7 @@ class _AudiobookPlayerPageState extends State<AudiobookPlayerPage> {
                       aspectRatio: 1,
                       child: Container(
                         decoration: BoxDecoration(
-                          borderRadius: BorderRadius.circular(18),
-                          boxShadow: [BoxShadow(color: Colors.black.withValues(alpha: .6), blurRadius: 50, offset: const Offset(0, 24))],
+                          borderRadius: BorderRadius.circular(24),
                         ),
                         child: Hero(tag: 'book/${b.uuid}', child: Artwork(url: b.coverImage, radius: 18)),
                       ),
@@ -287,7 +286,7 @@ class _AudiobookPlayerPageState extends State<AudiobookPlayerPage> {
   Widget _speedChip() => PopupMenuButton<double>(
         tooltip: 'Playback speed',
         color: VyseDark.surfaceHi,
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12), side: const BorderSide(color: VyseDark.stroke)),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16), side: const BorderSide(color: VyseDark.stroke)),
         onSelected: _p.setSpeed,
         itemBuilder: (_) => [
           for (final s in _speeds)
@@ -316,7 +315,7 @@ class _AudiobookPlayerPageState extends State<AudiobookPlayerPage> {
     return PopupMenuButton<int>(
       tooltip: 'Sleep timer',
       color: VyseDark.surfaceHi,
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12), side: const BorderSide(color: VyseDark.stroke)),
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16), side: const BorderSide(color: VyseDark.stroke)),
       onSelected: (m) => switch (m) {
         0 => _p.setSleep(null),
         -1 => _p.setSleep(null, endOfChapter: true),
@@ -373,7 +372,7 @@ class _ChaptersState extends State<_Chapters> {
           builder: (context, hovered, _) => Container(
             padding: const EdgeInsets.symmetric(horizontal: 12),
             decoration: BoxDecoration(
-              borderRadius: BorderRadius.circular(10),
+              borderRadius: BorderRadius.circular(14),
               color: Colors.white.withValues(alpha: current ? .08 : (hovered ? .06 : 0)),
             ),
             child: Row(children: [
