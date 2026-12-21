@@ -9,6 +9,7 @@ import '../../models/manga/manga.dart';
 import '../../widgets/common.dart';
 import '../../widgets/media_rows.dart';
 import '../../widgets/section_chrome.dart';
+import '../../core/look.dart';
 
 /// Cover with its title and type underneath. [heroTag] flies the cover into the details page.
 class MangaCard extends StatelessWidget {
@@ -129,7 +130,7 @@ class TagPill extends StatelessWidget {
         builder: (context, hovered, _) => AnimatedContainer(
           duration: const Duration(milliseconds: 150),
           padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
-          decoration: BoxDecoration(
+          decoration: Look.box(
             borderRadius: BorderRadius.circular(18),
             color: VyseColors.ink.withValues(alpha: hovered && onTap != null ? .12 : .05),
           ),

@@ -31,6 +31,7 @@ import '../player/picture_shape_button.dart';
 import '../player/volume_slider.dart';
 import '../party/rooms_view.dart' show openRoom;
 import '../shell/shell.dart' show WindowBar;
+import '../../core/look.dart';
 
 Future<void> openLivePlayer(BuildContext context, List<LiveItem> items, int index) {
   final tab = Navigator.of(context); // the room opens here, beside the rail
@@ -790,7 +791,7 @@ class _LiveTvPlayerPageState extends State<LiveTvPlayerPage> with WidgetsBinding
               builder: (context, hovered, _) => Container(
                 height: 52,
                 padding: const EdgeInsets.symmetric(horizontal: 10),
-                decoration: BoxDecoration(
+                decoration: Look.box(
                   borderRadius: BorderRadius.circular(14),
                   color: current ? VyseColors.accent.withValues(alpha: .16) : Colors.white.withValues(alpha: hovered ? .07 : 0),
                 ),

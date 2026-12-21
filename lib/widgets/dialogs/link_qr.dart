@@ -2,14 +2,15 @@ import 'package:flutter/material.dart';
 import 'package:qr_flutter/qr_flutter.dart';
 
 import '../../core/theme.dart';
+import '../liquid.dart';
 
 /// A link a TV cannot open well itself (a web page: an LG or a Samsung TV's browser, where
 /// there is one, opens and closes again), shown as a QR code to open on a phone instead.
 Future<void> showLinkQr(BuildContext context, String link, {String title = 'Open it on your phone'}) {
   final host = Uri.tryParse(link)?.host ?? '';
-  return showDialog<void>(
+  return showVyseDialog<void>(
     context: context,
-    builder: (ctx) => AlertDialog(
+    builder: (ctx) => VyseAlertDialog(
       backgroundColor: VyseColors.surfaceHi,
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(30)),
       title: Text(title, style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w800)),

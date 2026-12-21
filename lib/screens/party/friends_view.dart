@@ -11,6 +11,8 @@ import '../../widgets/common.dart';
 import 'dm_page.dart';
 import 'lounges_view.dart';
 import 'party_widgets.dart';
+import '../../widgets/liquid.dart';
+import '../../core/look.dart';
 
 enum _Tab { lounges, messages, online, all, pending, blocked, add }
 
@@ -146,7 +148,7 @@ class _TabPill extends StatelessWidget {
       builder: (context, hovered, _) => AnimatedContainer(
         duration: const Duration(milliseconds: 150),
         padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
-        decoration: BoxDecoration(
+        decoration: Look.box(
           borderRadius: BorderRadius.circular(14),
           color: accent
               ? (selected ? VyseColors.accent : VyseColors.accent.withValues(alpha: hovered ? .25 : .15))
@@ -286,7 +288,7 @@ class _RoundButton extends StatelessWidget {
       duration: const Duration(milliseconds: 140),
       width: 36,
       height: 36,
-      decoration: BoxDecoration(
+      decoration: Look.box(
         shape: BoxShape.circle,
         color: VyseColors.ink.withValues(alpha: hovered ? .14 : .07),
       ),
@@ -316,7 +318,7 @@ class _FriendMenu extends StatelessWidget {
   final PartyProfile profile;
 
   @override
-  Widget build(BuildContext context) => PopupMenuButton<String>(
+  Widget build(BuildContext context) => VyseMenuButton<String>(
     tooltip: 'More',
     color: VyseColors.surfaceHi,
     shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
@@ -446,10 +448,10 @@ class _AddByUsernameState extends State<_AddByUsername> {
 }
 
 /// Blocked people, from Settings.
-Future<void> showBlockedDialog(BuildContext context) => showDialog<void>(
+Future<void> showBlockedDialog(BuildContext context) => showVyseDialog<void>(
   context: context,
   barrierColor: Colors.black.withValues(alpha: .6),
-  builder: (context) => Dialog(
+  builder: (context) => VyseDialog(
     backgroundColor: VyseColors.surfaceHi,
     insetPadding: const EdgeInsets.all(20),
     shape: RoundedRectangleBorder(

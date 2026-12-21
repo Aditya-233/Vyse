@@ -16,8 +16,11 @@ import '../../dpad/dpad_reveal.dart';
 import '../../dpad/input_mode_tracker.dart';
 import '../../core/platform/platform_detector.dart' show PlatformDetector;
 import '../../widgets/common.dart';
+import 'player_deck.dart';
 import 'tv_menus.dart';
 import '../../core/look.dart';
+import '../../widgets/liquid.dart';
+import '../../core/liquid.dart';
 
 /// The player's settings panel: a pane of frosted glass above the dock, over the video, with its
 /// tabs and what's in them. It's plain Flutter, with no player in it.
@@ -131,7 +134,14 @@ class PlayerPanel extends StatefulWidget {
     required this.body,
     this.bodyOf,
     this.value,
+    this.deck,
+    this.onClose,
   });
+
+  /// The player's own layout: the menu stands on the picture over the tools (player_deck.dart),
+  /// this far from the foot. Null: the card.
+  final double? deck;
+  final VoidCallback? onClose;
   final bool open;
   final MenuTab tab;
   final ValueChanged<MenuTab> onTab;
@@ -170,8 +180,8 @@ class _PlayerPanelState extends State<PlayerPanel> with SingleTickerProviderStat
     // of More itself and whose first row goes back: the row that was pressed is gone either way.
     // Back in More the ring goes to More's tab, where it is when More is opened (the list being
     // left is still sliding out, and its first row must not be taken for the menu's start).
-    if (widget.open && old.open && old.tab != widget.tab && (tvMenus || widget.tab == MenuTab.info || old.tab == MenuTab.info)) {
-      _focusStartSoon(onTab: !tvMenus && old.tab == MenuTab.info);
+    if (widget.open && old.open && old.tab != widget.tab && (tvMenus || widget.deck != null || widget.tab == MenuTab.info || old.tab == MenuTab.info)) {
+      _focusStartSoon(onTab: !tvMenus && widget.deck == null && old.tab == MenuTab.info);
     }
   }
 
@@ -192,7 +202,7 @@ class _PlayerPanelState extends State<PlayerPanel> with SingleTickerProviderStat
   }
 
   @override
-  Widget build(BuildContext context) => tvMenus ? _tv() : LayoutBuilder(
+  Widget build(BuildContext context) => tvMenus ? _tv() : widget.deck != null ? _deck(widget.deck!) : LayoutBuilder(
     builder: (context, box) {
       final fit = PanelFit.of(box.biggest, side: widget.side, top: widget.top, dockH: widget.dockH, safe: MediaQuery.paddingOf(context));
       final tight = tightMenus(context);
@@ -242,7 +252,7 @@ class _PlayerPanelState extends State<PlayerPanel> with SingleTickerProviderStat
           final Widget pane = DecoratedBox(
             decoration: BoxDecoration(
               borderRadius: r,
-              color: const Color(0xFF161618).withValues(alpha: .98 * v),
+              color: const Color(0xFF161618).withValues(alpha: (Liquid.on ? .9 : .98) * v),
             ),
             child: Opacity(opacity: const Interval(.1, 1).transform(v), child: child),
           );
@@ -267,7 +277,7 @@ class _PlayerPanelState extends State<PlayerPanel> with SingleTickerProviderStat
                           decoration: BoxDecoration(
                             borderRadius: r,
                           ),
-                          child: ClipRRect(borderRadius: r, child: pane),
+                          child: CustomPaint(foregroundPainter: Liquid.on ? LiquidEdge(radius: Look.sheet, strength: v) : null, child: ClipRRect(borderRadius: r, child: pane)),
                         ),
                       ),
                     ),
@@ -280,6 +290,23 @@ class _PlayerPanelState extends State<PlayerPanel> with SingleTickerProviderStat
       );
     },
   );
+
+  Widget _deck(double bottom) {
+    final info = widget.tab == MenuTab.info;
+    return DeckFrame(
+      open: widget.open,
+      title: widget.tab == MenuTab.more ? 'Settings' : widget.tab.label,
+      detail: widget.tab == MenuTab.speed ? null : _valueOf(widget.tab),
+      index: widget.tab.index,
+      side: widget.side,
+      top: widget.top,
+      bottom: bottom,
+      onClose: widget.onClose ?? () {},
+      back: info ? 'Settings' : null,
+      onBack: info ? () => widget.onTab(MenuTab.more) : null,
+      body: widget.body,
+    );
+  }
 
   // ── On a TV: the whole screen ──
 
@@ -428,26 +455,26 @@ class MenuSegments<T> extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final at = options.indexWhere((o) => o.$1 == value);
-    final radius = height * .34;
+    final radius = height * (Liquid.on ? .5 : .34);
     final base = DefaultTextStyle.of(context).style;
     return LayoutBuilder(
       builder: (context, c) {
         final each = c.maxWidth / options.length;
         return Container(
           height: height,
-          decoration: BoxDecoration(color: const Color(0x12FFFFFF), borderRadius: BorderRadius.circular(radius)),
+          decoration: Look.box(color: const Color(0x12FFFFFF), borderRadius: BorderRadius.circular(radius)),
           child: Stack(
             children: [
               if (at >= 0)
                 AnimatedPositioned(
                   duration: const Duration(milliseconds: 360),
-                  curve: MenuInk.ease,
+                  curve: Liquid.on ? Liquid.softSpring : MenuInk.ease,
                   left: at * each + 3,
                   width: each - 6,
                   top: 3,
                   bottom: 3,
                   child: DecoratedBox(
-                    decoration: BoxDecoration(
+                    decoration: Look.box(
                       borderRadius: BorderRadius.circular(radius - 3),
                       color: const Color(0x30FFFFFF),
                     ),
@@ -503,7 +530,7 @@ class MenuCaption extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Padding(
     padding: const EdgeInsets.fromLTRB(14, 14, 14, 6),
-    child: Text(text, style: const TextStyle(fontSize: 10.5, fontWeight: FontWeight.w700, letterSpacing: 1.3, color: MenuInk.faint)),
+    child: Text(text, style: const TextStyle(fontSize: 12.5, fontWeight: FontWeight.w600, color: MenuInk.dim)),
   );
 }
 
@@ -578,7 +605,7 @@ class MenuRow extends StatelessWidget {
       // (a TV's screen of several menus starts in one of them: TvMenuScope.start)
       autofocus: (start ?? selected) && (TvMenuScope.maybeOf(context)?.start ?? true),
       railEntry: entry,
-      builder: (context, hovered, pressed) => AnimatedScale(
+      builder: (context, hovered, pressed) => Squish(
         scale: pressed ? .985 : 1,
         duration: const Duration(milliseconds: 120),
         child: AnimatedContainer(
@@ -586,7 +613,7 @@ class MenuRow extends StatelessWidget {
           curve: MenuInk.ease,
           margin: const EdgeInsets.symmetric(vertical: 1),
           padding: EdgeInsets.fromLTRB(hovered && !selected ? 16 : 13, short ? 10 : (tight ? 9 : 11), 12, short ? 10 : (tight ? 9 : 11)),
-          decoration: BoxDecoration(
+          decoration: Look.box(
             borderRadius: BorderRadius.circular(17),
             color: selected ? Look.fillStrong : (hovered ? MenuInk.hover : const Color(0x00FFFFFF)),
           ),
@@ -738,14 +765,14 @@ class _Onward extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Pressable(
     onTap: onTap,
-    builder: (context, hovered, pressed) => AnimatedScale(
+    builder: (context, hovered, pressed) => Squish(
       scale: pressed ? .985 : 1,
       duration: const Duration(milliseconds: 120),
       child: AnimatedContainer(
         duration: const Duration(milliseconds: 200),
         margin: EdgeInsets.symmetric(vertical: shortMenus(context) ? 2 : 3),
         padding: shortMenus(context) ? const EdgeInsets.fromLTRB(13, 9, 12, 9) : const EdgeInsets.fromLTRB(13, 11, 12, 11),
-        decoration: BoxDecoration(
+        decoration: Look.box(
           borderRadius: BorderRadius.circular(17),
           color: Colors.white.withValues(alpha: hovered ? .13 : .07),
         ),
@@ -977,7 +1004,7 @@ class _FilmSourcesPaneState extends State<FilmSourcesPane> {
     var i = 0;
     return MenuScroll(
       children: [
-        MenuCaption(widget.hostOrder ? "IN THE HOST'S ORDER" : (widget.allAtOnce ? 'ALL ASKED AT ONCE' : 'IN YOUR ORDER')),
+        MenuCaption(widget.hostOrder ? "In the host's order" : (widget.allAtOnce ? 'All asked at once' : 'In your order')),
         for (var n = 0; n < widget.sources.length; n++) Rise(index: i++, child: _source(n + 1, widget.sources[n])),
         Padding(
           padding: const EdgeInsets.fromLTRB(14, 10, 14, 2),
@@ -1191,6 +1218,30 @@ class QualityPane extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     var i = 0;
+    if (DeckScope.maybeOf(context) case final deck?) {
+      final all = [
+        if (only case final q?) MenuQuality(label: q.label, detail: q.detail, selected: true, onTap: () {}),
+        ?auto,
+        ...items,
+      ];
+      return LayoutBuilder(
+        builder: (context, c) {
+          final across = deck.columns ? math.max(2, (c.maxWidth / 250).floor()) : 2;
+          final each = math.min(260.0, (c.maxWidth - 10 * (across - 1)) / across);
+          return SingleChildScrollView(
+            padding: const EdgeInsets.only(top: 4, bottom: 12),
+            child: Wrap(
+              spacing: 10,
+              runSpacing: 10,
+              children: [
+                for (final q in all)
+                  DeckCard(label: q.label, detail: q.detail, selected: q.selected, onTap: q.onTap, width: each, height: deck.columns ? 112 : 92, size: deck.columns ? 30 : 23),
+              ],
+            ),
+          );
+        },
+      );
+    }
     // On a TV it is one of Settings' columns: narrow, so a quality's size goes under its name.
     if (TvMenuScope.isIn(context)) {
       return TvRail(
@@ -1246,7 +1297,7 @@ class AudioPane extends StatelessWidget {
     super.key,
     required this.tracks,
     this.links = const [],
-    this.linksCaption = 'ON ANOTHER LINK',
+    this.linksCaption = 'On another link',
     this.others = const [],
     this.hostPicks = const [],
     this.follow,
@@ -1286,11 +1337,11 @@ class AudioPane extends StatelessWidget {
               for (final t in links) MenuRow(title: t.title, detail: t.detail, chevron: true, onTap: t.onTap),
             ],
             if (others.isNotEmpty) ...[
-              const MenuCaption('ON OTHER SOURCES'),
+              const MenuCaption('On other sources'),
               for (final t in others) MenuRow(title: t.title, detail: t.detail, chevron: true, onTap: t.onTap),
             ],
             if (elsewhere.isNotEmpty) ...[
-              const MenuCaption('ON ANOTHER SERVER'),
+              const MenuCaption('On another server'),
               for (final t in elsewhere) MenuRow(title: t.title, detail: t.detail, chevron: true, onTap: t.onTap),
             ],
           ],
@@ -1308,7 +1359,7 @@ class AudioPane extends StatelessWidget {
             child: MenuRow(title: t.title, detail: t.detail, selected: t.current, live: true, onTap: t.onTap),
           ),
         if (hostPicks.isNotEmpty) ...[
-          const MenuCaption('ON OTHER SOURCES'),
+          const MenuCaption('On other sources'),
           Rise(index: i++, child: MenuRow(title: hostPicks.join(', '), detail: 'The host can switch the room to one')),
         ],
         if (links.isNotEmpty) ...[
@@ -1320,7 +1371,7 @@ class AudioPane extends StatelessWidget {
             ),
         ],
         if (others.isNotEmpty) ...[
-          const MenuCaption('ON OTHER SOURCES'),
+          const MenuCaption('On other sources'),
           for (final t in others)
             Rise(
               index: i++,
@@ -1328,7 +1379,7 @@ class AudioPane extends StatelessWidget {
             ),
         ],
         if (elsewhere.isNotEmpty) ...[
-          const MenuCaption('ON ANOTHER SERVER'),
+          const MenuCaption('On another server'),
           for (final t in elsewhere)
             Rise(
               index: i++,
@@ -1336,7 +1387,7 @@ class AudioPane extends StatelessWidget {
             ),
         ],
         if (sound.isNotEmpty) ...[
-          const MenuCaption('SOUND'),
+          const MenuCaption('Sound'),
           for (final w in sound) Rise(index: i++, child: w),
         ],
       ],
@@ -1360,6 +1411,7 @@ class SpeedPane extends StatelessWidget {
     final tight = tightMenus(context);
     final rounded = (value * 100).roundToDouble() / 100;
     final shown = rounded == rounded.roundToDouble() ? rounded.toStringAsFixed(0) : rounded.toStringAsFixed(2).replaceFirst(RegExp(r'0$'), '');
+    if (DeckScope.maybeOf(context) case final deck?) return _deck(deck.columns, rounded, shown);
     // On a TV it is one of Settings' columns: every speed a row, slowest first.
     if (TvMenuScope.isIn(context)) {
       final seen = <double>{};
@@ -1448,6 +1500,77 @@ class SpeedPane extends StatelessWidget {
           ),
         ),
       ],
+    );
+  }
+
+  /// On the deck: the speed very large with a step either side of it, when the film ends at it,
+  /// and every speed to pick from, slowest first.
+  Widget _deck(bool columns, double rounded, String shown) {
+    final seen = <double>{};
+    final all = [
+      for (final item in [...speeds, ...more, (1.05, '1.05×'), (1.1, '1.1×'), (1.15, '1.15×'), (1.2, '1.2×')])
+        if (seen.add(item.$1)) item,
+    ]..sort((a, b) => a.$1.compareTo(b.$1));
+    Widget step(IconData icon, String tip, double by) => Pressable(
+      tooltip: tip,
+      onTap: () => onChanged((rounded + by).clamp(0.25, 8.0)),
+      focusRadius: 20,
+      builder: (context, hovered, pressed) => AnimatedContainer(
+        duration: Look.quick,
+        width: 54,
+        height: 54,
+        decoration: Look.box(borderRadius: BorderRadius.circular(20), color: Colors.white.withValues(alpha: pressed ? .28 : (hovered ? .2 : .1))),
+        child: Icon(icon, size: 26, color: Colors.white),
+      ),
+    );
+    return SingleChildScrollView(
+      padding: const EdgeInsets.only(bottom: 12),
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              step(Icons.remove_rounded, 'Slower', -0.05),
+              SizedBox(
+                width: columns ? 270 : 170,
+                child: FittedBox(
+                  fit: BoxFit.scaleDown,
+                  child: Text('$shown×', style: Look.display(columns ? 92 : 56).copyWith(color: Colors.white, fontFeatures: const [FontFeature.tabularFigures()])),
+                ),
+              ),
+              step(Icons.add_rounded, 'Faster', 0.05),
+            ],
+          ),
+          const SizedBox(height: 8),
+          AnimatedBuilder(
+            animation: Listenable.merge([position, duration]),
+            builder: (context, _) {
+              final left = duration.value - position.value;
+              final real = left * (1 / value);
+              final saved = (left - real).inMinutes;
+              return Text(
+                [
+                  if (duration.value > Duration.zero) 'Ends ${TimeOfDay.fromDateTime(DateTime.now().add(real)).format(context)}',
+                  if (saved > 0) '$saved min sooner',
+                  if (saved < 0) '${-saved} min later',
+                ].join('  ·  '),
+                style: const TextStyle(fontSize: 14.5, fontWeight: FontWeight.w500, color: MenuInk.dim),
+              );
+            },
+          ),
+          SizedBox(height: columns ? 26 : 16),
+          Wrap(
+            spacing: 8,
+            runSpacing: 8,
+            children: [
+              for (final (speed, label) in all)
+                DeckCard(label: label, selected: (speed - rounded).abs() < 0.005, onTap: () => onChanged(speed), height: columns ? 58 : 48, size: columns ? 18 : 16),
+            ],
+          ),
+        ],
+      ),
     );
   }
 }
@@ -1652,7 +1775,7 @@ class _SubtitlesPaneState extends State<SubtitlesPane> {
         else ...[
           for (final e in real) Rise(index: i++, child: _language(e.key, e.value)),
           if (made.isNotEmpty) ...[
-            const MenuCaption('AUTO-TRANSLATED'),
+            const MenuCaption('Auto-translated'),
             for (final e in made) Rise(index: i++, child: _language(e.key, e.value)),
           ],
         ],
@@ -1788,7 +1911,7 @@ class _SubtitlesPaneState extends State<SubtitlesPane> {
           if (widget.loading) const TvNote('Looking…', busy: true),
           for (final e in real) language(e.key, e.value),
           if (made.isNotEmpty) ...[
-            const MenuCaption('AUTO-TRANSLATED'),
+            const MenuCaption('Auto-translated'),
             for (final e in made) language(e.key, e.value),
           ],
         ],
@@ -2123,6 +2246,37 @@ class MorePane extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     var i = 0;
+    if (DeckScope.maybeOf(context)?.columns ?? false) {
+      return LayoutBuilder(
+        builder: (context, c) {
+          final each = math.min(380.0, (c.maxWidth - 2 * TvRails.gap) / 3);
+          // (in order, each group whole, the three columns about as long as each other)
+          final columns = List.generate(3, (_) => <(String, List<Widget>)>[]);
+          final all = [
+            for (final s in sections)
+              if (s.$2.isNotEmpty) s,
+          ];
+          int weight((String, List<Widget>) s) => 1 + s.$2.fold(0, (n, w) => n + (w is MenuChoice ? 3 : 2));
+          final total = all.fold(0, (n, s) => n + weight(s));
+          var so = 0;
+          for (final s in all) {
+            columns[math.min(2, (so * 2 + weight(s)) * 3 ~/ math.max(1, total * 2))].add(s);
+            so += weight(s);
+          }
+          return TvRails([
+            for (final column in columns)
+              if (column.isNotEmpty)
+                TvRail(
+                  title: column.first.$1,
+                  width: each,
+                  children: [
+                    for (final (n, (caption, rows)) in column.indexed) ...[if (n > 0) MenuCaption(caption), ...rows],
+                  ],
+                ),
+          ]);
+        },
+      );
+    }
     final children = [
       for (final (caption, rows) in sections)
         if (rows.isNotEmpty) ...[
@@ -2171,7 +2325,7 @@ class MenuStepper extends StatelessWidget {
           Pressable(
             onTap: onReset,
             builder: (context, hovered, _) => SizedBox(
-              width: tight ? 76 : 86,
+              width: tight ? 62 : 68,
               child: Text(
                 label,
                 textAlign: TextAlign.center,

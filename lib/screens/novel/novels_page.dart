@@ -15,12 +15,14 @@ import '../../data/sources/addons.dart';
 import '../../dpad/dpad_traversal.dart' show DpadRail;
 import '../../models/novel/novel.dart';
 import '../../widgets/common.dart';
+import '../../widgets/cover_deck.dart';
 import '../../widgets/media_rows.dart';
 import '../../widgets/page_scrollbar.dart';
 import '../../widgets/section_chrome.dart';
 import 'novel_details_page.dart';
 import 'novel_sources_page.dart';
 import '../../widgets/ambient.dart';
+import '../../widgets/liquid.dart';
 
 Future<void> openNovel(
   BuildContext context,
@@ -267,7 +269,7 @@ class _NovelsPageState extends State<NovelsPage> {
 
   Future<void> _openFilters() async {
     if (_filterFields.isEmpty) return;
-    final picked = await showModalBottomSheet<Map<String, Object?>>(
+    final picked = await showVyseSheet<Map<String, Object?>>(
       context: context,
       // (over the phone's navbar, not under it)
       useRootNavigator: true,
@@ -441,7 +443,20 @@ class _NovelsPageState extends State<NovelsPage> {
       ];
     }
     final featured = _featured();
+    final phone = Layout.isPhone(context);
     return [
+      if (featured.isNotEmpty)
+        SliverToBoxAdapter(
+          child: FutureBuilder<List<DeckItem>>(
+            future: _deckOf(featured.first),
+            builder: (context, snap) => (snap.hasData && snap.data!.length < 2) || snap.hasError
+                ? const SizedBox(width: double.infinity)
+                : Padding(
+                    padding: EdgeInsets.fromLTRB(Layout.inset(context), 0, pageRight(context), phone ? 30 : 42),
+                    child: CoverDeck(items: snap.data ?? const []),
+                  ),
+          ),
+        ),
       SliverToBoxAdapter(child: _ContinueShelf(coverW: coverW)),
       SliverToBoxAdapter(child: _FavoritesShelf(coverW: coverW)),
       SliverToBoxAdapter(child: _BooksShelf(coverW: coverW)),
@@ -470,13 +485,44 @@ class _NovelsPageState extends State<NovelsPage> {
     ];
   }
 
+  /// A source's popular list, asked once for the deck and for its slider.
+  static final _popular = <String, Future<List<Novel>>>{};
+  static Future<List<Novel>> _popularOf(NovelSource s) => _popular[s.key] ??= NovelPlugins.popular(s).catchError((Object e) {
+    _popular.remove(s.key);
+    throw e;
+  });
+
+  String? _deckFor;
+  Future<List<DeckItem>>? _deck;
+
+  /// What the tab opens with: the first source's popular novels.
+  Future<List<DeckItem>> _deckOf(NovelSource s) {
+    if (_deckFor == s.key) return _deck!;
+    _deckFor = s.key;
+    return _deck = _popularOf(s).then(
+      (all) => [
+        for (final n in all.take(CoverDeck.most))
+          DeckItem(
+            id: n.id,
+            title: n.title,
+            cover: n.cover,
+            kicker: 'Popular on ${s.name}',
+            action: 'See it',
+            icon: Icons.auto_stories_rounded,
+            fallback: Icons.auto_stories_rounded,
+            onOpen: () => openNovel(context, n),
+          ),
+      ],
+    );
+  }
+
   /// [s]'s slider: its popular list, or what a search [found]; ending in a card that opens it.
   Widget _sourceShelf(BuildContext context, NovelSource s, double coverW, {List<Novel>? found}) => Shelf<Object>(
     key: ValueKey('novels/${s.key}/${found == null ? '' : '$_searchGen/$_query'}'),
     title: found == null ? '${s.name} · Popular' : 'Results from ${s.name}',
     hideOnError: true,
     load: () async {
-      final l = found ?? await NovelPlugins.popular(s);
+      final l = found ?? await _popularOf(s);
       return l.isEmpty ? const <Object>[] : <Object>[...l.take(19), s];
     },
     itemWidth: coverW,

@@ -200,10 +200,10 @@ class TvRail extends StatelessWidget {
             children: [
               Flexible(
                 child: Text(
-                  title.toUpperCase(),
+                  title,
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
-                  style: const TextStyle(fontSize: 10.5, fontWeight: FontWeight.w700, letterSpacing: 1.3, color: MenuInk.faint),
+                  style: const TextStyle(fontSize: 12.5, fontWeight: FontWeight.w600, color: MenuInk.faint),
                 ),
               ),
               if (count != null) ...[const SizedBox(width: 8), TvCount(count!)],

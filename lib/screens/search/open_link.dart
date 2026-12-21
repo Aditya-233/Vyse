@@ -13,6 +13,7 @@ import '../../widgets/dialogs/p2p_consent.dart';
 import '../../widgets/dialogs/torrent_file_dialog.dart';
 import '../player/player_page.dart';
 import '../telegram/telegram_play.dart' show openTelegramLink;
+import '../../widgets/liquid.dart';
 
 /// Something pasted into Search that isn't a search: a link to a video, or a magnet link.
 class PastedLink {
@@ -169,7 +170,7 @@ Future<T?> _busy<T>(NavigatorState root, String text, Future<T> Function() work,
   var open = true;
   Object? error;
   StackTrace? trace;
-  final dialog = showDialog<T>(
+  final dialog = showVyseDialog<T>(
     context: root.context,
     useRootNavigator: true,
     barrierDismissible: false,

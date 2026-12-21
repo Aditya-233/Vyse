@@ -15,6 +15,7 @@ import '../../widgets/follow_hold.dart';
 import '../../widgets/section_chrome.dart' show NetImage;
 import 'party_widgets.dart' show PartyAvatar;
 import '../../core/look.dart';
+import '../../widgets/liquid.dart';
 
 /// The room's music: the song's own colours fill the space, the cover breathes while it plays, and
 /// the lyrics move with it. Everyone's faces are here too, because this is a room, not a player.
@@ -132,7 +133,7 @@ class _PartyMusicViewState extends State<PartyMusicView> {
               Positioned.fill(
                 child: IgnorePointer(
                   child: DecoratedBox(
-                    decoration: BoxDecoration(
+                    decoration: Look.box(
                       borderRadius: BorderRadius.circular(28),
                       color: Look.fill,
                     ),
@@ -844,7 +845,7 @@ class _PlayKey extends StatelessWidget {
     return Pressable(
       tooltip: 'Play / pause',
       onTap: onTap,
-      builder: (context, hovered, pressed) => AnimatedScale(
+      builder: (context, hovered, pressed) => Squish(
         scale: pressed ? .92 : (hovered ? 1.05 : 1),
         duration: const Duration(milliseconds: 160),
         curve: _ease,
@@ -879,7 +880,7 @@ class _Join extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Pressable(
     onTap: onTap,
-    builder: (context, hovered, pressed) => AnimatedScale(
+    builder: (context, hovered, pressed) => Squish(
       scale: pressed ? .96 : (hovered ? 1.03 : 1),
       duration: const Duration(milliseconds: 160),
       curve: _ease,
@@ -923,14 +924,14 @@ class _Plain extends StatelessWidget {
   Widget build(BuildContext context) => Pressable(
     tooltip: tip,
     onTap: onTap,
-    builder: (context, hovered, pressed) => AnimatedScale(
+    builder: (context, hovered, pressed) => Squish(
       scale: pressed ? .9 : 1,
       duration: const Duration(milliseconds: 120),
       child: AnimatedContainer(
         duration: const Duration(milliseconds: 160),
         width: math.max(40, size + 18),
         height: math.max(40, size + 18),
-        decoration: BoxDecoration(shape: BoxShape.circle, color: VyseColors.ink.withValues(alpha: on ? .2 : (hovered ? .12 : 0))),
+        decoration: Look.box(shape: BoxShape.circle, color: VyseColors.ink.withValues(alpha: on ? .2 : (hovered ? .12 : 0))),
         child: Icon(icon, size: size, color: on || hovered ? Colors.white : const Color(0xD9FFFFFF)),
       ),
     ),
@@ -1174,7 +1175,7 @@ class _Volume extends StatelessWidget {
             max: 100,
             step: 5,
             onChanged: onChanged,
-            child: Slider(value: value.clamp(0, 100), max: 100, onChanged: onChanged),
+            child: VyseSlider(value: value.clamp(0, 100), max: 100, onChanged: onChanged),
           ),
         ),
       ),

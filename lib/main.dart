@@ -57,6 +57,7 @@ import 'core/interface_scale.dart';
 import 'core/layout.dart';
 import 'core/platform/window_background.dart';
 import 'core/lean.dart';
+import 'core/liquid.dart';
 import 'core/nav.dart' show rootNavigatorKey;
 import 'core/logs/perf.dart';
 import 'core/logs/stalls.dart';
@@ -385,6 +386,16 @@ void _tellOfRepair() {
   });
 }
 
+/// Whether Liquid Glass went on or off since the app was last built: like a change of colours,
+/// it has every page drawn again.
+bool _glassChanged() {
+  final was = _glass;
+  _glass = Liquid.on;
+  return was != _glass;
+}
+
+bool _glass = Liquid.on;
+
 class VyseApp extends StatelessWidget {
   const VyseApp({super.key, this.home = const IntroScreen()});
 
@@ -401,7 +412,7 @@ class VyseApp extends StatelessWidget {
   Widget build(BuildContext context) => InputModeTracker(
         child: SystemColors(
           builder: (light, dark) => ListenableBuilder(
-            listenable: Listenable.merge([AppSettings.themeId, AppSettings.themeMode, AppSettings.themeStyle]),
+            listenable: Listenable.merge([AppSettings.themeId, AppSettings.themeMode, AppSettings.themeStyle, AppSettings.liquidGlass]),
             builder: (context, _) => MaterialApp(
               title: 'VyseTV',
               navigatorKey: rootNavigatorKey,
@@ -420,7 +431,7 @@ class VyseApp extends StatelessWidget {
               builder: (context, child) {
                 // the app's own colours follow the scheme in use: when it changes (a theme picked,
                 // light or dark, the system's colours), every page is drawn again once
-                if (VyseColors.use(Theme.of(context).colorScheme)) {
+                if (VyseColors.use(Theme.of(context).colorScheme) | _glassChanged()) {
                   WidgetsBinding.instance.addPostFrameCallback((_) => rebuildForTheme());
                 }
                 // (Windows: what the window shows while it's resized, before the picture catches up)

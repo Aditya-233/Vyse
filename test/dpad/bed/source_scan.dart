@@ -27,6 +27,10 @@ const _phases = <(String, int)>[
   ('lib/widgets/section_chrome.dart', 2),
   ('lib/widgets/media_rows.dart', 2),
   ('lib/widgets/ambient.dart', 2),
+  ('lib/widgets/cover_deck.dart', 2),
+  ('lib/widgets/browse_bar.dart', 2),
+  ('lib/widgets/liquid.dart', 2),
+  ('lib/widgets/liquid_notice.dart', 2),
   ('lib/screens/home/continue_watching.dart', 2),
   ('lib/screens/home/up_next.dart', 2), // (no controls: what Continue watching's Up next cards show)
   ('lib/widgets/hero_carousel.dart', 2),

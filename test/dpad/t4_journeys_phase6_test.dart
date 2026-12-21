@@ -29,9 +29,23 @@ void main() {
   testWidgets('Anime: starts on the order in use; the grid; a title and back; the filters and back', (t) async {
     await phase6Pages['Anime']!(t);
     await Bed.down(t);
-    expect(Bed.focused(), allOf(contains('_SortBar'), contains('Trending')), reason: 'the page starts on the order in use, not on the search button in its corner');
-    await Bed.right(t, times: 2);
+    expect(Bed.focused(), contains('PickMenu<AnimeSort>'), reason: 'the page starts on the order in use, not on the search button in its corner');
+    // its menu: opens on the order in use, OK on another closes it, and the menu says so
+    await Bed.ok(t);
+    expect(_inBox(), isTrue, reason: 'OK opens the menu');
+    expect(Bed.focused(), contains('Trending'));
+    await Bed.down(t, times: 2);
     expect(Bed.focused(), contains('Top rated'));
+    await Bed.ok(t);
+    await Bed.settle(t, rounds: 3);
+    expect(_inBox(), isFalse);
+    expect(Bed.focused(), contains('PickMenu<AnimeSort>'));
+    expect(find.text('Top rated'), findsOneWidget, reason: 'the menu says what is picked');
+    await Bed.ok(t);
+    await Bed.back(t);
+    expect(_inBox(), isFalse, reason: 'Back closes it with nothing changed');
+    expect(Bed.focused(), contains('PickMenu<AnimeSort>'));
+    expect(find.text('Top rated'), findsOneWidget);
     await Bed.down(t);
     expect(Bed.focused(), contains('AnimeCard'));
     await Bed.right(t, times: 3);
@@ -39,7 +53,7 @@ void main() {
     final card = Bed.focused();
     expect(Bed.focusInView(), isTrue);
     await Bed.up(t, times: 2);
-    expect(Bed.focused(), allOf(contains('_SortBar'), contains('Trending')), reason: 'coming up from the grid lands on the order in use, wherever you were above it');
+    expect(Bed.focused(), contains('PickMenu<AnimeSort>'), reason: 'coming up from the grid lands on the order in use, wherever you were above it');
 
     await Bed.down(t, times: 2);
     await Bed.ok(t);
@@ -51,6 +65,9 @@ void main() {
     expect(Bed.focused(), card.replaceFirst(RegExp(r"'.*'"), '').isEmpty ? card : contains('AnimeCard'), reason: 'R6: back on a card of the grid');
     expect(Bed.focusInView(), isTrue);
 
+    for (var i = 0; i < 4 && !Bed.focused().contains('BrowseBar'); i++) {
+      await Bed.up(t); // (the bar has scrolled out of sight)
+    }
     await pressOn(t, find.widgetWithText(Pressable, 'Filters'));
     expect(_inBox(), isTrue, reason: 'the filters open as a panel that takes focus');
     await Bed.down(t, times: 4);
@@ -67,21 +84,25 @@ void main() {
 
   testWidgets('Live TV: starts on the tab that is showing; tabs switch on OK; a channel’s page and back', (t) async {
     await phase6Pages['Live TV, Matches']!(t);
-    expect(Bed.focused(), allOf(contains('FilterChipPill'), contains('Matches')));
+    expect(Bed.focused(), allOf(contains('WordTabs'), contains('Matches')));
     await Bed.right(t);
     expect(Bed.focused(), contains('Channels'));
     await Bed.ok(t);
     await Bed.settle(t, rounds: 3);
     await Bed.down(t);
     expect(Bed.focused(), contains('VyseSearchField'), reason: 'the Channels tab: its search box is under the tabs');
-    await Bed.down(t);
+    for (var i = 0; i < 4 && !Bed.focused().contains('ChannelTile'); i++) {
+      await Bed.down(t); // (the kinds of channel, and your own groups, are between)
+    }
     expect(Bed.focused(), contains('ChannelTile'));
     await Bed.right(t, times: 2);
     await Bed.down(t);
     final tile = Bed.focused();
-    await Bed.up(t, times: 6);
-    expect(Bed.focused(), allOf(contains('FilterChipPill'), contains('Channels')), reason: 'coming up into the tabs lands on the tab that is showing');
-    await Bed.down(t, times: 3);
+    await Bed.up(t, times: 7);
+    expect(Bed.focused(), allOf(contains('WordTabs'), contains('Channels')), reason: 'coming up into the tabs lands on the tab that is showing');
+    for (var i = 0; i < 5 && !Bed.focused().contains('ChannelTile'); i++) {
+      await Bed.down(t);
+    }
     expect(Bed.focused(), contains('ChannelTile'));
     await Bed.right(t);
     await Bed.ok(t);

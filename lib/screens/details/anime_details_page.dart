@@ -488,7 +488,7 @@ class _AnimeMetaLine extends StatelessWidget {
         if (a.status.isNotEmpty)
           Container(
             padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
-            decoration: BoxDecoration(borderRadius: BorderRadius.circular(6), color: Look.fillHover),
+            decoration: Look.box(borderRadius: BorderRadius.circular(6), color: Look.fillHover),
             child: Text(
               animeStatuses[a.status] ?? a.status,
               style: TextStyle(fontSize: 10.5, fontWeight: FontWeight.w700, color: VyseColors.textSoft),
@@ -510,7 +510,7 @@ class _AnimeGenreChip extends StatelessWidget {
     builder: (context, hovered, _) => AnimatedContainer(
       duration: const Duration(milliseconds: 150),
       padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
-      decoration: BoxDecoration(borderRadius: BorderRadius.circular(Look.chip), color: Look.fillFor(hovered)),
+      decoration: Look.box(borderRadius: BorderRadius.circular(Look.chip), color: Look.fillFor(hovered)),
       child: Text(label, style: TextStyle(fontSize: 12.5, fontWeight: FontWeight.w600, color: hovered ? VyseColors.text : VyseColors.textDim)),
     ),
   );
@@ -668,7 +668,7 @@ class _CharacterTile extends StatelessWidget {
       builder: (context, hovered, pressed) => Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          AnimatedScale(
+          Squish(
             scale: pressed ? .95 : (hovered ? 1.03 : 1),
             duration: const Duration(milliseconds: 220),
             curve: Curves.easeOutCubic,
@@ -742,7 +742,7 @@ class _AudioToggle extends StatelessWidget {
           height: 28,
           padding: const EdgeInsets.symmetric(horizontal: 13),
           alignment: Alignment.center,
-          decoration: BoxDecoration(
+          decoration: Look.box(
             borderRadius: BorderRadius.circular(5),
             color: on ? Colors.white : VyseColors.ink.withValues(alpha: hovered ? .08 : 0),
           ),
@@ -757,7 +757,7 @@ class _AudioToggle extends StatelessWidget {
         child: Container(
           height: 38,
           padding: const EdgeInsets.all(4),
-          decoration: BoxDecoration(
+          decoration: Look.box(
             borderRadius: BorderRadius.circular(8),
             color: VyseColors.ink.withValues(alpha: .06),
           ),

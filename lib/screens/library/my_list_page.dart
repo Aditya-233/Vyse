@@ -20,6 +20,7 @@ import '../../data/trackers/tracker_hub.dart';
 import '../player/player_page.dart';
 import '../../core/look.dart';
 import '../../widgets/ambient.dart';
+import '../../widgets/liquid.dart';
 
 enum _Filter {
   all('All'),
@@ -409,13 +410,13 @@ class _PickButton extends StatelessWidget {
   Widget build(BuildContext context) => Pressable(
     tooltip: 'Pick something from your list',
     onTap: onTap,
-    builder: (context, hovered, pressed) => AnimatedScale(
+    builder: (context, hovered, pressed) => Squish(
       scale: pressed ? .95 : (hovered ? 1.03 : 1),
       duration: const Duration(milliseconds: 140),
       child: AnimatedContainer(
         duration: const Duration(milliseconds: 160),
         padding: EdgeInsets.symmetric(horizontal: compact ? 12 : 16, vertical: compact ? 9 : 11),
-        decoration: BoxDecoration(
+        decoration: Look.box(
           borderRadius: BorderRadius.circular(30),
           color: hovered ? Colors.white : VyseColors.ink.withValues(alpha: .92),
         ),
@@ -537,7 +538,7 @@ class _Chip extends StatelessWidget {
     builder: (context, hovered, _) => AnimatedContainer(
       duration: const Duration(milliseconds: 160),
       padding: const EdgeInsets.symmetric(horizontal: 13, vertical: 8),
-      decoration: BoxDecoration(
+      decoration: Look.box(
         borderRadius: BorderRadius.circular(26),
         color: selected ? Look.fillStrong : Look.fillFor(hovered),
       ),
@@ -564,7 +565,7 @@ class _RoundTool extends StatelessWidget {
       duration: const Duration(milliseconds: 150),
       width: 40,
       height: 40,
-      decoration: BoxDecoration(
+      decoration: Look.box(
         shape: BoxShape.circle,
         color: VyseColors.ink.withValues(alpha: hovered ? .12 : .06),
       ),
@@ -582,7 +583,7 @@ class _ViewToggle extends StatelessWidget {
   Widget build(BuildContext context) => Container(
     height: 40,
     padding: const EdgeInsets.all(3),
-    decoration: BoxDecoration(color: VyseColors.ink.withValues(alpha: .06), borderRadius: BorderRadius.circular(26)),
+    decoration: Look.box(color: VyseColors.ink.withValues(alpha: .06), borderRadius: BorderRadius.circular(26)),
     child: Row(mainAxisSize: MainAxisSize.min, children: [
       for (final (g, icon, tip) in const [(true, Icons.grid_view_rounded, 'Posters'), (false, Icons.view_agenda_outlined, 'Rows')])
         Pressable(
@@ -591,7 +592,7 @@ class _ViewToggle extends StatelessWidget {
           builder: (context, hovered, _) => AnimatedContainer(
             duration: const Duration(milliseconds: 160),
             width: 36,
-            decoration: BoxDecoration(
+            decoration: Look.box(
               borderRadius: BorderRadius.circular(22),
               color: grid == g ? VyseColors.ink.withValues(alpha: .16) : Colors.transparent,
             ),
@@ -640,7 +641,7 @@ class _SortMenu extends StatelessWidget {
         duration: const Duration(milliseconds: 150),
         height: 40,
         padding: EdgeInsets.symmetric(horizontal: compact ? 11 : 14),
-        decoration: BoxDecoration(borderRadius: BorderRadius.circular(26), color: VyseColors.ink.withValues(alpha: hovered ? .12 : .06)),
+        decoration: Look.box(borderRadius: BorderRadius.circular(26), color: VyseColors.ink.withValues(alpha: hovered ? .12 : .06)),
         child: Row(mainAxisSize: MainAxisSize.min, children: [
           Icon(sort.icon, size: 17),
           if (!compact) ...[
@@ -667,7 +668,7 @@ class _SelectBar extends StatelessWidget {
   Widget build(BuildContext context) => Container(
     height: 52,
     padding: const EdgeInsets.symmetric(horizontal: 8),
-    decoration: BoxDecoration(
+    decoration: Look.box(
       borderRadius: BorderRadius.circular(26),
       color: Look.fill,
     ),
@@ -805,7 +806,7 @@ class _PosterTile extends StatelessWidget {
   }
 
   Widget _poster(Media m, WatchEntry? p, bool hovered, bool pressed) => Builder(
-        builder: (context) => AnimatedScale(
+        builder: (context) => Squish(
           scale: pressed ? .97 : (selecting && !selected ? .96 : 1),
           duration: const Duration(milliseconds: 150),
           child: AnimatedContainer(
@@ -883,7 +884,7 @@ class _TileAction extends StatelessWidget {
   Widget build(BuildContext context) => Pressable(
     tooltip: tooltip,
     onTap: onTap,
-    builder: (context, hovered, pressed) => AnimatedScale(
+    builder: (context, hovered, pressed) => Squish(
       scale: pressed ? .9 : (hovered ? 1.08 : 1),
       duration: const Duration(milliseconds: 120),
       child: Container(
@@ -931,13 +932,13 @@ class _RowTile extends StatelessWidget {
       onLongPress: onLongPress,
       child: Pressable(
         onTap: onTap,
-        builder: (context, hovered, pressed) => AnimatedScale(
+        builder: (context, hovered, pressed) => Squish(
           scale: pressed ? .985 : 1,
           duration: const Duration(milliseconds: 120),
           child: AnimatedContainer(
             duration: const Duration(milliseconds: 170),
             padding: const EdgeInsets.all(8),
-            decoration: BoxDecoration(
+            decoration: Look.box(
               borderRadius: BorderRadius.circular(18),
               color: selected ? VyseColors.accent.withValues(alpha: .1) : VyseColors.ink.withValues(alpha: hovered ? .07 : .035),
             ),
@@ -1205,13 +1206,13 @@ class _DialogButton extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Pressable(
     onTap: onTap,
-    builder: (context, hovered, pressed) => AnimatedScale(
+    builder: (context, hovered, pressed) => Squish(
       scale: pressed ? .95 : 1,
       duration: const Duration(milliseconds: 120),
       child: AnimatedContainer(
         duration: const Duration(milliseconds: 150),
         padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
-        decoration: BoxDecoration(
+        decoration: Look.box(
           borderRadius: BorderRadius.circular(28),
           color: primary ? (hovered ? Colors.white : VyseColors.ink.withValues(alpha: .92)) : VyseColors.ink.withValues(alpha: hovered ? .14 : .08),
         ),

@@ -9,8 +9,9 @@ import '../../core/theme.dart';
 import '../../data/anime/anilist.dart';
 import '../../data/app_settings.dart';
 import '../../dpad/dpad_root.dart' show backBindings;
-import '../../dpad/dpad_traversal.dart';
+import '../../widgets/browse_bar.dart';
 import '../../widgets/common.dart';
+import '../../widgets/cover_deck.dart';
 import '../../widgets/voice_search.dart';
 import '../../widgets/media_rows.dart';
 import '../../widgets/page_scrollbar.dart';
@@ -18,6 +19,7 @@ import '../../widgets/section_chrome.dart' show NetImage, GenreChip, GenreLegend
 import '../details/details_page.dart' show openAnime, animeColor, airsIn;
 import '../../core/look.dart';
 import '../../widgets/ambient.dart';
+import '../../widgets/liquid.dart';
 
 /// The Anime tab: AniList's catalogue with search and every filter AniList's own browse page has.
 class AnimePage extends StatefulWidget {
@@ -207,7 +209,7 @@ class _AnimePageState extends State<AnimePage> {
         valueListenable: _changed,
         builder: (context, _, _) => Pressable(
           onTap: close,
-          builder: (context, hovered, pressed) => AnimatedScale(
+          builder: (context, hovered, pressed) => Squish(
             scale: pressed ? .97 : 1,
             duration: const Duration(milliseconds: 120),
             child: Container(
@@ -240,7 +242,7 @@ class _AnimePageState extends State<AnimePage> {
           color: VyseColors.surface,
           child: Container(
             width: 420,
-            decoration: BoxDecoration(color: Look.fill),
+            decoration: Look.box(color: Look.fill),
             child: Column(children: [
               Padding(
                 padding: EdgeInsets.fromLTRB(24, Layout.topChrome(context) + 8, 12, 4),
@@ -274,7 +276,7 @@ class _AnimePageState extends State<AnimePage> {
   }
 
   void _openFilterSheet() {
-    showModalBottomSheet<void>(
+    showVyseSheet<void>(
       context: context,
       useRootNavigator: true, // over the navbar: inside the section the bar covers its Show button
       isScrollControlled: true,
@@ -311,6 +313,13 @@ class _AnimePageState extends State<AnimePage> {
     );
   }
 
+  /// The page opens with its deck (widgets/cover_deck.dart) unless something is searched for.
+  bool get _deckOn => _q.search.trim().isEmpty && _error == null && (_items.length >= _deckFrom || (_items.isEmpty && _loading));
+  static const _deckFrom = 16;
+  late final _genres = AniList.genres();
+
+  static final _tags = RegExp(r'<[^>]*>');
+
   @override
   Widget build(BuildContext context) {
     final phone = Layout.isPhone(context);
@@ -326,7 +335,7 @@ class _AnimePageState extends State<AnimePage> {
 
     return ColoredBox(
       color: Ambient.base(context),
-      child: LitBy(art: _items.firstOrNull?.banner ?? _items.firstOrNull?.cover, child: PageScrollbar(
+      child: LitBy(art: _deckOn ? null : _items.firstOrNull?.banner ?? _items.firstOrNull?.cover, child: PageScrollbar(
         controller: _scroll,
         child: CustomScrollView(controller: _scroll, slivers: [
           SliverPadding(
@@ -372,17 +381,66 @@ class _AnimePageState extends State<AnimePage> {
                         ),
                 ),
                 const SizedBox(height: 18),
-                Row(children: [
-                  Expanded(
-                    child: _SortBar(
-                      sort: _q.sort,
-                      searching: _q.search.trim().isNotEmpty,
-                      onChanged: (s) => _apply(_q.copyWith(sort: s)),
-                    ),
+                if (_deckOn) ...[
+                  CoverDeck(
+                    items: [
+                      for (final (i, a) in _items.take(_items.length >= _deckFrom ? CoverDeck.most : 0).indexed)
+                        DeckItem(
+                          id: '${a.id}',
+                          title: a.media.title,
+                          cover: a.cover,
+                          art: a.banner ?? a.cover,
+                          kicker: '${_q.sort.label}  ·  ${i + 1}',
+                          meta: [
+                            animeFormats[a.format] ?? a.format,
+                            if (a.year != null) '${a.year}',
+                            if (a.episodes != null) '${a.episodes} episode${a.episodes == 1 ? '' : 's'}',
+                            if (a.score != null) '${a.score}%',
+                          ].where((s) => s.isNotEmpty).join('  ·  '),
+                          about: a.description.replaceAll(_tags, ' ').replaceAll(RegExp(r'\s+'), ' ').trim(),
+                          action: 'See it',
+                          icon: Icons.arrow_forward_rounded,
+                          onOpen: () => openAnime(context, a),
+                        ),
+                    ],
                   ),
-                  const SizedBox(width: 10),
-                  _FiltersButton(count: _q.activeFilters, onTap: ff == FormFactor.desktop ? _openFilterDrawer : _openFilterSheet),
-                ]),
+                  SizedBox(height: phone ? 24 : 30),
+                ],
+                BrowseBar(
+                  menus: [
+                    FutureBuilder<List<String>>(
+                      future: _genres,
+                      builder: (context, snap) {
+                        final picked = {..._q.genres, ..._q.genresAnd, ..._q.genresNot};
+                        return PickMenu<String>(
+                          name: 'Genre',
+                          resting: '',
+                          options: [
+                            (value: '', label: 'Any genre', note: null),
+                            for (final g in snap.data ?? const <String>[]) if (!adultGenres.contains(g)) (value: g, label: g, note: null),
+                          ],
+                          selected: picked.length == 1 ? picked.first : '',
+                          label: picked.length > 1 ? '${picked.length} picked' : (picked.isEmpty ? null : (_q.genresNot.isNotEmpty ? 'Not ${picked.first}' : picked.first)),
+                          onPick: (g) => _apply(_q.copyWith(genres: g.isEmpty ? const {} : {g}, genresAnd: const {}, genresNot: const {})),
+                        );
+                      },
+                    ),
+                    // the page starts on the order in use
+                    PickMenu<AnimeSort>(
+                      name: 'Sort',
+                      start: true,
+                      options: [
+                        for (final s in AnimeSort.values)
+                          (value: s, label: _q.search.trim().isNotEmpty && s == AnimeSort.trending ? 'Best match' : s.label, note: null),
+                      ],
+                      selected: _q.sort,
+                      onPick: (s) => _apply(_q.copyWith(sort: s)),
+                    ),
+                  ],
+                  trailing: [
+                    FiltersButton(key: const ValueKey('filters'), count: _q.activeFilters, onTap: ff == FormFactor.desktop ? _openFilterDrawer : _openFilterSheet),
+                  ],
+                ),
                 _ActiveFilters(query: _q, onChanged: _apply),
                 const SizedBox(height: 16),
                 AnimatedOpacity(
@@ -455,6 +513,8 @@ class _AnimePageState extends State<AnimePage> {
               ),
       );
     }
+    // (the first of them are in the deck)
+    final from = _deckOn ? CoverDeck.most : 0;
     return SliverAnimatedOpacity(
       opacity: _reloading ? .35 : 1,
       duration: const Duration(milliseconds: 220),
@@ -462,7 +522,7 @@ class _AnimePageState extends State<AnimePage> {
         gridDelegate: delegate,
         delegate: SliverChildBuilderDelegate(
           (_, i) {
-            final a = _items[i];
+            final a = _items[from + i];
             return FadeSlideIn(
               key: ValueKey('$_generation/${a.id}'),
               delay: Duration(milliseconds: 22 * (i % 20)),
@@ -470,7 +530,7 @@ class _AnimePageState extends State<AnimePage> {
               child: AnimeCard(anime: a, heroTag: 'anime/${a.id}', named: named),
             );
           },
-          childCount: _items.length,
+          childCount: _items.length - from,
         ),
       ),
     );
@@ -501,14 +561,14 @@ class _RoundButton extends StatelessWidget {
   Widget build(BuildContext context) => Pressable(
         tooltip: tooltip,
         onTap: onTap,
-        builder: (context, hovered, pressed) => AnimatedScale(
+        builder: (context, hovered, pressed) => Squish(
           scale: pressed ? .92 : 1,
           duration: const Duration(milliseconds: 120),
           child: AnimatedContainer(
             duration: const Duration(milliseconds: 160),
             width: 42,
             height: 42,
-            decoration: BoxDecoration(
+            decoration: Look.box(
               shape: BoxShape.circle,
               color: active ? VyseColors.accent.withValues(alpha: .22) : VyseColors.ink.withValues(alpha: hovered ? .14 : .07),
             ),
@@ -700,7 +760,7 @@ class _BackLink extends StatelessWidget {
         builder: (context, hovered, _) => AnimatedContainer(
           duration: const Duration(milliseconds: 150),
           padding: const EdgeInsets.fromLTRB(6, 5, 12, 5),
-          decoration: BoxDecoration(
+          decoration: Look.box(
             borderRadius: BorderRadius.circular(12),
             color: hovered ? VyseColors.ink.withValues(alpha: .1) : Colors.transparent,
           ),
@@ -739,101 +799,6 @@ class _Message extends StatelessWidget {
 
 // ───────────────────────── Sort + active filters ─────────────────────────
 
-class _SortBar extends StatelessWidget {
-  const _SortBar({required this.sort, required this.searching, required this.onChanged});
-  final AnimeSort sort;
-  final bool searching; // "Trending" orders by best match while there's a search
-  final ValueChanged<AnimeSort> onChanged;
-
-  @override
-  Widget build(BuildContext context) => Align(
-        alignment: Alignment.centerLeft,
-        child: SingleChildScrollView(
-          scrollDirection: Axis.horizontal,
-          child: Container(
-            padding: const EdgeInsets.all(4),
-            decoration: BoxDecoration(
-              color: VyseColors.ink.withValues(alpha: .05),
-              borderRadius: BorderRadius.circular(16),
-            ),
-            // one row to a D-pad: the page starts on the order in use, and coming up from the
-            // grid lands on it
-            child: DpadRail(child: Row(mainAxisSize: MainAxisSize.min, children: [
-              for (final s in AnimeSort.values)
-                Pressable(
-                  onTap: () => onChanged(s),
-                  autofocusFallback: s == sort,
-                  builder: (context, hovered, pressed) {
-                    final on = s == sort;
-                    return AnimatedContainer(
-                      duration: const Duration(milliseconds: 220),
-                      curve: Curves.easeOutCubic,
-                      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
-                      decoration: BoxDecoration(
-                        borderRadius: BorderRadius.circular(13),
-                        color: on ? Look.fillStrong : VyseColors.ink.withValues(alpha: hovered ? .05 : 0),
-                      ),
-                      child: Row(mainAxisSize: MainAxisSize.min, children: [
-                        AnimatedContainer(
-                          duration: const Duration(milliseconds: 220),
-                          width: on ? 6 : 0,
-                          height: 6,
-                          margin: EdgeInsets.only(right: on ? 7 : 0),
-                          decoration: BoxDecoration(color: VyseColors.accent, shape: BoxShape.circle),
-                        ),
-                        Text(
-                          searching && s == AnimeSort.trending ? 'Best match' : s.label,
-                          style: TextStyle(
-                            fontSize: 13,
-                            fontWeight: on ? FontWeight.w700 : FontWeight.w600,
-                            color: on || hovered ? VyseColors.text : VyseColors.textDim,
-                          ),
-                        ),
-                      ]),
-                    );
-                  },
-                ),
-            ])),
-          ),
-        ),
-      );
-}
-
-class _FiltersButton extends StatelessWidget {
-  const _FiltersButton({required this.count, required this.onTap});
-  final int count;
-  final VoidCallback onTap;
-
-  @override
-  Widget build(BuildContext context) => Pressable(
-        onTap: onTap,
-        builder: (context, hovered, pressed) => AnimatedScale(
-          scale: pressed ? .94 : 1,
-          duration: const Duration(milliseconds: 120),
-          child: AnimatedContainer(
-            duration: const Duration(milliseconds: 180),
-            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
-            decoration: BoxDecoration(
-              borderRadius: BorderRadius.circular(26),
-              color: VyseColors.ink.withValues(alpha: hovered ? .14 : .07),
-            ),
-            child: Row(mainAxisSize: MainAxisSize.min, children: [
-              const Icon(Icons.tune_rounded, size: 16),
-              const SizedBox(width: 6),
-              const Text('Filters', style: TextStyle(fontSize: 13, fontWeight: FontWeight.w600)),
-              if (count > 0)
-                Container(
-                  margin: const EdgeInsets.only(left: 6),
-                  padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 1),
-                  decoration: BoxDecoration(color: VyseColors.accent, borderRadius: BorderRadius.circular(14)),
-                  child: Text('$count', style: TextStyle(fontSize: 11, fontWeight: FontWeight.w800, color: VyseColors.onAccent)),
-                ),
-            ]),
-          ),
-        ),
-      );
-}
-
 String _range(int? lo, int? hi, String unit) =>
     lo != null && hi != null ? '$lo–$hi$unit' : (lo != null ? '$lo+$unit' : 'up to $hi$unit');
 
@@ -849,7 +814,9 @@ class _ActiveFilters extends StatelessWidget {
     Set<String> minus(Set<String> s, String x) => {...s}..remove(x);
     // (a genre's pill wears its chip's colour and mark: any of, must have, not)
     final genrePills = <(String, AnimeQuery, GenreMode)>[
-      for (final g in q.genres) (g, q.withGenre(g, GenreMode.off), GenreMode.or),
+      // (one genre on its own is already what the Genre menu says)
+      if (q.genres.length > 1 || q.genresAnd.isNotEmpty || q.genresNot.isNotEmpty)
+        for (final g in q.genres) (g, q.withGenre(g, GenreMode.off), GenreMode.or),
       for (final g in q.genresAnd) ('Must have $g', q.withGenre(g, GenreMode.off), GenreMode.and),
       for (final g in q.genresNot) ('Not $g', q.withGenre(g, GenreMode.off), GenreMode.not),
     ];
@@ -951,9 +918,9 @@ class _AnimeFiltersState extends State<_AnimeFilters> {
 
   /// Asks once that you're 18 or older, then lets adult titles in.
   Future<void> _allowAdult() async {
-    final ok = await showDialog<bool>(
+    final ok = await showVyseDialog<bool>(
       context: context,
-      builder: (ctx) => AlertDialog(
+      builder: (ctx) => VyseAlertDialog(
         backgroundColor: VyseColors.surfaceHi,
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(30)),
         title: const Text('Adult anime (18+)', style: TextStyle(fontSize: 18, fontWeight: FontWeight.w800)),
@@ -1136,7 +1103,7 @@ class _AnimeFiltersState extends State<_AnimeFilters> {
             Text('Self-published, unlicensed works', style: TextStyle(fontSize: 11.5, color: VyseColors.textFaint)),
           ]),
         ),
-        Switch(value: q.doujin, activeThumbColor: VyseColors.accent, onChanged: (v) => _set(q.copyWith(doujin: v))),
+        VyseSwitch(value: q.doujin, activeThumbColor: VyseColors.accent, onChanged: (v) => _set(q.copyWith(doujin: v))),
       ]),
       const _Label('Adult content (18+)'),
       if (!_adult)
@@ -1148,7 +1115,7 @@ class _AnimeFiltersState extends State<_AnimeFilters> {
               Text('Hentai and other titles AniList marks 18+', style: TextStyle(fontSize: 11.5, color: VyseColors.textFaint)),
             ]),
           ),
-          Switch(value: false, activeThumbColor: VyseColors.accent, onChanged: (_) => _allowAdult()),
+          VyseSwitch(value: false, activeThumbColor: VyseColors.accent, onChanged: (_) => _allowAdult()),
         ])
       else ...[
         Wrap(spacing: 6, runSpacing: 6, children: [
@@ -1225,14 +1192,14 @@ class _TriChip extends StatelessWidget {
   Widget build(BuildContext context) => Pressable(
         tooltip: tooltip == null || tooltip!.isEmpty ? null : tooltip,
         onTap: onTap,
-        builder: (context, hovered, pressed) => AnimatedScale(
+        builder: (context, hovered, pressed) => Squish(
           scale: pressed ? .93 : 1,
           duration: const Duration(milliseconds: 120),
           child: AnimatedContainer(
             duration: const Duration(milliseconds: 200),
             curve: Curves.easeOutCubic,
             padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
-            decoration: BoxDecoration(
+            decoration: Look.box(
               borderRadius: BorderRadius.circular(12),
               color: switch (state) {
                 1 => Colors.white,
@@ -1270,7 +1237,7 @@ class _YearPick extends StatelessWidget {
   final ValueChanged<int?> onPicked;
 
   @override
-  Widget build(BuildContext context) => PopupMenuButton<int>(
+  Widget build(BuildContext context) => VyseMenuButton<int>(
         tooltip: '',
         color: VyseColors.surfaceHi,
         constraints: const BoxConstraints(maxHeight: 320, minWidth: 140),
@@ -1283,7 +1250,7 @@ class _YearPick extends StatelessWidget {
         child: Container(
           height: 36,
           padding: const EdgeInsets.symmetric(horizontal: 10),
-          decoration: BoxDecoration(
+          decoration: Look.box(
             borderRadius: BorderRadius.circular(12),
             color: active ? Look.fillStrong : Look.fill,
           ),
@@ -1329,7 +1296,7 @@ class _PercentState extends State<_Percent> {
           overlayColor: VyseColors.accent.withValues(alpha: .15),
           trackHeight: 3,
         ),
-        child: Slider(
+        child: VyseSlider(
           value: v,
           max: 100,
           divisions: 20,

@@ -70,6 +70,9 @@ class AppSettings {
   static final themeStyle = Setting<String>('look.style', 'glow');
   static bool get solidStyle => themeStyle.value == 'solid';
 
+  /// Liquid Glass over whichever style is picked (core/liquid.dart). Never drawn on a TV.
+  static final liquidGlass = Setting<bool>('look.liquid', false);
+
   /// A phone's navbar: 'slide' (every section in a bar that slides sideways) or 'more' (the
   /// first few, and the rest behind More).
   static final phoneNav = Setting<String>('look.phoneNav', 'slide');
@@ -199,6 +202,12 @@ class AppSettings {
   /// film or an episode starts (Settings > Appearance > Player).
   static final contentWarning = Setting<bool>('look.contentWarning', true);
 
+  /// The player's layout on phones and computers: 'stage' (VyseTV's: what is playing along the
+  /// top, tools in words) or 'classic' (all of it along the bottom, tools as icons). Both do the
+  /// same things. A TV has a layout of its own for its remote.
+  static final playerLook = Setting<String>('look.player', 'stage');
+  static bool get playerStage => playerLook.value != 'classic';
+
   /// Streaming mode off: the source each title was last played from (data/sources/last_source.dart),
   /// on this device only.
   static final lastSources = Setting<String>('device.lastSources', '{}');
@@ -233,6 +242,11 @@ class AppSettings {
   static final traktScrobble = Setting<bool>('trackers.trakt', true);
   static final traktList = Setting<bool>('trackers.trakt.list', true);
   static final traktHistory = Setting<bool>('trackers.trakt.history', false);
+  // WeTrakr: the same three (My List as its planning list; History removals clear that title's
+  // watch history there)
+  static final wetrakrScrobble = Setting<bool>('trackers.wetrakr', true);
+  static final wetrakrList = Setting<bool>('trackers.wetrakr.list', true);
+  static final wetrakrHistory = Setting<bool>('trackers.wetrakr.history', false);
 
   // Subtitles
   static final subtitleLanguage = Setting<String>('subs.lang', 'English');
@@ -392,10 +406,10 @@ class AppSettings {
   static final usageCount = Setting<bool>('device.usageCount', true);
 
   static List<Setting<Object?>> get _all => [
-        displayName, avatarUrl, avatarLabel, themeId, themeMode, themeStyle, phoneNav, uiScale, navOrder, navOff,
-        homeCards, homeCardSize, homeHero, homeCategories, homeLogos, homeNames, homeAddonRows, homePluginRows, franchise, unreleased,
+        displayName, avatarUrl, avatarLabel, themeId, themeMode, themeStyle, liquidGlass, phoneNav, uiScale, navOrder, navOff,
+        homeCards, homeCardSize, homeHero, homeCategories, homeLogos, homeNames, homeAddonRows, homePluginRows, franchise, unreleased, playerLook,
         addons, userSourcesOnly, showAdultHomeCatalogs, streamingMode, autoNext, autoplayBest, autoplayOrder, autoplayRest, hideCamStreams, autoSourceSwap, reportedBadStreams, autoSubtitles, avoidSoftwareAv1, seekSeconds, skipButtonsOff, p2pStreaming, sourceOrder, sourcesOff, sourcesAllAtOnce, trackAniList, trackAniListManga, trackRewatches, simklScrobble, simklList, simklHistory,
-        traktScrobble, traktList, traktHistory,
+        traktScrobble, traktList, traktHistory, wetrakrScrobble, wetrakrList, wetrakrHistory,
         subtitleLanguage, autoSyncSubtitles, subtitleSyncAi, subtitleSyncMemory, subtitleSize, subtitleColor,
         subtitleBackground, subtitleFont, subtitleBold, subtitleItalic, subtitleBackColor, subtitleOutline, subtitleOutlineColor,
         subtitleShadow, subtitleShadowColor, subtitleBlur, subtitleSpacing, subtitleTop, subtitleLift, subtitleOnPicture, subtitleAss,

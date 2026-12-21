@@ -4,15 +4,16 @@ import '../../core/theme.dart';
 import '../../data/app_settings.dart';
 import '../../data/party/rooms.dart';
 import '../../data/party/watch_party.dart';
+import '../liquid.dart';
 
 /// Before a torrent source plays with P2P streaming off: says what it means and asks.
 /// Allow turns P2P streaming on (it can be turned off again in the Playback settings).
 /// [who]: the room's host asking everyone, in a watch party.
 Future<bool> allowP2p(BuildContext context, {String? who}) async {
   if (AppSettings.p2pStreaming.value) return true;
-  final ok = await showDialog<bool>(
+  final ok = await showVyseDialog<bool>(
     context: context,
-    builder: (ctx) => AlertDialog(
+    builder: (ctx) => VyseAlertDialog(
       backgroundColor: VyseColors.surfaceHi,
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(30)),
       title: const Text('Allow P2P streaming?', style: TextStyle(fontSize: 18, fontWeight: FontWeight.w800)),
@@ -51,7 +52,7 @@ Future<bool> allowP2pTogether(BuildContext context) async {
     return false;
   }
   if (!context.mounted) return false;
-  final ok = await showDialog<bool>(
+  final ok = await showVyseDialog<bool>(
     context: context,
     barrierDismissible: false,
     builder: (ctx) => _Waiting(others: others),
@@ -92,7 +93,7 @@ class _WaitingState extends State<_Waiting> {
     listenable: _all,
     builder: (context, _) {
       final r = WatchParty.p2pReplies.value;
-      return AlertDialog(
+      return VyseAlertDialog(
         backgroundColor: VyseColors.surfaceHi,
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(30)),
         title: const Text('Waiting for everyone', style: TextStyle(fontSize: 18, fontWeight: FontWeight.w800)),

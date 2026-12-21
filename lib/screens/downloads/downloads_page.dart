@@ -24,6 +24,8 @@ import '../manga/manga_reader_page.dart' show openReader;
 import '../music/music_detail_pages.dart' show openMusicPlayer;
 import '../search/open_link.dart';
 import '../../widgets/ambient.dart';
+import '../../widgets/liquid.dart';
+import '../../core/look.dart';
 
 /// Downloads: what you saved from the player's More menu, and manga from a series' Download
 /// (one card a series, opening its chapters). What's still coming shows how far it is; what's
@@ -110,10 +112,10 @@ class _DownloadsPageState extends State<DownloadsPage> {
       }
     } catch (_) {}
     if (ok || !mounted) return;
-    await showDialog<void>(
+    await showVyseDialog<void>(
       context: context,
       useRootNavigator: true,
-      builder: (ctx) => AlertDialog(
+      builder: (ctx) => VyseAlertDialog(
         backgroundColor: VyseColors.surfaceHi,
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(30)),
         title: const Text('Where it is', style: TextStyle(fontSize: 18, fontWeight: FontWeight.w800)),
@@ -135,10 +137,10 @@ class _DownloadsPageState extends State<DownloadsPage> {
   /// Deletes a series' downloaded chapters, after asking.
   Future<void> _removeSeries(List<DownloadItem> chapters) async {
     final title = seriesOf(chapters.first).title;
-    final ok = await showDialog<bool>(
+    final ok = await showVyseDialog<bool>(
       context: context,
       useRootNavigator: true,
-      builder: (ctx) => AlertDialog(
+      builder: (ctx) => VyseAlertDialog(
         backgroundColor: VyseColors.surfaceHi,
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(30)),
         title: const Text('Delete these chapters?', style: TextStyle(fontSize: 18, fontWeight: FontWeight.w800)),
@@ -164,10 +166,10 @@ class _DownloadsPageState extends State<DownloadsPage> {
 
   Future<void> _remove(DownloadItem d) async {
     final done = d.state == DownloadState.done;
-    final ok = await showDialog<bool>(
+    final ok = await showVyseDialog<bool>(
       context: context,
       useRootNavigator: true,
-      builder: (ctx) => AlertDialog(
+      builder: (ctx) => VyseAlertDialog(
         backgroundColor: VyseColors.surfaceHi,
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(30)),
         title: Text(done ? 'Delete this download?' : 'Stop and remove this download?', style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w800)),
@@ -489,14 +491,14 @@ class _Action extends StatelessWidget {
     autofocus: start,
     builder: (context, hovered, pressed) {
       final fg = primary ? Colors.black : (danger && hovered ? const Color(0xFFFF8A8C) : VyseColors.text);
-      return AnimatedScale(
+      return Squish(
         scale: pressed ? .96 : 1,
         duration: const Duration(milliseconds: 120),
         child: AnimatedContainer(
           duration: const Duration(milliseconds: 150),
           height: 38,
           padding: EdgeInsets.symmetric(horizontal: label == null ? 10 : 14),
-          decoration: BoxDecoration(
+          decoration: Look.box(
             borderRadius: BorderRadius.circular(15),
             color: primary
                 ? (hovered ? Colors.white : const Color(0xFFF1F1F5))

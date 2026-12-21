@@ -12,6 +12,7 @@ import '../../widgets/section_chrome.dart';
 import 'music_detail_pages.dart' show playTracks;
 import 'music_pages.dart';
 import 'music_ui.dart';
+import '../../widgets/liquid.dart';
 
 /// Music's search when what was typed or pasted is a YouTube or YouTube Music playlist (its link,
 /// or its id on its own): the playlist instead of results. Its cover, name, owner and songs,
@@ -90,7 +91,7 @@ class _PlaylistImportViewState extends State<PlaylistImportView> {
     // a song listed twice is kept once, as in every playlist of yours
     final seen = <String>{};
     final tracks = [for (final t in _tracks) if (seen.add(t.id)) t];
-    final answer = await showDialog<(String, bool)>(
+    final answer = await showVyseDialog<(String, bool)>(
       context: context,
       builder: (_) => _SaveDialog(name: mine.firstOrNull?.name ?? (p.title.isEmpty ? 'Playlist' : p.title), songs: tracks.length, parts: MusicLibrary.fitRows(tracks).length, before: mine),
     );
@@ -284,7 +285,7 @@ class _SaveDialogState extends State<_SaveDialog> {
     final had = widget.before.fold<int>(0, (s, p) => s + p.tracks.length);
     final name = _name.text.trim().isEmpty ? widget.name : _name.text.trim();
     final border = OutlineInputBorder(borderRadius: BorderRadius.circular(16), borderSide: BorderSide(color: VyseColors.stroke));
-    return AlertDialog(
+    return VyseAlertDialog(
       backgroundColor: const Color(0xFF101118),
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(30)),
       title: Text(_update ? 'Update your copy' : 'Save to my playlists', style: const TextStyle(fontWeight: FontWeight.w800)),
@@ -332,7 +333,7 @@ class _SaveDialogState extends State<_SaveDialog> {
                     Text(_public ? 'Shows on your Party profile' : 'Only you see it', style: TextStyle(fontSize: 12, color: VyseColors.textDim)),
                   ]),
                 ),
-                Switch(value: _public, activeThumbColor: accentOf(context), onChanged: (v) => setState(() => _public = v)),
+                VyseSwitch(value: _public, activeThumbColor: accentOf(context), onChanged: (v) => setState(() => _public = v)),
               ]),
             ),
           ],

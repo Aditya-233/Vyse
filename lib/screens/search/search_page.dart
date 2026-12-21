@@ -34,6 +34,7 @@ import 'open_link.dart';
 import '../home/addon_home.dart' show AddonGenreGrid, AddonHome, NoMetadata, afterBuild;
 import '../player/player_page.dart';
 import '../../widgets/ambient.dart';
+import '../../widgets/liquid.dart';
 
 /// Search: a glowing bar up top, then sliders. Before typing you get recents, suggestions,
 /// trending and genres; while typing, a Top result spotlight plus Movies / TV / People rows.
@@ -252,7 +253,7 @@ class _BackLink extends StatelessWidget {
     builder: (context, hovered, _) => AnimatedContainer(
       duration: const Duration(milliseconds: 150),
       padding: const EdgeInsets.fromLTRB(6, 5, 12, 5),
-      decoration: BoxDecoration(borderRadius: BorderRadius.circular(12), color: hovered ? Colors.white.withValues(alpha: .1) : Colors.transparent),
+      decoration: Look.box(borderRadius: BorderRadius.circular(12), color: hovered ? Colors.white.withValues(alpha: .1) : Colors.transparent),
       child: Row(mainAxisSize: MainAxisSize.min, children: [
         Icon(Icons.chevron_left_rounded, size: 20, color: hovered ? VyseColors.text : VyseColors.textDim),
         Text('Back', style: TextStyle(fontSize: 13, fontWeight: FontWeight.w600, color: hovered ? VyseColors.text : VyseColors.textDim)),
@@ -515,7 +516,7 @@ class _SearchBarState extends State<_SearchBar> {
           curve: Curves.easeOutCubic,
           height: phone ? 56 : 68,
           padding: const EdgeInsets.symmetric(horizontal: 22),
-          decoration: BoxDecoration(
+          decoration: Look.box(
             borderRadius: BorderRadius.circular(phone ? 20 : 24),
             color: VyseColors.ink.withValues(alpha: _focused ? .17 : (_hovered ? .12 : .09)),
           ),
@@ -576,7 +577,7 @@ class _SearchBarState extends State<_SearchBar> {
                   duration: const Duration(milliseconds: 140),
                   width: 28,
                   height: 28,
-                  decoration: BoxDecoration(
+                  decoration: Look.box(
                     shape: BoxShape.circle,
                     color: VyseColors.ink.withValues(alpha: hovered ? .2 : .1),
                   ),
@@ -932,13 +933,13 @@ class _SuggestionChip extends StatelessWidget {
 
   Widget _vyse(BuildContext context) => Pressable(
         onTap: onTap,
-        builder: (context, hovered, pressed) => AnimatedScale(
+        builder: (context, hovered, pressed) => Squish(
           scale: pressed ? .95 : 1,
           duration: const Duration(milliseconds: 120),
           child: AnimatedContainer(
             duration: const Duration(milliseconds: 160),
             padding: EdgeInsets.fromLTRB(12, 7, onRemove == null ? 12 : 6, 7),
-            decoration: BoxDecoration(
+            decoration: Look.box(
               borderRadius: BorderRadius.circular(24),
               color: VyseColors.ink.withValues(alpha: hovered ? .12 : .05),
             ),
@@ -1468,7 +1469,7 @@ class _TopResult extends StatelessWidget {
     final tag = 'search/top/${media.key}';
     return LitBy(art: media.backdrop('w780') ?? media.poster(), child: Pressable(
       onTap: () => openDetails(context, media, heroTag: tag),
-      builder: (context, hovered, pressed) => AnimatedScale(
+      builder: (context, hovered, pressed) => Squish(
         scale: pressed ? .99 : 1,
         duration: const Duration(milliseconds: 140),
         child: AnimatedContainer(
@@ -1620,14 +1621,14 @@ class _MiniPill extends StatelessWidget {
         onTap: onTap,
         builder: (context, hovered, pressed) {
           final fg = primary ? VyseColors.onPill : VyseColors.text;
-          return AnimatedScale(
+          return Squish(
             scale: pressed ? .94 : 1,
             duration: const Duration(milliseconds: 120),
             child: AnimatedContainer(
               duration: const Duration(milliseconds: 150),
               height: 34,
               padding: const EdgeInsets.symmetric(horizontal: 13),
-              decoration: BoxDecoration(
+              decoration: Look.box(
                 borderRadius: BorderRadius.circular(12),
                 color: primary
                     ? VyseColors.pill(hovered)
@@ -1708,7 +1709,7 @@ class _PersonTile extends StatelessWidget {
         onTap: () => openPerson(context, id: person.id, name: person.name, profilePath: person.profilePath, heroTag: _tag),
         tooltip: person.knownFor.isEmpty ? null : 'Known for ${person.knownFor.take(3).join(', ')}',
         builder: (context, hovered, pressed) => Column(children: [
-          AnimatedScale(
+          Squish(
             scale: pressed ? .95 : (hovered ? 1.05 : 1),
             duration: const Duration(milliseconds: 220),
             curve: Curves.easeOutCubic,
@@ -1755,7 +1756,7 @@ class _PersonTile extends StatelessWidget {
         onTap: () => openPerson(context, id: person.id, name: person.name, profilePath: person.profilePath, heroTag: _tag),
         tooltip: person.knownFor.isEmpty ? null : 'Known for ${person.knownFor.take(3).join(', ')}',
         builder: (context, hovered, pressed) => Column(children: [
-          AnimatedScale(
+          Squish(
             scale: pressed ? .95 : (hovered ? 1.05 : 1),
             duration: const Duration(milliseconds: 220),
             curve: Curves.easeOutCubic,
@@ -1847,7 +1848,7 @@ class _Empty extends StatelessWidget {
               Container(
                 width: 64,
                 height: 64,
-                decoration: BoxDecoration(shape: BoxShape.circle, color: VyseColors.ink.withValues(alpha: .05)),
+                decoration: Look.box(shape: BoxShape.circle, color: VyseColors.ink.withValues(alpha: .05)),
                 child: Icon(icon, size: 28, color: VyseColors.textDim),
               ),
               const SizedBox(height: 16),

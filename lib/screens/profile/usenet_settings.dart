@@ -56,7 +56,7 @@ Future<void> _setUsenetOn(BuildContext context, bool on) async {
   await UsenetSourcesStore.load();
   if (!UsenetSourcesStore.current.value.firstUseAccepted) {
     if (!context.mounted) return;
-    final yes = await showDialog<bool>(context: context, builder: (_) => const _UsenetNotice()) ?? false;
+    final yes = await showVyseDialog<bool>(context: context, builder: (_) => const _UsenetNotice()) ?? false;
     if (!yes) return;
     final problem = await _storeUsenet(UsenetSourcesStore.current.value.copyWith(firstUseAccepted: true), own: true);
     if (problem != null) {
@@ -84,7 +84,7 @@ void _openUsenetTab(BuildContext context) => context.findAncestorStateOfType<_Pr
 /// so the navbar never covers its foot).
 Future<T?> _showUsenetSheet<T>(BuildContext context, Widget child, {double maxWidth = 540}) {
   if (Layout.isPhone(context)) {
-    return showModalBottomSheet<T>(
+    return showVyseSheet<T>(
       context: context,
       isScrollControlled: true,
       useRootNavigator: true,
@@ -94,10 +94,10 @@ Future<T?> _showUsenetSheet<T>(BuildContext context, Widget child, {double maxWi
       builder: (context) => Padding(padding: EdgeInsets.only(bottom: MediaQuery.viewInsetsOf(context).bottom), child: child),
     );
   }
-  return showDialog<T>(
+  return showVyseDialog<T>(
     context: context,
     barrierColor: Colors.black.withValues(alpha: .65),
-    builder: (context) => Dialog(
+    builder: (context) => VyseDialog(
       backgroundColor: const Color(0xFF141416),
       insetPadding: const EdgeInsets.all(24),
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(30)),
@@ -109,7 +109,7 @@ Future<T?> _showUsenetSheet<T>(BuildContext context, Widget child, {double maxWi
 
 /// One of a few values, in a list: the one in use is ticked, and a D-pad starts on it. Answers
 /// the value picked (in a record, as it can be null), or null when closed.
-Future<(T,)?> _pickOne<T>(BuildContext context, {required String title, String? subtitle, required List<(T, String)> options, required T current}) => showDialog<(T,)>(
+Future<(T,)?> _pickOne<T>(BuildContext context, {required String title, String? subtitle, required List<(T, String)> options, required T current}) => showVyseDialog<(T,)>(
   context: context,
   builder: (ctx) => _UDialog(
     title: title,
@@ -131,9 +131,9 @@ Future<(T,)?> _pickOne<T>(BuildContext context, {required String title, String? 
 );
 
 Future<bool> _confirmUsenetDelete(BuildContext context) async =>
-    await showDialog<bool>(
+    await showVyseDialog<bool>(
       context: context,
-      builder: (ctx) => AlertDialog(
+      builder: (ctx) => VyseAlertDialog(
         backgroundColor: VyseColors.surfaceHi,
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(30)),
         title: const Text('Delete source', style: TextStyle(fontSize: 18, fontWeight: FontWeight.w800)),
@@ -161,7 +161,7 @@ class _UsenetNotice extends StatelessWidget {
   ];
 
   @override
-  Widget build(BuildContext context) => AlertDialog(
+  Widget build(BuildContext context) => VyseAlertDialog(
     backgroundColor: VyseColors.surfaceHi,
     shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(30)),
     title: const Text('Built-in Usenet', style: TextStyle(fontSize: 18, fontWeight: FontWeight.w800)),
@@ -372,7 +372,7 @@ class _UsenetTabState extends State<_UsenetTab> {
     final list = _now.providers;
     final i = list.indexWhere((x) => x.id == p.id);
     if (i < 0) return;
-    final a = await showDialog<_USourceAction>(
+    final a = await showVyseDialog<_USourceAction>(
       context: context,
       builder: (_) => _USourceOptions(
         name: p.name,
@@ -469,7 +469,7 @@ class _UsenetTabState extends State<_UsenetTab> {
     final list = _now.indexers;
     final i = list.indexWhere((y) => y.id == x.id);
     if (i < 0) return;
-    final a = await showDialog<_USourceAction>(
+    final a = await showVyseDialog<_USourceAction>(
       context: context,
       builder: (_) => _USourceOptions(
         name: x.name,
@@ -871,7 +871,7 @@ class _UsenetTabState extends State<_UsenetTab> {
       control: _UPick(
         value: shown,
         icon: Icons.edit_outlined,
-        onTap: () => showDialog<void>(context: context, builder: (_) => _UUserAgentDialog(setting: setting, title: title, subtitle: subtitle)),
+        onTap: () => showVyseDialog<void>(context: context, builder: (_) => _UUserAgentDialog(setting: setting, title: title, subtitle: subtitle)),
       ),
     );
   }
@@ -916,7 +916,7 @@ class _UCard extends StatelessWidget {
         if (subtitle != null) ...[const SizedBox(height: 5), Text(subtitle!, style: TextStyle(fontSize: 13, color: VyseColors.textDim, height: 1.35))],
         const SizedBox(height: 14),
         DecoratedBox(
-          decoration: BoxDecoration(color: _card, borderRadius: BorderRadius.circular(18)),
+          decoration: Look.box(color: _card, borderRadius: BorderRadius.circular(18)),
           child: Padding(
             padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 2),
             child: Column(
@@ -955,7 +955,7 @@ class _UFold extends StatelessWidget {
       onTap: onToggle,
       builder: (context, hovered, _) => Container(
         padding: const EdgeInsets.fromLTRB(16, 14, 14, 14),
-        decoration: BoxDecoration(color: Colors.white.withValues(alpha: hovered ? .04 : 0), borderRadius: BorderRadius.circular(18)),
+        decoration: Look.box(color: Colors.white.withValues(alpha: hovered ? .04 : 0), borderRadius: BorderRadius.circular(18)),
         child: Row(
           children: [
             Container(
@@ -986,7 +986,7 @@ class _UFold extends StatelessWidget {
         ),
       ),
     );
-    final card = BoxDecoration(color: _card, borderRadius: BorderRadius.circular(18));
+    final card = Look.box(color: _card, borderRadius: BorderRadius.circular(18));
     if (apart) {
       return Padding(
         padding: const EdgeInsets.only(bottom: 14),
@@ -1083,7 +1083,7 @@ class _UPick extends StatelessWidget {
     builder: (context, hovered, _) => Container(
       constraints: const BoxConstraints(maxWidth: 230),
       padding: const EdgeInsets.fromLTRB(14, 9, 9, 9),
-      decoration: BoxDecoration(color: Colors.white.withValues(alpha: hovered ? .12 : .07), borderRadius: BorderRadius.circular(14)),
+      decoration: Look.box(color: Colors.white.withValues(alpha: hovered ? .12 : .07), borderRadius: BorderRadius.circular(14)),
       child: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
@@ -1113,7 +1113,7 @@ class _USourceRow extends StatelessWidget {
       onTap: onTap,
       builder: (context, hovered, _) => Container(
         padding: const EdgeInsets.fromLTRB(10, 11, 6, 11),
-        decoration: BoxDecoration(color: Colors.white.withValues(alpha: hovered ? .05 : 0), borderRadius: BorderRadius.circular(14)),
+        decoration: Look.box(color: Colors.white.withValues(alpha: hovered ? .05 : 0), borderRadius: BorderRadius.circular(14)),
         child: Row(
           children: [
             Expanded(
@@ -1156,7 +1156,7 @@ class _UAddRow extends StatelessWidget {
       onTap: onTap,
       builder: (context, hovered, _) => Container(
         padding: const EdgeInsets.fromLTRB(10, 11, 10, 11),
-        decoration: BoxDecoration(color: Colors.white.withValues(alpha: hovered ? .05 : 0), borderRadius: BorderRadius.circular(14)),
+        decoration: Look.box(color: Colors.white.withValues(alpha: hovered ? .05 : 0), borderRadius: BorderRadius.circular(14)),
         child: Row(
           children: [
             Container(
@@ -1239,7 +1239,7 @@ class _UDialog extends StatelessWidget {
   final String close;
 
   @override
-  Widget build(BuildContext context) => Dialog(
+  Widget build(BuildContext context) => VyseDialog(
     backgroundColor: VyseColors.surfaceHi,
     insetPadding: const EdgeInsets.symmetric(horizontal: 20, vertical: 24),
     shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(30)),
@@ -1296,7 +1296,7 @@ class _UOption extends StatelessWidget {
       onTap: onTap,
       builder: (context, hovered, _) => Container(
         padding: const EdgeInsets.fromLTRB(12, 11, 12, 11),
-        decoration: BoxDecoration(
+        decoration: Look.box(
           color: selected ? VyseColors.accent.withValues(alpha: .14) : Colors.white.withValues(alpha: hovered ? .06 : 0),
           borderRadius: BorderRadius.circular(14),
         ),
@@ -1350,7 +1350,7 @@ class _USwitchLook extends StatelessWidget {
     height: 24,
     padding: const EdgeInsets.all(3),
     alignment: on ? Alignment.centerRight : Alignment.centerLeft,
-    decoration: BoxDecoration(borderRadius: BorderRadius.circular(16), color: on ? VyseColors.accent : Colors.white.withValues(alpha: .14)),
+    decoration: Look.box(borderRadius: BorderRadius.circular(16), color: on ? VyseColors.accent : Colors.white.withValues(alpha: .14)),
     child: Container(width: 18, height: 18, decoration: const BoxDecoration(color: Colors.white, shape: BoxShape.circle)),
   );
 }
@@ -1968,7 +1968,7 @@ class _UUserAgentDialogState extends State<_UUserAgentDialog> {
   }
 
   @override
-  Widget build(BuildContext context) => AlertDialog(
+  Widget build(BuildContext context) => VyseAlertDialog(
     backgroundColor: VyseColors.surfaceHi,
     shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(30)),
     title: Text(widget.title, style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w800)),
@@ -2053,7 +2053,7 @@ class _UChip extends StatelessWidget {
     builder: (context, hovered, _) => AnimatedContainer(
       duration: Lean.time(const Duration(milliseconds: 160)),
       padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
-      decoration: BoxDecoration(
+      decoration: Look.box(
         color: on ? VyseColors.accent.withValues(alpha: .18) : Colors.white.withValues(alpha: hovered ? .09 : .05),
         borderRadius: BorderRadius.circular(26),
       ),
@@ -2089,7 +2089,7 @@ class _UListRow extends StatelessWidget {
     );
     Widget words(bool hovered) => Container(
       padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 6),
-      decoration: BoxDecoration(color: Colors.white.withValues(alpha: hovered ? .06 : 0), borderRadius: BorderRadius.circular(12)),
+      decoration: Look.box(color: Colors.white.withValues(alpha: hovered ? .06 : 0), borderRadius: BorderRadius.circular(12)),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         mainAxisSize: MainAxisSize.min,
@@ -2723,7 +2723,7 @@ class _URuleEditorState extends State<_URuleEditor> {
           Container(
             key: ObjectKey(c),
             padding: const EdgeInsets.fromLTRB(12, 8, 8, 12),
-            decoration: BoxDecoration(color: Colors.white.withValues(alpha: .03), borderRadius: BorderRadius.circular(16)),
+            decoration: Look.box(color: Colors.white.withValues(alpha: .03), borderRadius: BorderRadius.circular(16)),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [

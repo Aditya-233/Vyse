@@ -18,6 +18,7 @@ import 'common.dart';
 import 'media_rows.dart';
 import 'music_widgets.dart';
 import 'section_chrome.dart';
+import 'liquid.dart';
 
 /// Seek slider with elapsed / remaining times, for any player.
 class SeekBar extends StatefulWidget {
@@ -63,7 +64,7 @@ class _SeekBarState extends State<SeekBar> {
                   overlayColor: VyseColors.accent.withValues(alpha: .15),
                   thumbShape: const RoundSliderThumbShape(enabledThumbRadius: 6),
                 ),
-                child: Slider(
+                child: VyseSlider(
                   value: value,
                   max: max,
                   onChanged: total == Duration.zero ? null : (v) => setState(() => _drag = v),
@@ -104,6 +105,9 @@ class BookCard extends StatelessWidget {
       onTap: onTap,
       // holding OK does what the × does
       onLongPress: onRemove,
+      art: book.coverImage,
+      // (its name and who wrote it, under it, as under a film's poster)
+      below: PosterNames.on ? CardName(title: book.title, detail: p != null ? p.chapterTitle ?? 'Chapter ${p.chapter + 1}' : book.author) : null,
       builder: (hovered) => Stack(fit: StackFit.expand, children: [
         Hero(tag: 'book/${book.uuid}', child: NetImage(url: book.coverImage, fallback: Icons.headphones_rounded)),
         AnimatedOpacity(

@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:math' as math;
 import 'dart:ui';
 
 import 'package:flutter/foundation.dart' show defaultTargetPlatform, kIsWeb;
@@ -20,6 +21,9 @@ import '../dpad/focusable_wrapper.dart';
 import '../dpad/input_mode_tracker.dart';
 import 'm3.dart';
 import 'tv.dart' show TvButton;
+import 'liquid.dart';
+import '../core/liquid.dart';
+import 'liquid_notice.dart';
 
 /// Extra HTTP headers required by hotlink-protected media/image hosts.
 Map<String, String>? Function(String url)? netImageHeadersFor;
@@ -209,7 +213,14 @@ void showToast(BuildContext context, Widget message, {IconData icon = Icons.auto
   // A snack bar is drawn by the page's Scaffold, and only the main pages have one: from the
   // player, a watch party or a dialog it would come up underneath, unseen. There the toast goes
   // on top of everything instead.
-  final above = Scaffold.maybeOf(context) == null ? Overlay.maybeOf(context, rootOverlay: true) : null;
+  final bare = Scaffold.maybeOf(context) == null;
+  final above = bare ? Overlay.maybeOf(context, rootOverlay: true) : null;
+  if (Liquid.on) {
+    final overlay = above ?? Overlay.maybeOf(context, rootOverlay: true);
+    if (overlay != null) {
+      return LiquidNotices.show(overlay, message, icon: icon, onTap: onTap, stay: stay ?? Duration(milliseconds: onTap == null ? 3000 : 5200), overVideo: bare);
+    }
+  }
   if (above != null) {
     _toastAbove(above, message, icon: icon, onTap: onTap, stay: stay);
     return;
@@ -356,6 +367,9 @@ class Glass extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    if (Liquid.on) {
+      return LiquidPane(radius: math.max(radius, math.min(radius * 1.5, 26)), painted: solid, tint: solid ? .9 : .56, padding: padding ?? EdgeInsets.zero, child: child);
+    }
     final r = BorderRadius.circular(radius);
     final light = lightEffects || solid;
     final panel = Container(
@@ -723,14 +737,14 @@ class GlassIconButton extends StatelessWidget {
   Widget build(BuildContext context) => Pressable(
         tooltip: label,
         onTap: onTap ?? () => comingSoon(context, label),
-        builder: (context, hovered, pressed) => AnimatedScale(
+        builder: (context, hovered, pressed) => Squish(
           scale: pressed ? .92 : 1,
           duration: const Duration(milliseconds: 120),
           child: AnimatedContainer(
             duration: const Duration(milliseconds: 180),
             width: size,
             height: size,
-            decoration: BoxDecoration(
+            decoration: Look.box(
               shape: BoxShape.circle,
               color: VyseColors.ink.withValues(alpha: hovered ? .24 : .12),
             ),
@@ -781,7 +795,7 @@ class PillButton extends StatelessWidget {
         builder: (context, hovered, pressed) {
           final a = primary ? accent : null;
           final fg = a != null ? (a.computeLuminance() > .3 ? Colors.black : Colors.white) : (primary ? VyseColors.onPill : VyseColors.text);
-          return AnimatedScale(
+          return Squish(
             scale: pressed ? .95 : (hovered ? 1.03 : 1),
             duration: const Duration(milliseconds: 160),
             curve: Curves.easeOut,
@@ -789,7 +803,7 @@ class PillButton extends StatelessWidget {
               duration: const Duration(milliseconds: 180),
               height: 48,
               padding: const EdgeInsets.symmetric(horizontal: 24),
-              decoration: BoxDecoration(
+              decoration: Look.box(
                 borderRadius: BorderRadius.circular(Look.control),
                 color: a != null
                     ? (hovered ? Color.lerp(a, Colors.white, .15) : a)

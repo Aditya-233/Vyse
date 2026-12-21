@@ -13,6 +13,7 @@ import 'lounge_page.dart';
 import 'party_widgets.dart';
 import 'rooms_view.dart' show PartyField, PartySheet;
 import '../../widgets/ambient.dart';
+import '../../widgets/liquid.dart';
 
 // Lounges: public chat rooms in Party, for talking rather than watching. Party's Lounges tab
 // (official ones on top, then yours), the page to find others, and making one.
@@ -559,7 +560,7 @@ Future<void> showMakeLoungeDialog(BuildContext context, {Lounge? edit}) async {
     final m = Lounges.making.value;
     if (!m.can) return _toast(context, _whyNot(m), icon: Icons.info_outline_rounded);
   }
-  final made = await showDialog<Lounge>(
+  final made = await showVyseDialog<Lounge>(
     context: context,
     useRootNavigator: true,
     barrierColor: Colors.black.withValues(alpha: .6),

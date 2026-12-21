@@ -17,6 +17,7 @@ import 'lounges_view.dart' show loungeIcon, showMakeLoungeDialog;
 import 'party_widgets.dart';
 import '../../core/look.dart';
 import '../../widgets/ambient.dart';
+import '../../widgets/liquid.dart';
 
 const _red = Color(0xFFFF8A8C);
 
@@ -293,11 +294,11 @@ class _LoungePageState extends State<LoungePage> {
   }
 
   Future<bool> _confirm(String title, String body, String action) async =>
-      await showDialog<bool>(
+      await showVyseDialog<bool>(
         context: context,
         useRootNavigator: true,
         barrierColor: Colors.black.withValues(alpha: .6),
-        builder: (context) => AlertDialog(
+        builder: (context) => VyseAlertDialog(
           backgroundColor: const Color(0xFF141416),
           shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(30)),
           title: Text(title, style: const TextStyle(fontWeight: FontWeight.w800)),
@@ -481,7 +482,7 @@ class _LoungePageState extends State<LoungePage> {
   }
 
   Future<void> _slowMode() async {
-    final s = await showDialog<int>(
+    final s = await showVyseDialog<int>(
       context: context,
       useRootNavigator: true,
       barrierColor: Colors.black.withValues(alpha: .6),
@@ -525,12 +526,12 @@ class _LoungePageState extends State<LoungePage> {
       return;
     }
     if (!mounted) return;
-    await showDialog<void>(
+    await showVyseDialog<void>(
       context: context,
       useRootNavigator: true,
       barrierColor: Colors.black.withValues(alpha: .6),
       builder: (context) => StatefulBuilder(
-        builder: (context, set) => AlertDialog(
+        builder: (context, set) => VyseAlertDialog(
           backgroundColor: const Color(0xFF141416),
           shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(30)),
           title: const Text('Banned people', style: TextStyle(fontWeight: FontWeight.w800)),
@@ -596,11 +597,11 @@ class _LoungePageState extends State<LoungePage> {
       'hidden': 'reports hid a message from',
       'restore': 'brought back a message from',
     };
-    await showDialog<void>(
+    await showVyseDialog<void>(
       context: context,
       useRootNavigator: true,
       barrierColor: Colors.black.withValues(alpha: .6),
-      builder: (context) => AlertDialog(
+      builder: (context) => VyseAlertDialog(
         backgroundColor: const Color(0xFF141416),
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(30)),
         title: const Text('Moderation log', style: TextStyle(fontWeight: FontWeight.w800)),
@@ -638,7 +639,7 @@ class _LoungePageState extends State<LoungePage> {
   void _membersSheet() {
     final d = _detail;
     if (d == null) return;
-    showModalBottomSheet<void>(
+    showVyseSheet<void>(
       context: context,
       useRootNavigator: true,
       backgroundColor: const Color(0xFF141416),
@@ -672,7 +673,7 @@ class _LoungePageState extends State<LoungePage> {
     final nav = Navigator.of(context);
     return Container(
       padding: EdgeInsets.fromLTRB(side - 8, Layout.windowChrome(context) + (phone ? 6 : 14), right - 8, 10),
-      decoration: BoxDecoration(
+      decoration: Look.box(
         color: Look.fill,
       ),
       child: Row(
@@ -924,7 +925,7 @@ class _Members extends StatelessWidget {
               builder: (context, hovered, _) => AnimatedContainer(
                 duration: const Duration(milliseconds: 120),
                 padding: const EdgeInsets.fromLTRB(8, 6, 8, 6),
-                decoration: BoxDecoration(
+                decoration: Look.box(
                   color: Colors.white.withValues(alpha: hovered ? .06 : 0),
                   borderRadius: BorderRadius.circular(12),
                 ),

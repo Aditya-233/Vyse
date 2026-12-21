@@ -65,6 +65,8 @@ import '../radio/radio_page.dart';
 import '../profile/profile_page.dart';
 import '../search/search_page.dart';
 import '../servers/servers_page.dart';
+import '../../widgets/liquid.dart';
+import '../../core/liquid.dart';
 
 /// What each sidebar entry shows, by its id (the sections themselves are in core/nav_sections.dart;
 /// their place in the navbar is the user's to change). Movies / TV / Anime / Top Rated are
@@ -606,9 +608,9 @@ class _AppShellState extends State<AppShell> {
     if (_asking) return;
     _asking = true;
     try {
-      final leave = await showDialog<bool>(
+      final leave = await showVyseDialog<bool>(
         context: context,
-        builder: (ctx) => AlertDialog(
+        builder: (ctx) => VyseAlertDialog(
           title: const Text('Leave VyseTV?', style: TextStyle(fontSize: 18, fontWeight: FontWeight.w800)),
           actions: [
             TextButton(autofocus: true, onPressed: () => Navigator.pop(ctx, false), child: const Text('Stay')),
@@ -722,7 +724,10 @@ class _AppShellState extends State<AppShell> {
                     // (on a TV from a strip of itself, core/baked_gradient.dart)
                     return GradientBox(
                       gradient: LinearGradient(
-                        colors: [VyseColors.bg.withValues(alpha: .95), VyseColors.bg.withValues(alpha: .9), VyseColors.bg.withValues(alpha: 0)],
+                        // (the glass rail is read by its own tint)
+                        colors: Liquid.on
+                            ? [VyseColors.bg.withValues(alpha: .5), VyseColors.bg.withValues(alpha: .35), VyseColors.bg.withValues(alpha: 0)]
+                            : [VyseColors.bg.withValues(alpha: .95), VyseColors.bg.withValues(alpha: .9), VyseColors.bg.withValues(alpha: 0)],
                         stops: [0, rail, (rail + .25).clamp(rail, 1.0).toDouble()],
                       ),
                     );
@@ -1054,18 +1059,21 @@ class _SideRailState extends State<SideRail> {
         duration: const Duration(milliseconds: 320),
         curve: Curves.easeOutQuart,
         width: _open ? Layout.railExpanded : Layout.railCollapsed,
-        child: LayoutBuilder(builder: (context, c) {
+        child: _railGlass(context, LayoutBuilder(builder: (context, c) {
           final itemH = c.maxHeight < 480 ? 38.0 : (c.maxHeight < 620 ? 46.0 : 60.0);
+          // (inside the glass the mark keeps clear of its end)
+          final end = Liquid.on && c.maxHeight >= 620 ? 12.0 : 0.0;
           return Column(children: [
-            SizedBox(height: top + (isDesktopNative ? 0 : (c.maxHeight < 480 ? 8 : 18))),
+            SizedBox(height: top + end + (isDesktopNative ? 0 : (c.maxHeight < 480 ? 8 : 18))),
             _RailBrand(open: _open),
-            SizedBox(height: c.maxHeight < 480 ? 8 : (c.maxHeight < 620 ? 20 : 44)),
+            SizedBox(height: c.maxHeight < 480 ? 8 : (c.maxHeight < 620 ? 20 : 44 - end * 1.5)),
             Expanded(
               child: SingleChildScrollView(
                 physics: const ClampingScrollPhysics(),
                 child: Stack(children: [
                   // The visor: a slit of light at the window's edge that glides to the selected item.
-                  if (at >= 0)
+                  // (in glass a drop lies under it instead)
+                  if (at >= 0 && !Liquid.on)
                   AnimatedPositioned(
                     duration: const Duration(milliseconds: 420),
                     curve: Curves.easeOutCubic,
@@ -1080,18 +1088,26 @@ class _SideRailState extends State<SideRail> {
                       ),
                     ),
                   ),
-                  Column(children: [
-                    for (final item in items)
-                      _RailItem(
-                        key: ValueKey(item.id),
-                        item: item,
-                        height: itemH,
-                        active: item.id == widget.selected,
-                        open: _open,
-                        onTap: () => widget.onSelect(item.id),
-                        focusNode: widget.focusNodeFor?.call(item.id),
-                      ),
-                  ]),
+                  LiquidTrack(
+                    selected: widget.selected,
+                    inset: EdgeInsets.symmetric(horizontal: 14, vertical: itemH < 44 ? 1 : (itemH - 46).clamp(2.0, 10.0) / 2 + 1),
+                    child: Column(children: [
+                      for (final item in items)
+                        LiquidSpot(
+                          key: ValueKey('spot:${item.id}'),
+                          id: item.id,
+                          child: _RailItem(
+                            key: ValueKey(item.id),
+                            item: item,
+                            height: itemH,
+                            active: item.id == widget.selected,
+                            open: _open,
+                            onTap: () => widget.onSelect(item.id),
+                            focusNode: widget.focusNodeFor?.call(item.id),
+                          ),
+                        ),
+                    ]),
+                  ),
                 ]),
               ),
             ),
@@ -1099,10 +1115,23 @@ class _SideRailState extends State<SideRail> {
             _RailProfile(open: _open, onTap: widget.onProfile, focusNode: widget.focusNodeFor?.call('profile')),
             const SizedBox(height: 20),
           ]);
-        }),
+        })),
       ),
     );
   }
+  /// In Liquid Glass the rail is a tall piece of it, clear of the window's edges.
+  Widget _railGlass(BuildContext context, Widget child) => !Liquid.on
+      ? child
+      : Stack(children: [
+          Positioned(
+            left: 8,
+            right: 8,
+            top: Layout.topChrome(context) + (isDesktopNative ? 0 : 8),
+            bottom: 10,
+            child: LiquidPane(radius: 30, tint: _open ? .66 : .42, child: const SizedBox.expand()),
+          ),
+          Positioned.fill(child: child),
+        ]);
 }
 
 class _RailBrand extends StatelessWidget {
@@ -1177,7 +1206,7 @@ class _RailItem extends StatelessWidget {
               SizedBox(
                 width: Layout.railCollapsed,
                 child: Center(
-                  child: AnimatedScale(
+                  child: Squish(
                     scale: pressed ? .86 : 1,
                     duration: const Duration(milliseconds: 120),
                     child: _NavIcon(item: item, active: active, color: color, size: 25),
@@ -1453,7 +1482,7 @@ class Avatar extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Container(
         padding: const EdgeInsets.all(1.5),
-        decoration: BoxDecoration(shape: BoxShape.circle, color: Look.fill),
+        decoration: Look.box(shape: BoxShape.circle, color: Look.fill),
         child: ProfileAvatar(size: size - 3),
       );
 }
@@ -1553,7 +1582,7 @@ class _BottomBarState extends State<BottomBar> {
 
   void _openMore() {
     final more = _more;
-    showModalBottomSheet<void>(
+    showVyseSheet<void>(
       context: context,
       useRootNavigator: true,
       builder: (sheet) => SafeArea(
@@ -1587,7 +1616,7 @@ class _BottomBarState extends State<BottomBar> {
     // a bar of its own, clear of the screen's edges (solid: nothing is blurred behind it while
     // the page scrolls)
     return Stack(children: [
-      Positioned.fill(
+      if (!Liquid.on) Positioned.fill(
         child: IgnorePointer(
           child: GradientBox(
             gradient: LinearGradient(begin: Alignment.bottomCenter, end: Alignment.topCenter, colors: [VyseColors.bg, VyseColors.bg.withValues(alpha: .85), VyseColors.bg.withValues(alpha: 0)], stops: const [0, .45, 1]),
@@ -1602,6 +1631,36 @@ class _BottomBarState extends State<BottomBar> {
   }
 
   Widget _slidingBar(BuildContext context) {
+    if (Liquid.on) {
+      return LiquidPane(
+        radius: 33,
+        tint: VyseColors.light ? .7 : .5,
+        child: SizedBox(
+          height: 66,
+          child: SingleChildScrollView(
+            controller: _scroll,
+            scrollDirection: Axis.horizontal,
+            padding: const EdgeInsets.symmetric(horizontal: 6),
+            child: LiquidTrack(
+              selected: widget.selected,
+              inset: const EdgeInsets.symmetric(horizontal: 1, vertical: 5),
+              child: Row(children: [
+                for (final item in widget.items)
+                  SizedBox(
+                    width: _itemW,
+                    height: 66,
+                    child: LiquidSpot(
+                      id: item.id,
+                      child: _SlideItem(item: item, active: widget.selected == item.id, onTap: () => widget.onSelect(item.id), focusNode: widget.focusNodeFor?.call(item.id)),
+                    ),
+                  ),
+                SizedBox(width: _itemW, height: 66, child: _SlideItem(item: _profileItem, active: false, onTap: widget.onProfile, focusNode: widget.focusNodeFor?.call('profile'))),
+              ]),
+            ),
+          ),
+        ),
+      );
+    }
     return Container(
       clipBehavior: Clip.antiAlias,
       decoration: BoxDecoration(
@@ -1632,6 +1691,31 @@ class _BottomBarState extends State<BottomBar> {
     final bottom = MediaQuery.paddingOf(context).bottom;
     final shown = _shown;
     final more = _more;
+    if (Liquid.on) {
+      final moreOn = more.any((m) => m.id == widget.selected);
+      Widget spot(String id, Widget child) => Expanded(child: LiquidSpot(id: id, child: child));
+      return Padding(
+        padding: EdgeInsets.fromLTRB(12, 14, 12, math.max(10, bottom)),
+        child: LiquidPane(
+          radius: 33,
+          tint: VyseColors.light ? .7 : .5,
+          padding: const EdgeInsets.symmetric(horizontal: 6),
+          child: SizedBox(
+            height: 66,
+            child: LiquidTrack(
+              selected: moreOn ? 'more' : widget.selected,
+              inset: const EdgeInsets.symmetric(horizontal: 1, vertical: 5),
+              child: Row(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+                for (final item in shown)
+                  spot(item.id, _SlideItem(item: item, active: widget.selected == item.id, onTap: () => widget.onSelect(item.id), focusNode: widget.focusNodeFor?.call(item.id))),
+                if (more.isNotEmpty) spot('more', _SlideItem(item: _moreItem, active: moreOn, onTap: _openMore, focusNode: widget.focusNodeFor?.call('more'))),
+                Expanded(child: _SlideItem(item: _profileItem, active: false, onTap: widget.onProfile, focusNode: widget.focusNodeFor?.call('profile'))),
+              ]),
+            ),
+          ),
+        ),
+      );
+    }
     // Material 3's NavigationBar: 80 dp on surfaceContainer, the destinations sharing its width
     return Container(
       padding: EdgeInsets.only(bottom: bottom),
@@ -1674,13 +1758,13 @@ class _SlideItem extends StatelessWidget {
         focusNode: focusNode,
         focusRadius: 12,
         focusInset: const EdgeInsets.all(3),
-        builder: (context, _, pressed) => AnimatedScale(
+        builder: (context, _, pressed) => Squish(
           scale: pressed ? .88 : 1,
           duration: const Duration(milliseconds: 120),
           child: Column(mainAxisAlignment: MainAxisAlignment.center, children: [
-            Visor(on: active, length: 18),
-            const SizedBox(height: 6),
-            _NavIcon(item: item, active: active, color: active ? VyseColors.text : Color.lerp(VyseColors.textDim, VyseColors.textFaint, .5)!, size: 21),
+            // (glass marks it with the drop it lies on)
+            if (!Liquid.on) ...[Visor(on: active, length: 18), const SizedBox(height: 6)],
+            _NavIcon(item: item, active: active, color: active ? VyseColors.text : (Liquid.on ? VyseColors.textDim : Color.lerp(VyseColors.textDim, VyseColors.textFaint, .5)!), size: 21),
             const SizedBox(height: 4),
             Text(item.label,
                 maxLines: 1,
@@ -1688,7 +1772,7 @@ class _SlideItem extends StatelessWidget {
                 style: TextStyle(
                   fontSize: 10,
                   fontWeight: active ? FontWeight.w700 : FontWeight.w500,
-                  color: active ? VyseColors.text : VyseColors.textFaint,
+                  color: active ? VyseColors.text : (Liquid.on ? VyseColors.textDim : VyseColors.textFaint),
                 )),
           ]),
         ),

@@ -467,6 +467,11 @@ abstract final class Bed {
   /// hands one over (the built-in source numbers only those called "Chapter").
   static MangaChapter chapter(String name, {double? number, String? title}) =>
       MangaChapter(id: 'ch:$name', rawName: name, url: 'https://manga.example/series/0/${Uri.encodeComponent(name)}', number: number, name: title);
+  /// A made-up manga and a made-up book with a cover (bed/scene_art.dart draws it).
+  static Manga mangaCalled(String name, int i) => Manga(id: 'm$i', title: name, url: 'https://manga.example/series/$i', coverNormal: 'https://covers.test/w500/manga$i.jpg', type: 'Manga', year: '${2012 + i}');
+  static Audiobook bookCalled(String name, String id) => Audiobook(
+    audioBookId: id, coverImage: 'https://covers.test/music/$id.jpg', dynamicSlugId: id, pageUrl: 'https://books.example/$id', source: '', title: name, uuid: id, author: 'Mara Ellison', //
+  );
   static final bookChapters = <AudiobookChapter>[
     for (var i = 1; i <= 6; i++) AudiobookChapter(title: 'Chapter $i', url: 'https://books.example/0/chapter$i.mp3'),
   ];

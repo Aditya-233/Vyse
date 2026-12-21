@@ -24,6 +24,7 @@ import '../../widgets/tv.dart' show TvCard;
 import '../../widgets/watched_marks.dart';
 import 'up_next.dart';
 import '../../core/interface_scale.dart' show InterfaceScale;
+import '../../widgets/liquid.dart';
 
 /// "Continue watching": what's half watched, newest first, and shows whose episode was watched to
 /// the end, with the next one when it's out ("Up next"). Hidden when there's nothing.
@@ -286,7 +287,7 @@ class _ResumeCardState extends State<_ResumeCard> {
         ],
       ),
     );
-    final choice = await showMenu<String>(
+    final choice = await showVyseMenu<String>(
       context: context,
       // (on a phone, above the navbar)
       useRootNavigator: true,
@@ -347,7 +348,7 @@ class _ResumeCardState extends State<_ResumeCard> {
         onLongPress: _menu,
         // (the ring goes round the card, not the name under it)
         focusInset: below == null ? EdgeInsets.zero : const EdgeInsets.only(bottom: CardName.height),
-        builder: (context, hovered, pressed) => _withBelow(below, AnimatedScale(
+        builder: (context, hovered, pressed) => _withBelow(below, Squish(
           scale: pressed ? .98 : (hovered ? 1.02 : 1),
           duration: const Duration(milliseconds: 160),
           curve: Curves.easeOutCubic,

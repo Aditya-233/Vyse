@@ -2,13 +2,14 @@
 enum TrackerId {
   anilist('AniList'),
   simkl('Simkl'),
-  trakt('Trakt');
+  trakt('Trakt'),
+  wetrakr('WeTrakr');
 
   const TrackerId(this.label);
   final String label;
 }
 
-/// A code to enter on the service's site while VyseTV waits (Simkl, Trakt).
+/// A code to enter on the service's site while VyseTV waits (Simkl, Trakt, WeTrakr).
 class DeviceCode {
   const DeviceCode({required this.deviceCode, required this.userCode, required this.url, required this.expiresAt, required this.interval});
   final String deviceCode;

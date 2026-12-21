@@ -20,6 +20,7 @@ import 'match_widgets.dart';
 import 'iptv_video.dart';
 import 'live_tv_player_page.dart';
 import '../../widgets/ambient.dart';
+import '../../core/look.dart';
 
 /// Shared scaffold: glow, header, a toolbar row, then the page's slivers.
 class _LivePage extends StatelessWidget {
@@ -306,7 +307,7 @@ class _HitRow extends StatelessWidget {
         builder: (context, hovered, _) => AnimatedContainer(
           duration: const Duration(milliseconds: 150),
           padding: const EdgeInsets.fromLTRB(12, 10, 6, 10),
-          decoration: BoxDecoration(
+          decoration: Look.box(
             borderRadius: BorderRadius.circular(16),
             color: VyseColors.ink.withValues(alpha: hovered ? .06 : 0),
           ),
@@ -447,7 +448,7 @@ class _EpisodeRow extends StatelessWidget {
           builder: (context, hovered, _) => AnimatedContainer(
             duration: const Duration(milliseconds: 150),
             padding: const EdgeInsets.all(10),
-            decoration: BoxDecoration(
+            decoration: Look.box(
               borderRadius: BorderRadius.circular(16),
               color: VyseColors.ink.withValues(alpha: hovered ? .06 : 0),
             ),

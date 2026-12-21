@@ -28,6 +28,7 @@ import 'manga_download_page.dart';
 import 'manga_reader_page.dart';
 import '../../widgets/ambient.dart';
 import '../../core/look.dart';
+import '../../widgets/liquid.dart';
 
 /// A series, built like the movie Details page: the cover blown up and blurred as a full-screen
 /// backdrop, cover + facts + actions over it, then every chapter as a grid of flat tiles.
@@ -113,7 +114,7 @@ class _MangaDetailsPageState extends State<MangaDetailsPage> {
   }
 
   Future<void> _openMirrorPicker() async {
-    await showModalBottomSheet<void>(
+    await showVyseSheet<void>(
       context: context,
       backgroundColor: VyseColors.surfaceHi,
       isScrollControlled: true,

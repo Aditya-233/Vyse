@@ -7,6 +7,7 @@ import '../../widgets/common.dart';
 import 'player_menus.dart' show tvMenus;
 import 'tv_menus.dart';
 import '../../core/look.dart';
+import '../../widgets/liquid.dart';
 
 class SyncCue {
   const SyncCue(this.start, this.end, this.text);
@@ -180,7 +181,7 @@ class _SubtitleSyncPanelState extends State<SubtitleSyncPanel> {
     tooltip: widget.playing ? 'Pause' : 'Play',
     onTap: widget.onPlayPause,
     autofocus: true, // with a D-pad the panel opens here
-    builder: (context, hovered, pressed) => AnimatedScale(
+    builder: (context, hovered, pressed) => Squish(
       scale: pressed ? .92 : 1,
       duration: const Duration(milliseconds: 120),
       child: Container(
@@ -334,7 +335,7 @@ class _SubtitleSyncPanelState extends State<SubtitleSyncPanel> {
       duration: const Duration(milliseconds: 160),
       height: 40,
       padding: const EdgeInsets.symmetric(horizontal: 14),
-      decoration: BoxDecoration(
+      decoration: Look.box(
         borderRadius: BorderRadius.circular(26),
         color: _follow ? VyseColors.accent.withValues(alpha: .16) : Colors.white.withValues(alpha: hovered ? .1 : .06),
       ),
@@ -392,7 +393,7 @@ class _SubtitleSyncPanelState extends State<SubtitleSyncPanel> {
           Center(child: _time(18)),
           const SizedBox(height: 24),
           Row(children: [
-            const Text('OFFSET', style: TextStyle(fontSize: 11, fontWeight: FontWeight.w800, letterSpacing: 1.3, color: VyseDark.textFaint)),
+            const Text('Offset', style: TextStyle(fontSize: 11, fontWeight: FontWeight.w800, letterSpacing: 1.3, color: VyseDark.textFaint)),
             const SizedBox(width: 10),
             _offsetValue(),
           ]),
@@ -433,7 +434,7 @@ class _SubtitleSyncPanelState extends State<SubtitleSyncPanel> {
     const SizedBox(height: 16),
     // Offset
     Row(children: [
-      const Text('OFFSET', style: TextStyle(fontSize: 11, fontWeight: FontWeight.w800, letterSpacing: 1.3, color: VyseDark.textFaint)),
+      const Text('Offset', style: TextStyle(fontSize: 11, fontWeight: FontWeight.w800, letterSpacing: 1.3, color: VyseDark.textFaint)),
       const SizedBox(width: 10),
       _offsetValue(),
       const Spacer(),
@@ -590,7 +591,7 @@ class _CueRow extends StatelessWidget {
           AnimatedOpacity(
             opacity: hovered || compact ? 1 : 0,
             duration: const Duration(milliseconds: 140),
-            child: AnimatedScale(
+            child: Squish(
               scale: pressed ? .92 : 1,
               duration: const Duration(milliseconds: 120),
               child: Container(
@@ -627,14 +628,14 @@ class _RoundBtn extends StatelessWidget {
   Widget build(BuildContext context) => Pressable(
     tooltip: tooltip,
     onTap: onTap,
-    builder: (context, hovered, pressed) => AnimatedScale(
+    builder: (context, hovered, pressed) => Squish(
       scale: pressed ? .9 : 1,
       duration: const Duration(milliseconds: 120),
       child: AnimatedContainer(
         duration: const Duration(milliseconds: 150),
         width: size,
         height: size,
-        decoration: BoxDecoration(
+        decoration: Look.box(
           shape: BoxShape.circle,
           color: on ? VyseColors.accent.withValues(alpha: .18) : Colors.white.withValues(alpha: hovered ? .12 : .05),
         ),
@@ -657,7 +658,7 @@ class _Nudge extends StatelessWidget {
       builder: (context, hovered, _) => AnimatedContainer(
         duration: const Duration(milliseconds: 140),
         padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 6),
-        decoration: BoxDecoration(
+        decoration: Look.box(
           borderRadius: BorderRadius.circular(18),
           color: Colors.white.withValues(alpha: onTap == null ? .02 : (hovered ? .12 : .06)),
         ),

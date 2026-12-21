@@ -235,7 +235,7 @@ class _RulesState extends State<_Rules> {
                   Container(
                     width: 34,
                     height: 34,
-                    decoration: BoxDecoration(color: VyseColors.ink.withValues(alpha: .06), borderRadius: BorderRadius.circular(14)),
+                    decoration: Look.box(color: VyseColors.ink.withValues(alpha: .06), borderRadius: BorderRadius.circular(14)),
                     child: Icon(icon, size: 18, color: VyseColors.accent),
                   ),
                   const SizedBox(width: 12),
@@ -475,7 +475,7 @@ class _HomeState extends State<_Home> {
         Container(
           width: 270,
           margin: const EdgeInsets.only(left: Layout.railCollapsed),
-          decoration: BoxDecoration(
+          decoration: Look.box(
             color: Look.fill,
           ),
           child: PartyRoomsPanel(panel: true, topPadding: Layout.windowChrome(context)),
@@ -484,7 +484,7 @@ class _HomeState extends State<_Home> {
         if (members)
           Container(
             width: 290,
-            decoration: BoxDecoration(
+            decoration: Look.box(
               color: Look.fill,
             ),
             child: PartyMemberPanel(topPadding: Layout.windowChrome(context), onCount: (n) => _online.value = n),
@@ -506,7 +506,7 @@ class _ActionChip extends StatelessWidget {
     builder: (context, hovered, _) => AnimatedContainer(
       duration: const Duration(milliseconds: 150),
       padding: EdgeInsets.symmetric(horizontal: label == null ? 11 : 14, vertical: 9),
-      decoration: BoxDecoration(
+      decoration: Look.box(
         color: VyseColors.ink.withValues(alpha: hovered ? .14 : .08),
         borderRadius: BorderRadius.circular(14),
       ),

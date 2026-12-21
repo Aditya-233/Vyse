@@ -7,12 +7,14 @@ import '../../core/layout.dart';
 import '../../core/theme.dart';
 import '../../data/account/account.dart';
 import '../../widgets/common.dart';
+import '../../widgets/liquid.dart';
+import '../../core/look.dart';
 
 /// Sign in or create an account: a dialog on wide screens, a full-height sheet on phones.
 Future<void> showAccountSheet(BuildContext context, {bool register = false, bool changePassword = false}) {
   final body = _AccountForm(register: register, changePassword: changePassword);
   if (Layout.isPhone(context)) {
-    return showModalBottomSheet<void>(
+    return showVyseSheet<void>(
       context: context,
       isScrollControlled: true,
       useSafeArea: true,
@@ -24,10 +26,10 @@ Future<void> showAccountSheet(BuildContext context, {bool register = false, bool
       ),
     );
   }
-  return showDialog<void>(
+  return showVyseDialog<void>(
     context: context,
     barrierColor: Colors.black.withValues(alpha: .65),
-    builder: (context) => Dialog(
+    builder: (context) => VyseDialog(
       backgroundColor: VyseColors.surfaceHi,
       insetPadding: const EdgeInsets.all(24),
       shape: RoundedRectangleBorder(
@@ -508,7 +510,7 @@ class _ModeSwitch extends StatelessWidget {
   Widget build(BuildContext context) => Container(
     height: 44,
     padding: const EdgeInsets.all(4),
-    decoration: BoxDecoration(color: VyseColors.ink.withValues(alpha: .05), borderRadius: BorderRadius.circular(18)),
+    decoration: Look.box(color: VyseColors.ink.withValues(alpha: .05), borderRadius: BorderRadius.circular(18)),
     child: LayoutBuilder(
       builder: (context, c) => Stack(
         children: [
@@ -518,7 +520,7 @@ class _ModeSwitch extends StatelessWidget {
             alignment: register ? Alignment.centerRight : Alignment.centerLeft,
             child: Container(
               width: c.maxWidth / 2,
-              decoration: BoxDecoration(color: VyseColors.ink.withValues(alpha: .14), borderRadius: BorderRadius.circular(14)),
+              decoration: Look.box(color: VyseColors.ink.withValues(alpha: .14), borderRadius: BorderRadius.circular(14)),
             ),
           ),
           Row(
@@ -644,14 +646,14 @@ class _Submit extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Pressable(
     onTap: enabled ? onTap : null,
-    builder: (context, hovered, pressed) => AnimatedScale(
+    builder: (context, hovered, pressed) => Squish(
       scale: pressed && enabled ? .98 : 1,
       duration: const Duration(milliseconds: 120),
       child: AnimatedContainer(
         duration: const Duration(milliseconds: 160),
         height: 50,
         alignment: Alignment.center,
-        decoration: BoxDecoration(
+        decoration: Look.box(
           borderRadius: BorderRadius.circular(18),
           color: enabled || busy ? (hovered ? Colors.white : VyseColors.ink.withValues(alpha: .93)) : VyseColors.ink.withValues(alpha: .1),
         ),

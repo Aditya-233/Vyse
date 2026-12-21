@@ -76,7 +76,7 @@ void main() {
     expect(groups[2].note, equals('CineRepo'));
   });
 
-  testWidgets('Discover shows one pill per extension, feeds in sort bar, and genres inside Filters', (tester) async {
+  testWidgets("Discover groups an extension's lists, and has them and its genres as menus in one row", (tester) async {
     TestWidgetsFlutterBinding.ensureInitialized();
     tester.view.physicalSize = const Size(1280, 720);
     tester.view.devicePixelRatio = 1.0;
@@ -116,29 +116,31 @@ void main() {
     );
     await tester.pump();
 
-    // Feed pills sit in Row 2 (sort bar slot), genres are NOT dumped inline on Row 2.
+    // One row: the genre and the list as menus, and no Filters (there is nothing more to filter by).
     expect(find.text('Popular'), findsOneWidget);
-    expect(find.text('Recently Uploaded'), findsOneWidget);
-    expect(find.text('Filters'), findsOneWidget);
+    expect(find.text('Recently Uploaded'), findsNothing);
+    expect(find.text('Filters'), findsNothing);
     expect(find.text('Comedy'), findsNothing);
 
-    // Tapping Filters opens the extension Filter sheet/drawer containing Feed and Genres.
-    await tester.tap(find.text('Filters'));
+    await tester.tap(find.text('Genre'));
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 400));
-
-    expect(find.text('Feed'), findsOneWidget);
-    expect(find.text('Genres'), findsOneWidget);
+    expect(find.text('Any genre'), findsOneWidget);
     expect(find.text('Action'), findsOneWidget);
-    expect(find.text('Comedy'), findsOneWidget);
-
-    // Picking a genre inside the panel shows it as an active filter pill with badge count 1.
     await tester.tap(find.text('Comedy'));
     await tester.pump();
-    await tester.pump(const Duration(milliseconds: 100));
+    await tester.pump(const Duration(milliseconds: 400));
+    expect(find.text('Any genre'), findsNothing, reason: 'a pick closes the menu');
+    expect(find.text('Comedy'), findsOneWidget, reason: 'and the menu says what is picked');
 
-    expect(find.text('1'), findsOneWidget);
-    expect(find.text('Comedy'), findsWidgets);
+    await tester.tap(find.text('Popular'));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 400));
+    await tester.tap(find.text('Recently Uploaded'));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 400));
+    expect(find.text('Recently Uploaded'), findsOneWidget);
+    expect(find.text('Popular'), findsNothing);
   });
 
   testWidgets('Discover, Movies, TV Shows, Shorts, and Top Rated each render an independent tab search field', (tester) async {

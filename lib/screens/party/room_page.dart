@@ -34,8 +34,10 @@ import 'rooms_view.dart' show showRoomSizeDialog;
 import 'party_strip.dart' show HoldToTalk;
 import 'chat_view.dart';
 import 'party_widgets.dart';
+import '../../core/liquid.dart';
 import '../../core/look.dart';
 import '../../widgets/ambient.dart';
+import '../../widgets/liquid.dart';
 
 void _toast(BuildContext context, String text, {IconData icon = Icons.error_outline_rounded}) => showToast(
   context,
@@ -347,9 +349,9 @@ class _RoomPageState extends State<RoomPage> {
   Future<void> _edit(PartyRoom room) async {
     final name = TextEditingController(text: room.name);
     final topic = TextEditingController(text: room.topic);
-    final ok = await showDialog<bool>(
+    final ok = await showVyseDialog<bool>(
       context: context,
-      builder: (ctx) => AlertDialog(
+      builder: (ctx) => VyseAlertDialog(
         backgroundColor: VyseColors.surfaceHi,
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(30)),
         title: const Text('Edit room', style: TextStyle(fontSize: 18, fontWeight: FontWeight.w800)),
@@ -386,9 +388,9 @@ class _RoomPageState extends State<RoomPage> {
   }
 
   Future<void> _kick(RoomMember m) async {
-    final ok = await showDialog<bool>(
+    final ok = await showVyseDialog<bool>(
       context: context,
-      builder: (ctx) => AlertDialog(
+      builder: (ctx) => VyseAlertDialog(
         backgroundColor: VyseColors.surfaceHi,
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(30)),
         title: Text('Remove ${m.name}?', style: const TextStyle(fontWeight: FontWeight.w800)),
@@ -560,7 +562,7 @@ class _RoomPageState extends State<RoomPage> {
                           ),
                           Container(
                             width: chatWidth,
-                            decoration: BoxDecoration(
+                            decoration: Look.box(
                               color: Look.fill,
                             ),
                             child: chat,
@@ -613,7 +615,7 @@ class _Header extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Container(
     padding: EdgeInsets.fromLTRB(side - 8, Layout.windowChrome(context) + 10, pageRight(context), 12),
-    decoration: BoxDecoration(
+    decoration: Look.box(
       color: Look.fill,
     ),
     // One row at every width: Back, the room's name and topic (which give way first), then the
@@ -675,7 +677,7 @@ class _Header extends StatelessWidget {
                 builder: (context, hovered, _) => AnimatedContainer(
                   duration: const Duration(milliseconds: 140),
                   padding: EdgeInsets.symmetric(horizontal: narrow ? 10 : 12, vertical: 8),
-                  decoration: BoxDecoration(
+                  decoration: Look.box(
                     color: VyseColors.ink.withValues(alpha: hovered ? .12 : .07),
                     borderRadius: BorderRadius.circular(14),
                   ),
@@ -692,7 +694,7 @@ class _Header extends StatelessWidget {
               ),
             ],
             if (room.iOwn)
-              PopupMenuButton<String>(
+              VyseMenuButton<String>(
                 tooltip: 'Room settings',
                 color: VyseColors.surfaceHi,
                 shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
@@ -890,9 +892,9 @@ class _VoiceBar extends StatelessWidget {
       final on = state == VoiceState.on;
       return Container(
         padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
-        decoration: BoxDecoration(
-          color: partyCard,
-          borderRadius: BorderRadius.circular(22),
+        decoration: Look.box(
+          color: Liquid.on ? Look.fill : partyCard,
+          borderRadius: BorderRadius.circular(Liquid.on ? 28 : 22),
         ),
         // Laid out for the width the bar really has (a phone, a narrow window, the strip beside
         // the chat), not for the window's: the buttons always fit, and the words give way.
@@ -1008,10 +1010,10 @@ class _VoiceBar extends StatelessWidget {
     final ins = await Voice.inputs();
     final outs = await Voice.outputs();
     if (!context.mounted) return;
-    await showDialog<void>(
+    await showVyseDialog<void>(
       context: context,
       builder: (ctx) => StatefulBuilder(
-        builder: (ctx, setState) => AlertDialog(
+        builder: (ctx, setState) => VyseAlertDialog(
           backgroundColor: VyseColors.surfaceHi,
           shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(30)),
           title: const Text('Voice settings', style: TextStyle(fontSize: 18, fontWeight: FontWeight.w800)),
@@ -1044,7 +1046,7 @@ class _VoiceBar extends StatelessWidget {
                         ),
                         Container(
                           padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
-                          decoration: BoxDecoration(color: VyseColors.ink.withValues(alpha: .08), borderRadius: BorderRadius.circular(12)),
+                          decoration: Look.box(color: VyseColors.ink.withValues(alpha: .08), borderRadius: BorderRadius.circular(12)),
                           child: Text(keyName(Voice.pttKey.value), style: const TextStyle(fontWeight: FontWeight.w800)),
                         ),
                         const SizedBox(width: 8),
@@ -1146,7 +1148,7 @@ class _RoundToggle extends StatelessWidget {
         height: 40,
         width: label == null ? 40 : null,
         padding: label == null ? null : const EdgeInsets.symmetric(horizontal: 14),
-        decoration: BoxDecoration(
+        decoration: Look.box(
           borderRadius: BorderRadius.circular(26),
           color: red ? const Color(0xFFFF4D4F).withValues(alpha: hovered ? .3 : .18) : VyseColors.ink.withValues(alpha: hovered ? .14 : .08),
         ),
@@ -1283,7 +1285,7 @@ class _Tile extends StatelessWidget {
                   builder: (context, hovered, _) => Container(
                     width: 30,
                     height: 30,
-                    decoration: BoxDecoration(shape: BoxShape.circle, color: VyseColors.ink.withValues(alpha: hovered ? .12 : .06)),
+                    decoration: Look.box(shape: BoxShape.circle, color: VyseColors.ink.withValues(alpha: hovered ? .12 : .06)),
                     child: Icon(Icons.more_horiz_rounded, size: 18, color: hovered ? VyseColors.text : VyseColors.textDim),
                   ),
                 ),
@@ -1300,7 +1302,7 @@ class _EmptySeat extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Container(
-    decoration: BoxDecoration(
+    decoration: Look.box(
       borderRadius: BorderRadius.circular(22),
       color: Look.fill,
     ),
@@ -1460,9 +1462,9 @@ String keyName(LogicalKeyboardKey k) => k.keyLabel.trim().isNotEmpty ? k.keyLabe
 
 /// Waits for the next key press and returns it (Esc cancels; so do a remote's Back and a
 /// controller's B, which could never be the key you hold: they leave the page).
-Future<LogicalKeyboardKey?> _askKey(BuildContext context) => showDialog<LogicalKeyboardKey>(
+Future<LogicalKeyboardKey?> _askKey(BuildContext context) => showVyseDialog<LogicalKeyboardKey>(
   context: context,
-  builder: (ctx) => AlertDialog(
+  builder: (ctx) => VyseAlertDialog(
     backgroundColor: VyseColors.surfaceHi,
     shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(30)),
     title: const Text('Press a key', style: TextStyle(fontSize: 18, fontWeight: FontWeight.w800)),

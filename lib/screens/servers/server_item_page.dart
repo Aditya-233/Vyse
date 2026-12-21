@@ -13,6 +13,8 @@ import '../../widgets/common.dart';
 import '../../widgets/section_chrome.dart';
 import 'server_widgets.dart';
 import '../../widgets/ambient.dart';
+import '../../widgets/liquid.dart';
+import '../../core/look.dart';
 
 /// A film or a show: backdrop, what it is, Play / Resume, watched, and for shows every season
 /// and episode. Seasons and episodes open on their show, at their season.
@@ -206,7 +208,7 @@ class _ServerItemPageState extends State<ServerItemPage> {
                     gradient: LinearGradient(
                       begin: Alignment.topCenter,
                       end: Alignment.bottomCenter,
-                      colors: [Color(0x66121212), Color(0x00121212), VyseColors.bg.withValues(alpha: 0.80), VyseColors.bg],
+                      colors: [Color(0x66000000), Color(0x00000000), VyseColors.bg.withValues(alpha: 0.80), VyseColors.bg],
                       stops: [0, .25, .78, 1],
                     ),
                   ),
@@ -214,7 +216,7 @@ class _ServerItemPageState extends State<ServerItemPage> {
                 if (!phone)
                   DecoratedBox(
                     decoration: BoxDecoration(
-                      gradient: LinearGradient(colors: [VyseColors.bg.withValues(alpha: 0.90), Color(0x00121212)], stops: [0, .65]),
+                      gradient: LinearGradient(colors: [VyseColors.bg.withValues(alpha: 0.90), Color(0x00000000)], stops: [0, .65]),
                     ),
                   ),
               ]),
@@ -512,7 +514,7 @@ class _Tag extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Container(
     padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 4),
-    decoration: BoxDecoration(
+    decoration: Look.box(
       borderRadius: BorderRadius.circular(11),
       color: accent ? VyseColors.accent.withValues(alpha: .16) : VyseColors.ink.withValues(alpha: .07),
     ),
@@ -531,14 +533,14 @@ class _WatchedButton extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Pressable(
     onTap: busy ? null : onTap,
-    builder: (context, hovered, pressed) => AnimatedScale(
+    builder: (context, hovered, pressed) => Squish(
       scale: pressed ? .95 : (hovered ? 1.03 : 1),
       duration: const Duration(milliseconds: 160),
       child: AnimatedContainer(
         duration: const Duration(milliseconds: 200),
         height: compact ? 36 : 46,
         padding: EdgeInsets.symmetric(horizontal: compact ? 14 : 20),
-        decoration: BoxDecoration(
+        decoration: Look.box(
           borderRadius: BorderRadius.circular(compact ? 10 : 12),
           color: watched ? VyseColors.accent.withValues(alpha: hovered ? .26 : .18) : VyseColors.ink.withValues(alpha: hovered ? .2 : .1),
         ),
@@ -595,7 +597,7 @@ class _EpisodeRow extends StatelessWidget {
       builder: (context, hovered, pressed) => AnimatedContainer(
         duration: const Duration(milliseconds: 180),
         padding: const EdgeInsets.all(8),
-        decoration: BoxDecoration(
+        decoration: Look.box(
           borderRadius: BorderRadius.circular(18),
           color: highlight
               ? VyseColors.accent.withValues(alpha: hovered ? .12 : .07)

@@ -17,6 +17,7 @@ import '../../data/sources/plugins/js_plugins.dart' show PluginCatalog;
 import '../../models/manga/manga.dart';
 import '../../services/manga/manga_service.dart';
 import '../../widgets/common.dart';
+import '../../widgets/cover_deck.dart';
 import 'manga_widgets.dart';
 import '../../widgets/media_rows.dart';
 import '../../widgets/page_scrollbar.dart';
@@ -45,6 +46,10 @@ class MangaPage extends StatefulWidget {
 
   /// The built-in source on its own (its slider's See all): its tags and its endless grid.
   final bool builtIn;
+
+  /// A test's own latest series.
+  @visibleForTesting
+  static Future<List<Manga>> Function()? debugLatest;
 
   /// Opens searching for this (a search slider's See all).
   final String? initialQuery;
@@ -328,21 +333,11 @@ class _MangaPageState extends State<MangaPage> {
             ),
             if (tags.isNotEmpty)
               SliverToBoxAdapter(
-                child: SizedBox(
-                  height: 34,
-                  child: ListView.separated(
-                    scrollDirection: Axis.horizontal,
-                    padding: EdgeInsets.only(left: inset, right: right),
-                    itemCount: tags.length + (all ? 1 : 0),
-                    separatorBuilder: (_, _) => const SizedBox(width: 8),
-                    itemBuilder: (_, i) => all && i == 0
-                        ? FilterChipPill(label: widget.builtIn ? 'All' : 'Everything', selected: _tag == null && browsing, onTap: () => _pickTag(null))
-                        : FilterChipPill(
-                            label: tags[i - (all ? 1 : 0)],
-                            selected: browsing && picked == tags[i - (all ? 1 : 0)],
-                            onTap: () => _pickTag(tags[i - (all ? 1 : 0)]),
-                          ),
-                  ),
+                child: QuickPicks(
+                  padding: EdgeInsets.only(left: inset, right: right),
+                  options: [if (all) widget.builtIn ? 'All' : 'Everything', ...tags],
+                  isOn: (t) => browsing && (tags.contains(t) ? picked == t : _tag == null),
+                  onPick: (t) => _pickTag(tags.contains(t) ? t : null),
                 ),
               ),
             if (genres.isNotEmpty) ...[
@@ -370,6 +365,17 @@ class _MangaPageState extends State<MangaPage> {
             ],
             const SliverToBoxAdapter(child: SizedBox(height: 26)),
             if (_home && browsing) ...[
+              SliverToBoxAdapter(
+                child: FutureBuilder<List<DeckItem>>(
+                  future: _deck,
+                  builder: (context, snap) => snap.hasData && snap.data!.length < 2 || snap.hasError
+                      ? const SizedBox(width: double.infinity)
+                      : Padding(
+                          padding: EdgeInsets.fromLTRB(inset, 0, right, phone ? 30 : 42),
+                          child: CoverDeck(items: snap.data ?? const []),
+                        ),
+                ),
+              ),
               SliverToBoxAdapter(child: _ContinueShelf(coverW: coverW)),
               SliverToBoxAdapter(child: _FavoritesShelf(coverW: coverW)),
               // every source's latest, one slider each, built as you reach it
@@ -404,6 +410,47 @@ class _MangaPageState extends State<MangaPage> {
 
   static const _builtInName = 'WeebCentral';
 
+  /// The built-in source's latest, asked once for the deck and for its slider.
+  static Future<List<Manga>>? _newest;
+  static Future<List<Manga>> _latest() => _newest ??= (MangaPage.debugLatest?.call() ?? mangaService.getManga(page: 1)).catchError((Object e) {
+    _newest = null;
+    throw e;
+  });
+
+  /// What the tab opens with: what you are reading, then the latest.
+  late final Future<List<DeckItem>> _deck = () async {
+    final reading = await MangaHistory.load();
+    var latest = const <Manga>[];
+    if (!AppSettings.userSourcesOnly.value) {
+      try {
+        latest = await _latest();
+      } catch (_) {}
+    }
+    final seen = <String>{};
+    DeckItem item(Manga m, {String? kicker, String? meta, required String action, required VoidCallback open}) {
+      MangaSites.noteSeries(m); // (its cover may want its site's Referer)
+      return DeckItem(
+        id: m.id,
+        title: m.title,
+        cover: m.cover,
+        kicker: kicker,
+        meta: meta ?? [m.type, m.year].nonNulls.where((s) => s.isNotEmpty).join('  ·  '),
+        action: action,
+        icon: Icons.menu_book_rounded,
+        fallback: Icons.menu_book_rounded,
+        onOpen: open,
+      );
+    }
+
+    return [
+      for (final p in reading.take(3))
+        if (seen.add(p.manga.id))
+          item(p.manga, kicker: 'Continue reading', meta: p.chapterLabel ?? 'Chapter ${p.chapterIndex + 1}', action: 'Read on', open: () => resumeReading(context, p)),
+      for (final m in latest)
+        if (seen.add(m.id)) item(m, kicker: 'Just updated', action: 'See it', open: () => openManga(context, m)),
+    ].take(CoverDeck.most).toList();
+  }();
+
   /// Every source, the order its sliders go in: the built-in one, your pinned sites, then the
   /// rest, English first, then each language (most sites first); 18+ ones only when shown.
   List<_Provider> _providers(BuildContext context, {bool searching = false}) {
@@ -426,7 +473,7 @@ class _MangaPageState extends State<MangaPage> {
         key: 'builtin',
         name: _builtInName,
         list: 'Latest',
-        latest: () => mangaService.getManga(page: 1),
+        latest: _latest,
         search: (q) => mangaService.searchManga(q, page: 1),
         open: (q) => MangaPage(builtIn: true, initialQuery: q),
       ),

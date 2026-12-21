@@ -9,6 +9,7 @@ import '../../data/usenet/nntp_tuner.dart';
 import '../../data/usenet/usenet_play.dart';
 import '../../data/usenet/usenet_sources.dart';
 import '../../dpad/dpad_traversal.dart' show DpadStart;
+import '../../widgets/liquid.dart';
 
 /// Settings > Usenet > a provider > Tune connections: finds how many connections the account
 /// accepts from here, which port is fastest and how many connections reach full speed, then
@@ -21,7 +22,7 @@ import '../../dpad/dpad_traversal.dart' show DpadStart;
 /// With a remote: one main button, always in the same place on the right, whose words and job
 /// change as the run goes (Start, Stop, Apply or Close), so the ring stays on it; Back while
 /// measuring is Stop; Up and Down scroll what is written when there is more than fits.
-Future<int?> showConnectionTuner(BuildContext context, UsenetProvider provider) => showDialog<int>(
+Future<int?> showConnectionTuner(BuildContext context, UsenetProvider provider) => showVyseDialog<int>(
   context: context,
   useRootNavigator: true,
   barrierColor: Colors.black.withValues(alpha: .6),
@@ -247,7 +248,7 @@ class _TunerDialogState extends State<_TunerDialog> {
       onPopInvokedWithResult: (didPop, _) {
         if (!didPop) _stop();
       },
-      child: Dialog(
+      child: VyseDialog(
         backgroundColor: VyseColors.surfaceHi,
         insetPadding: EdgeInsets.symmetric(horizontal: size.width < 520 ? 16 : 24, vertical: 24),
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(30)),

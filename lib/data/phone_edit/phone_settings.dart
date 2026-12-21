@@ -24,6 +24,7 @@ import '../sources/film_sources/film_sources.dart' show FilmSource;
 import '../sources/film_sources/source_settings.dart';
 import '../sources/torrents.dart';
 import '../subtitles/subtitle_style.dart';
+import '../trackers/wetrakr_tracker.dart';
 import '../usenet/newznab.dart' show Newznab;
 import '../usenet/nntp.dart' show NntpResult, NntpTarget, nntpResultText, testProvider;
 import '../usenet/usenet_profile_json.dart';
@@ -1233,6 +1234,12 @@ List<PhoneSection> phoneSections({required List<SubtitleFontChoice> fonts}) {
       _Toggle(AppSettings.traktScrobble, 'Scrobble what I watch', 'Films, shows and anime, as you play them'),
       _Toggle(AppSettings.traktList, 'Sync My List', 'Adding here puts it on your Trakt watchlist'),
       _Toggle(AppSettings.traktHistory, 'History removals reach Trakt', 'Removing a title from History here also removes the plays VyseTV sent to Trakt'),
+      if (WeTrakrTracker.clientId.isNotEmpty) ...[
+        _Group('WeTrakr'),
+        _Toggle(AppSettings.wetrakrScrobble, 'Scrobble what I watch', 'Films, shows and anime, as you play them'),
+        _Toggle(AppSettings.wetrakrList, 'Sync My List', 'Adding here puts it on your WeTrakr planning list'),
+        _Toggle(AppSettings.wetrakrHistory, 'History removals reach WeTrakr', 'Removing a title from History here also clears its watch history on WeTrakr'),
+      ],
     ]),
     PhoneSection('profile', 'Profile and more', 'Your name here, Party and music, privacy and updates.', [
       _Text(AppSettings.displayName, 'Display name', max: 24, placeholder: 'Your name'),

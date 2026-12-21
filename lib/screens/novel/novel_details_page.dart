@@ -19,6 +19,7 @@ import '../../widgets/section_chrome.dart';
 import 'novel_reader_page.dart';
 import '../../widgets/ambient.dart';
 import '../../core/look.dart';
+import '../../widgets/liquid.dart';
 
 /// A novel, built like a manga series' page: the cover blown up and blurred as a full-screen
 /// backdrop, cover + facts + actions over it, then every chapter as a grid of flat tiles. When
@@ -209,7 +210,7 @@ class _NovelDetailsPageState extends State<NovelDetailsPage> {
     if (mounted) setState(() => _progress = prog);
   }
 
-  Future<void> _openMirrors() => showModalBottomSheet<void>(
+  Future<void> _openMirrors() => showVyseSheet<void>(
     context: context,
     // (over the phone's navbar, not under it)
     useRootNavigator: true,
@@ -337,7 +338,7 @@ class _NovelDetailsPageState extends State<NovelDetailsPage> {
             for (final g in n.genres.take(12))
               Container(
                 padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
-                decoration: BoxDecoration(borderRadius: BorderRadius.circular(18), color: VyseColors.ink.withValues(alpha: .06)),
+                decoration: Look.box(borderRadius: BorderRadius.circular(18), color: VyseColors.ink.withValues(alpha: .06)),
                 child: Text(g, style: TextStyle(fontSize: 11.5, fontWeight: FontWeight.w600, color: VyseColors.textSoft)),
               ),
           ]),
@@ -516,7 +517,7 @@ class _TextLink extends StatelessWidget {
     builder: (context, hovered, _) => AnimatedContainer(
       duration: const Duration(milliseconds: 150),
       padding: const EdgeInsets.fromLTRB(8, 6, 12, 6),
-      decoration: BoxDecoration(borderRadius: BorderRadius.circular(12), color: VyseColors.ink.withValues(alpha: hovered ? .1 : 0)),
+      decoration: Look.box(borderRadius: BorderRadius.circular(12), color: VyseColors.ink.withValues(alpha: hovered ? .1 : 0)),
       child: Row(mainAxisSize: MainAxisSize.min, children: [
         if (busy)
           SizedBox.square(dimension: 14, child: CircularProgressIndicator(strokeWidth: 2, color: VyseColors.accent))
@@ -682,7 +683,7 @@ class _MirrorRow extends StatelessWidget {
     builder: (context, hovered, _) => AnimatedContainer(
       duration: const Duration(milliseconds: 160),
       padding: const EdgeInsets.all(8),
-      decoration: BoxDecoration(
+      decoration: Look.box(
         color: hovered ? VyseColors.surfaceHi : VyseColors.ink.withValues(alpha: .03),
         borderRadius: BorderRadius.circular(16),
       ),

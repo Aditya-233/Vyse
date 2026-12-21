@@ -11,6 +11,8 @@ import 'package:flutter/services.dart';
 import 'package:window_manager/window_manager.dart';
 
 import '../../core/layout.dart';
+import '../../core/look.dart';
+import '../../core/liquid.dart';
 import '../../core/nav.dart' show rootNavigatorKey;
 import '../../core/logs/sub_log.dart';
 import '../../core/theme.dart';
@@ -76,6 +78,8 @@ import '../../dpad/dpad_traversal.dart';
 import '../../dpad/focusable_wrapper.dart';
 import '../../dpad/input_mode_tracker.dart';
 import 'player_chrome.dart';
+import 'player_deck.dart';
+import 'player_stage.dart';
 import 'player_episodes.dart';
 import 'content_warning_overlay.dart';
 import '../../data/sources/last_source.dart';
@@ -93,6 +97,7 @@ import '../../media_servers/media_servers.dart' show serverError;
 import 'subtitle_sync_panel.dart';
 import '../../core/platform/platform_detector.dart' show PlatformDetector;
 import '../../core/nav_sections.dart';
+import '../../widgets/liquid.dart';
 
 /// The episode being played, when the title is a show.
 class PlayerEpisode {
@@ -4343,9 +4348,9 @@ class _PlayerPageState extends State<_PlayerView> with WidgetsBindingObserver {
     _typing = true;
     String? picked;
     try {
-      picked = await showDialog<String>(
+      picked = await showVyseDialog<String>(
         context: context,
-        builder: (ctx) => AlertDialog(
+        builder: (ctx) => VyseAlertDialog(
           backgroundColor: VyseColors.surfaceHi,
           title: const Text('Load local subtitle', style: TextStyle(color: Colors.white, fontSize: 17, fontWeight: FontWeight.w700)),
           content: SizedBox(
@@ -5503,7 +5508,10 @@ class _PlayerPageState extends State<_PlayerView> with WidgetsBindingObserver {
     // On a TV each menu is a screen of its own, and Settings is three of them side by side
     // (tv_menus.dart): asked for by itself, it opens on the first of the three.
     if (tvMenus) tab ??= _Tab.quality;
+    // (on the player's own layout each menu has its own key, and Settings is the rest of them)
+    if (_stage) tab ??= _panel ? _tab : _Tab.more;
     setState(() {
+      if (_stage) _episodes = false;
       if (_panel && (tab == null || tab == _tab)) {
         _panel = false;
       } else {
@@ -5546,6 +5554,7 @@ class _PlayerPageState extends State<_PlayerView> with WidgetsBindingObserver {
       _sync = false;
       _episodes = !_episodes;
     });
+    if (_stage) _poke(); // (the tools are its menu bar)
   }
 
   /// Finds the next episode ahead of time; the card itself waits for the end of this one.
@@ -6264,10 +6273,12 @@ class _PlayerPageState extends State<_PlayerView> with WidgetsBindingObserver {
     // and the user wanted it back, 2026-12-11); a double click is full screen; Space pauses
     if (_sync || _episodes) {
       setState(() => _sync = _episodes = false);
+      if (_stage) _poke();
     } else if (!_touch && _isDoubleTap()) {
       _toggleFullscreen();
     } else if (_panel) {
       setState(() => _panel = false);
+      if (_stage) _poke();
     } else if (_chrome) {
       setState(() => _chrome = false);
     } else {
@@ -6310,12 +6321,21 @@ class _PlayerPageState extends State<_PlayerView> with WidgetsBindingObserver {
 
 
   /// Shows the controls and restarts the idle timer. They stay while the panel is open.
+  /// The list behind the player's More key is open: the controls stay up under it.
+  bool _moreOpen = false;
+
+  void _onMore(bool open) {
+    if (!mounted) return;
+    _moreOpen = open;
+    _poke();
+  }
+
   void _poke() {
     if (_locked) return;
     _hide?.cancel();
     if (!_chrome) setState(() => _chrome = true);
     _hide = Timer(const Duration(seconds: 4), () {
-      if (mounted && !_panel && !_sync && !_episodes && !_tileHeld) {
+      if (mounted && !_panel && !_sync && !_episodes && !_tileHeld && !_moreOpen) {
         setState(() => _chrome = false);
         _focusPicture(); // a control that is no longer shown must not keep focus
       }
@@ -6349,10 +6369,24 @@ class _PlayerPageState extends State<_PlayerView> with WidgetsBindingObserver {
     final side = phone ? 16.0 : 32.0;
     // the rail and the dock; and with what's playing above them
     final showInfo = !widget.embedded || widget.expanded;
-    final dockH = (phone ? 112.0 : 118.0) + bottomInset;
-    final barH = dockH + (showInfo ? (phone ? 96.0 : 124.0) : 0);
+    // (VyseTV's own layout: what's playing is at the top, so the foot is the rail and the tools)
+    final stage = _stage;
+    final upright = phone && size.height >= size.width;
+    final short = size.height < 520;
+    // a menu is open on the player's own layout: it stands over the tools, in place of the title
+    // and the transport (player_deck.dart)
+    final deck = stage && (_panel || _episodes);
+    // the title large over the rail, where the window has the height for it
+    final card = stage && !phone && !short && showInfo;
+    // (Liquid Glass: a phone's keys are on the rail's own line, with no row under it)
+    final quiet = stage && Liquid.on;
+    final dockH = (stage ? (phone ? (quiet ? 92.0 : (upright ? 148.0 : 126.0)) : (quiet ? 128.0 : 142.0)) : (phone ? 112.0 : 118.0)) + bottomInset;
+    // (a short window gives a menu everything but the tools)
+    final deckFoot = deck && short ? (phone ? (quiet ? 12.0 : 68.0) : 80.0) + bottomInset : dockH + 10;
+    final deckTop = top + (short ? 8.0 : (phone ? 76.0 : 84.0));
+    final barH = dockH + (showInfo && !stage ? (phone ? 96.0 : 124.0) : (card ? 170.0 : 0));
     // (a TV's menu takes the whole screen: the dock steps aside, as for the episodes)
-    _panelOverDock = _panel && (size.height < 520 || tvMenus);
+    _panelOverDock = _panel && (tvMenus || (short && !stage));
     if (_mpvSubtitles && size.height > 0) {
       final rest = SubtitleStyle.basePosition;
       // bottom subtitles clear the controls while they show; top ones stay put
@@ -6481,10 +6515,10 @@ class _PlayerPageState extends State<_PlayerView> with WidgetsBindingObserver {
                 if (!_started)
                   Positioned.fill(child: RepaintBoundary(child: _Backdrop(media: widget.media))),
                 // on a phone the middle button turns into the spinner while the controls are up
-                if (_loadingSources || (_buffering && (!phone || !_chromeUp)))
+                if (stage ? (_loadingSources || _buffering) && !_chromeUp : _loadingSources || (_buffering && (!phone || !_chromeUp)))
                   Center(child: RepaintBoundary(child: _Spinner(note: _error ?? _note ?? _loadNote ?? (_torrent != null ? _torrentNote : _searchNote))))
                 // the player gave the video up: why, where the spinner was
-                else if (_failureNow case final f? when !(phone && _chromeUp))
+                else if (_failureNow case final f? when !(phone && _chromeUp) && !deck)
                   Center(child: RepaintBoundary(child: PlaybackProblem(title: f.title, why: f.why, hint: f.hint))),
                 // a phone or a tablet: what taps on a side skipped, and 2x while held
                 if (_tapSkip != 0)
@@ -6501,7 +6535,7 @@ class _PlayerPageState extends State<_PlayerView> with WidgetsBindingObserver {
                 if (_warning case final w?)
                   Positioned(
                     left: side + 12 + MediaQuery.paddingOf(context).left,
-                    top: top + (phone ? 70 : 104),
+                    top: top + (stage ? (phone || short ? 122 : 92) : (phone ? 70 : 104)),
                     child: AnimatedOpacity(
                       opacity: _warningUp && !_panel && !_episodes && !_sync ? 1 : 0,
                       duration: const Duration(milliseconds: 450),
@@ -6529,12 +6563,12 @@ class _PlayerPageState extends State<_PlayerView> with WidgetsBindingObserver {
                   ),
                 ),
                 _fade(
-                  const Align(
+                  Align(
                     alignment: Alignment.topCenter,
                     child: SizedBox(
-                      height: 130,
+                      height: stage && showInfo ? top + 190 : 130,
                       width: double.infinity,
-                      child: DecoratedBox(
+                      child: const DecoratedBox(
                         decoration: BoxDecoration(
                           gradient: LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: [Color(0x8C000000), Color(0x00000000)]),
                         ),
@@ -6575,13 +6609,40 @@ class _PlayerPageState extends State<_PlayerView> with WidgetsBindingObserver {
                       ),
                     ),
                   ),
+                if (stage) Positioned.fill(child: DeckShade(open: deck)),
                 // Top: back, and the room's and the lock's buttons.
                 _fade(
+                  shown: !(deck && short),
                   Align(
                     alignment: Alignment.topCenter,
                     child: Padding(
                       padding: EdgeInsets.fromLTRB(side - 10, top + (phone ? 10 : 18), side - 10, 0),
-                      child: DpadRail(onEdge: _picture.toWindowBar, child: Row(children: [
+                      child: stage
+                          ? StageTop(
+                              onEdge: _picture.toWindowBar,
+                              phone: phone,
+                              leading: [
+                        if (!widget.embedded || widget.expanded) ...[
+                          _IconBtn(icon: Icons.arrow_back_rounded, tooltip: widget.embedded ? 'Back to the room (Esc)' : 'Back (Esc)', onTap: _back),
+                          const SizedBox(width: 8),
+                        ],
+                              ],
+                              trailing: [
+                        if (widget.party) const _VoiceButtons(),
+                        if (_touch) _IconBtn(icon: Icons.lock_open_rounded, tooltip: 'Lock', onTap: () => _setLocked(true)),
+                        if (widget.onMinimize != null)
+                          _IconBtn(icon: Icons.keyboard_arrow_down_rounded, tooltip: 'Minimize: keep watching in a small window (M)', size: 28, onTap: _minimize),
+                              ],
+                              title: showInfo && !card ? widget.media.title : null,
+                              logo: _logo,
+                              episode: _ep == null ? null : '${episodeLabel(_ep!.season, _ep!.number)}${_ep!.name == null ? '' : '  ·  ${_ep!.name}'}',
+                              source: _value(_Tab.sources),
+                              addon: _pick?.stream.addon,
+                              badges: _nowBadges,
+                              // (Liquid Glass: in More, with what it is)
+                              onSource: showInfo && !deck && !quiet ? () => _openPanel(_Tab.sources) : null,
+                            )
+                          : DpadRail(onEdge: _picture.toWindowBar, child: Row(children: [
                         if (!widget.embedded || widget.expanded) ...[
                           _IconBtn(icon: Icons.arrow_back_rounded, tooltip: widget.embedded ? 'Back to the room (Esc)' : 'Back (Esc)', onTap: _back),
                           const SizedBox(width: 8),
@@ -6595,17 +6656,31 @@ class _PlayerPageState extends State<_PlayerView> with WidgetsBindingObserver {
                     ),
                   ),
                 ),
-                if (phone && !_loadingSources)
+                if (stage ? phone || _failureNow == null : phone && !_loadingSources)
                   _fade(
+                    shown: !deck,
                     Center(
-                      child: _PhoneTransport(
-                        paused: !_playing,
-                        buffering: _buffering,
-                        note: _error ?? _note,
-                        onPause: _togglePause,
-                        onSeek: _seek,
-                        position: _position,
-                      ),
+                      child: stage
+                          ? StageTransport(
+                              scale: phone ? 1 : (size.height < 620 ? 1.15 : 1.4),
+                              play: phone
+                                  ? _PhonePlay(paused: !_playing && !_loadingSources, buffering: _buffering || _loadingSources, onPause: _togglePause, size: 74)
+                                  : PlayKey(paused: !_playing, waiting: _loadingSources || (_buffering && _playing), onTap: _togglePause, size: size.height < 620 ? 76 : 98),
+                              seekSeconds: AppSettings.seekSeconds.value,
+                              onBack: () => _seek(_position.value - Duration(seconds: AppSettings.seekSeconds.value)),
+                              onForward: () => _seek(_position.value + Duration(seconds: AppSettings.seekSeconds.value)),
+                              onPrevious: _store == null ? null : _playPrevious,
+                              onNext: _store == null && widget.anime == null ? null : _playNext,
+                              note: _error ?? _note ?? (_loadingSources || _buffering ? _loadNote ?? (_torrent != null ? _torrentNote : _searchNote) : null),
+                            )
+                          : _PhoneTransport(
+                              paused: !_playing,
+                              buffering: _buffering,
+                              note: _error ?? _note,
+                              onPause: _togglePause,
+                              onSeek: _seek,
+                              position: _position,
+                            ),
                     ),
                   ),
                 // Bottom: what's playing, the rail, the dock.
@@ -6618,7 +6693,7 @@ class _PlayerPageState extends State<_PlayerView> with WidgetsBindingObserver {
                         mainAxisSize: MainAxisSize.min,
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          if (showInfo) ...[
+                          if (showInfo && !stage) ...[
                             ConstrainedBox(
                               constraints: BoxConstraints(maxWidth: phone ? double.infinity : size.width * .55),
                               child: NowPlaying(
@@ -6634,18 +6709,64 @@ class _PlayerPageState extends State<_PlayerView> with WidgetsBindingObserver {
                             ),
                             SizedBox(height: phone ? 10 : 16),
                           ],
-                          RailCaption(position: _position, duration: _duration, chapters: _chapters, rate: _speed),
-                          PlayerRail(
-                            position: _position,
-                            duration: _duration,
-                            buffered: _buffered,
-                            chapters: _chapters,
-                            marks: _segments,
-                            thumbs: _thumbs,
-                            onSeek: _seek,
-                            seekSeconds: AppSettings.seekSeconds.value,
-                          ),
-                          if (phone)
+                          if (card && !deck)
+                            Padding(
+                              padding: const EdgeInsets.only(bottom: 16),
+                              child: ConstrainedBox(
+                                constraints: BoxConstraints(maxWidth: math.min(620, size.width * .45)),
+                                child: StageTitle(
+                                  title: widget.media.title,
+                                  logo: _logo,
+                                  episode: _ep == null ? null : '${episodeLabel(_ep!.season, _ep!.number)}${_ep!.name == null ? '' : '  ·  ${_ep!.name}'}',
+                                  about: _started && !_playing && size.height >= 680 ? widget.media.overview : null,
+                                ),
+                              ),
+                            ),
+                          if (stage && deck && short)
+                            const SizedBox.shrink()
+                          else if (stage)
+                            StageRail(
+                              position: _position,
+                              duration: _duration,
+                              chapters: _chapters,
+                              rate: _speed,
+                              phone: phone,
+                              aside: [if (upright && !quiet) ..._tools(phone: true, landscape: false).where((t) => t.aside)],
+                              keys: quiet && phone ? StageKeys(tools: _tools(phone: true, landscape: !upright), onMore: _onMore, width: 44) : null,
+                              rail: _rail(),
+                            )
+                          else ...[
+                            RailCaption(position: _position, duration: _duration, chapters: _chapters, rate: _speed),
+                            _rail(),
+                          ],
+                          if (quiet && phone)
+                            const SizedBox.shrink()
+                          else if (stage && phone)
+                            StagePhoneTools(
+                              tools: [
+                                for (final t in _tools(phone: true, landscape: !upright))
+                                  // (upright, Sources is the button under the title)
+                                  if (!upright || (!t.aside && !(showInfo && t.label == 'Sources'))) t,
+                              ],
+                            )
+                          else if (stage)
+                            StageDock(
+                              // (none on a device whose own keys set it)
+                              volume: !playersHaveVolume
+                                  ? null
+                                  : (slider) => PlayerVolume(
+                                      volume: _volume,
+                                      max: volumeTopOf(_player), // (130: the boost, where mpv plays)
+                                      slider: slider,
+                                      onVolume: (v) {
+                                        setState(() => _volume = v);
+                                        _player.setVolume(v);
+                                      },
+                                    ),
+                              tools: _tools(phone: false, landscape: size.width > size.height),
+                              onMore: _onMore,
+                            )
+                          else if (phone)
                             PhoneTools(
                                 subtitlesOn: _subtitle != 'Off',
                                 onSubtitles: () => _openPanel(_Tab.subtitles),
@@ -6727,13 +6848,19 @@ class _PlayerPageState extends State<_PlayerView> with WidgetsBindingObserver {
                         open: _panel,
                         tab: _tab,
                         side: side,
-                        top: top,
+                        top: stage ? deckTop : top,
                         dockH: dockH,
                         onTab: (t) => setState(() => _tab = t),
                         body: _body,
                         // (a TV's screens: any menu's contents, and what each has in use)
                         bodyOf: _pane,
-                        value: _value,
+                        // (a link that will not play, picked here: said here)
+                        value: (t) => stage && t == _Tab.sources && _failureNow != null ? _error! : _value(t),
+                        deck: stage ? deckFoot : null,
+                        onClose: () {
+                          setState(() => _panel = false);
+                          _poke();
+                        },
                       ),
                     ),
                   ),
@@ -6781,7 +6908,29 @@ class _PlayerPageState extends State<_PlayerView> with WidgetsBindingObserver {
                     ),
                   ),
                 ),
-                if (_store != null && _ep != null)
+                if (stage && _store != null && _ep != null)
+                  Positioned.fill(
+                    child: ExcludeFocus(
+                      excluding: !_episodes,
+                      child: DpadRegion(
+                        node: _episodesRegion,
+                        child: DeckFrame(
+                            open: _episodes,
+                            title: 'Episodes',
+                            wide: true,
+                            side: side,
+                            top: deckTop,
+                            bottom: deckFoot,
+                            onClose: () {
+                              setState(() => _episodes = false);
+                              _poke();
+                            },
+                            body: (fit) => EpisodeStrip(store: _store, current: _ep!, onPick: _goTo, height: fit.maxBody),
+                          ),
+                      ),
+                    ),
+                  )
+                else if (_store != null && _ep != null)
                   AnimatedPositioned(
                     duration: const Duration(milliseconds: 340),
                     curve: Curves.easeOutCubic,
@@ -6947,21 +7096,91 @@ class _PlayerPageState extends State<_PlayerView> with WidgetsBindingObserver {
     );
   }
 
-  bool get _chromeUp => _chrome && !_sync && !_episodes && !_panelOverDock;
+  /// The player's own layout (a TV has its own, whatever is chosen).
+  bool get _stage => AppSettings.playerStage && !tvMenus;
 
-  Widget _fade(Widget child) => IgnorePointer(
-    ignoring: !_chromeUp,
+  // (on the player's own layout the episodes are a menu over the tools, which stay)
+  bool get _chromeUp => _chrome && !_sync && (!_episodes || _stage) && !_panelOverDock;
+
+  Widget _rail() => PlayerRail(
+    position: _position,
+    duration: _duration,
+    buffered: _buffered,
+    chapters: _chapters,
+    marks: _segments,
+    thumbs: _thumbs,
+    onSeek: _seek,
+    seekSeconds: AppSettings.seekSeconds.value,
+  );
+
+  /// Everything the classic dock's keys do, for VyseTV's own layout (player_stage.dart).
+  List<StageTool> _tools({required bool phone, required bool landscape}) => [
+    if (_store != null) StageTool(label: 'Episodes', main: true, icon: Icons.video_library_outlined, tooltip: phone ? 'Episodes' : 'Episodes (E)', open: _episodes, onTap: _toggleEpisodes),
+    StageTool(
+      label: 'Subtitles',
+      main: true,
+      icon: _subtitle != 'Off' ? Icons.closed_caption_rounded : Icons.closed_caption_off_outlined,
+      tooltip: phone ? 'Subtitles' : 'Subtitles (C)',
+      on: _subtitle != 'Off',
+      open: _panel && _tab == _Tab.subtitles,
+      onTap: () => _openPanel(_Tab.subtitles),
+    ),
+    StageTool(label: 'Audio', detail: _value(_Tab.audio), icon: Icons.graphic_eq_rounded, tooltip: 'Audio', open: _panel && _tab == _Tab.audio, onTap: () => _openPanel(_Tab.audio)),
+    StageTool(label: 'Quality', detail: _value(_Tab.quality), icon: Icons.high_quality_outlined, tooltip: 'Quality', open: _panel && _tab == _Tab.quality, onTap: () => _openPanel(_Tab.quality)),
+    StageTool(label: 'Sources', detail: _value(_Tab.sources), icon: Icons.stream_rounded, tooltip: 'Sources', open: _panel && _tab == _Tab.sources, onTap: () => _openPanel(_Tab.sources)),
+    StageTool(label: _speed == 1 ? 'Speed' : _speedLabel(_speed), detail: _value(_Tab.speed), icon: Icons.speed_rounded, tooltip: 'Speed', on: _speed != 1, open: _panel && _tab == _Tab.speed, onTap: () => _openPanel(_Tab.speed)),
+    StageTool(
+      label: _shape == PictureShape.fit ? 'Picture' : _shape.label,
+      detail: _shape.label,
+      icon: Icons.aspect_ratio_rounded,
+      tooltip: phone ? 'Aspect ratio' : 'Aspect ratio (A)',
+      on: _shape != PictureShape.fit,
+      aside: true,
+      wordless: true,
+      onTap: () {
+        _setShape(_shape.next, note: true);
+        _poke(); // (the controls stay up to read what it changed to)
+      },
+    ),
+    if (_turnable && !widget.embedded && !widget.mini)
+      StageTool(
+        label: 'Rotate',
+        main: true,
+        icon: landscape ? Icons.stay_current_portrait_rounded : Icons.screen_rotation_rounded,
+        tooltip: landscape ? 'Turn upright' : 'Turn sideways',
+        aside: true,
+        wordless: true,
+        onTap: _turn,
+      ),
+    StageTool(label: 'Settings', icon: Icons.tune_rounded, tooltip: phone ? 'Settings' : 'Settings (S)', open: _panel && (_tab == _Tab.more || _tab == _Tab.info), onTap: () => _openPanel(_panel && _tab == _Tab.info ? _Tab.info : _Tab.more)),
+    if (_pipOk && !widget.embedded) StageTool(label: 'Pop out', icon: Icons.picture_in_picture_alt_rounded, tooltip: 'Picture-in-picture (I)', wordless: true, aside: true, onTap: _enterPip),
+    if (!phone && isDesktopNative)
+      StageTool(
+        label: 'Full screen',
+        main: true,
+        icon: _fullscreen ? Icons.fullscreen_exit_rounded : Icons.fullscreen_rounded,
+        tooltip: 'Full screen (F)',
+        wordless: true,
+        onTap: _toggleFullscreen,
+      ),
+  ];
+
+  Widget _fade(Widget child, {bool shown = true}) {
+    final up = _chromeUp && shown;
+    return IgnorePointer(
+    ignoring: !up,
     // hidden controls take no taps, and no focus either
     child: ExcludeFocus(
-      excluding: !_chromeUp,
+      excluding: !up,
       // quick to appear, slower to fade away
       child: AnimatedOpacity(
-        opacity: _chromeUp ? 1 : 0,
-        duration: Duration(milliseconds: _chromeUp ? 110 : 280),
+        opacity: up ? 1 : 0,
+        duration: Duration(milliseconds: up ? 110 : 280),
         child: RepaintBoundary(child: child),
       ),
     ),
   );
+  }
 
   /// Films and shows: each source in the order it's asked, opening to its links.
   Widget _filmSourcesPane(FilmSession session) {
@@ -7102,7 +7321,7 @@ class _PlayerPageState extends State<_PlayerView> with WidgetsBindingObserver {
       follow: _follower && _ownAudio
           ? MenuAudio(title: "Follow the host's audio", detail: WatchParty.state.value?.audio ?? 'Your own preference, as the host picked none', onTap: _followHostAudio)
           : null,
-      linksCaption: 'ALSO ON ${(_playingLink?.source.name ?? '').toUpperCase()}',
+      linksCaption: 'Also on ${_playingLink?.source.name ?? ''}',
       elsewhere: [
         // other languages live on their own servers
         for (final s in _servers)
@@ -7183,7 +7402,7 @@ class _PlayerPageState extends State<_PlayerView> with WidgetsBindingObserver {
     ),
     _Tab.more => MorePane(
       sections: [
-        ('PICTURE', [
+        ('Picture', [
           MenuChoice<PictureShape>(
             title: 'Aspect ratio',
             detail: 'Fill crops it to the screen, Stretch pulls it to it. 16:9, 4:3 and 21:9 last until the player closes',
@@ -7223,7 +7442,15 @@ class _PlayerPageState extends State<_PlayerView> with WidgetsBindingObserver {
               },
             ),
         ]),
-        ('CONTROLS', [
+        ('Controls', [
+          if (!tvMenus)
+            MenuChoice<String>(
+              title: 'Player layout',
+              detail: 'VyseTV: Play in the middle, menus over the picture. Classic: the one before it',
+              value: AppSettings.playerStage ? 'stage' : 'classic',
+              options: const [('stage', 'VyseTV'), ('classic', 'Classic')],
+              onChanged: (v) => setState(() => AppSettings.playerLook.set(v)),
+            ),
           MenuStepper(
             title: 'Audio sync',
             detail: 'Shift audio forward/back for Bluetooth speakers or headphones',
@@ -7249,13 +7476,13 @@ class _PlayerPageState extends State<_PlayerView> with WidgetsBindingObserver {
           ),
         ]),
         if (!_notMpv)
-          ('UPSCALING', [
+          ('Upscaling', [
             // (on a TV only the ones its graphics chip runs smoothly: see Upscaler.offered)
             for (final u in pz.Upscaler.offered)
               MenuRow(title: u.label, detail: u.detail, selected: pz.Upscaler.chosen(AppSettings.upscaler.value).id == u.id, start: false, onTap: () => AppSettings.upscaler.set(u.id)),
           ]),
         if (!widget.party)
-          ('SLEEP TIMER', [
+          ('Sleep timer', [
             MenuChoice<int>(
               title: _sleepTitle,
               value: _sleepMinutes ?? 0,
@@ -7263,7 +7490,7 @@ class _PlayerPageState extends State<_PlayerView> with WidgetsBindingObserver {
               onChanged: _setSleep,
             ),
           ]),
-        ('DISPLAY', [
+        ('Display', [
           // (an LG TV says it is Linux; its player and panel do HDR by themselves)
           if ((Platform.isWindows || Platform.isLinux) && !_tvPlayer)
             MenuToggle(
@@ -7289,7 +7516,7 @@ class _PlayerPageState extends State<_PlayerView> with WidgetsBindingObserver {
               },
             ),
         ]),
-        ('OPEN', [
+        ('Open', [
           if (_pipOk) MenuRow(title: 'Picture-in-picture', detail: 'Keep watching in a small window', chevron: true, onTap: _enterPip),
           if (_canDownload)
             MenuRow(
@@ -7311,7 +7538,7 @@ class _PlayerPageState extends State<_PlayerView> with WidgetsBindingObserver {
             for (final p in _externals)
               MenuRow(title: 'Open in ${p.name}', detail: 'From where you are · VyseTV pauses', chevron: true, onTap: () => _openExternal(p)),
         ]),
-        ('THIS VIDEO', [
+        ('This video', [
           MenuRow(
             title: 'Stream info',
             detail: 'What is playing, and a card for reporting a problem',
@@ -7480,6 +7707,50 @@ class PlaybackProblem extends StatelessWidget {
   );
 }
 
+/// A phone's Play / pause.
+class _PhonePlay extends StatelessWidget {
+  const _PhonePlay({required this.paused, required this.buffering, required this.onPause, this.size = 62});
+  final bool paused;
+  final bool buffering;
+  final VoidCallback onPause;
+  final double size;
+
+  @override
+  Widget build(BuildContext context) => Pressable(
+          onTap: onPause,
+          autofocus: true, // with a D-pad, the controls start here when they come up
+          builder: (context, _, pressed) => Squish(
+            scale: pressed ? .92 : 1,
+            duration: const Duration(milliseconds: 120),
+            // buffering: the spinner takes the button's place (it still pauses), not a ring
+            // squeezed round its corners
+            child: SizedBox.square(
+              dimension: size + 10,
+              child: Center(
+                child: AnimatedSwitcher(
+                  duration: const Duration(milliseconds: 160),
+                  child: buffering && !paused
+                      ? const SizedBox.square(
+                          key: ValueKey('wait'),
+                          dimension: 46,
+                          child: CircularProgressIndicator(strokeWidth: 2.5, color: Colors.white, strokeCap: StrokeCap.round),
+                        )
+                      : Container(
+                          key: const ValueKey('button'),
+                          width: size,
+                          height: size,
+                          decoration: Liquid.on
+                              ? const LiquidDecoration(color: Color(0x73131316), shape: BoxShape.circle)
+                              : BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(size * .42)),
+                          child: Icon(paused ? Icons.play_arrow_rounded : Icons.pause_rounded, size: size * .58, color: Liquid.on ? Colors.white : Colors.black),
+                        ),
+                ),
+              ),
+            ),
+          ),
+        );
+}
+
 class _PhoneTransport extends StatelessWidget {
   const _PhoneTransport({required this.paused, required this.buffering, required this.note, required this.onPause, required this.onSeek, required this.position});
   final bool paused;
@@ -7492,47 +7763,12 @@ class _PhoneTransport extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final seek = AppSettings.seekSeconds.value;
-    final (back, fwd) = switch (seek) {
-      5 => (Icons.replay_5_rounded, Icons.forward_5_rounded),
-      10 => (Icons.replay_10_rounded, Icons.forward_10_rounded),
-      30 => (Icons.replay_30_rounded, Icons.forward_30_rounded),
-      _ => (Icons.fast_rewind_rounded, Icons.fast_forward_rounded), // no numbered icon for 15
-    };
+    final (back, fwd) = skipIcons(seek);
     return Column(mainAxisSize: MainAxisSize.min, children: [
       Row(mainAxisSize: MainAxisSize.min, children: [
         _IconBtn(icon: back, tooltip: 'Back ${seek}s', size: 30, onTap: () => onSeek(position.value - Duration(seconds: seek))),
         const SizedBox(width: 36),
-        Pressable(
-          onTap: onPause,
-          autofocus: true, // with a D-pad, the controls start here when they come up
-          builder: (context, _, pressed) => AnimatedScale(
-            scale: pressed ? .92 : 1,
-            duration: const Duration(milliseconds: 120),
-            // buffering: the spinner takes the button's place (it still pauses), not a ring
-            // squeezed round its corners
-            child: SizedBox.square(
-              dimension: 72,
-              child: Center(
-                child: AnimatedSwitcher(
-                  duration: const Duration(milliseconds: 160),
-                  child: buffering && !paused
-                      ? const SizedBox.square(
-                          key: ValueKey('wait'),
-                          dimension: 46,
-                          child: CircularProgressIndicator(strokeWidth: 2.5, color: Colors.white, strokeCap: StrokeCap.round),
-                        )
-                      : Container(
-                          key: const ValueKey('button'),
-                          width: 62,
-                          height: 62,
-                          decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(26)),
-                          child: Icon(paused ? Icons.play_arrow_rounded : Icons.pause_rounded, size: 36, color: Colors.black),
-                        ),
-                ),
-              ),
-            ),
-          ),
-        ),
+        _PhonePlay(paused: paused, buffering: buffering, onPause: onPause),
         const SizedBox(width: 36),
         _IconBtn(icon: fwd, tooltip: 'Forward ${seek}s', size: 30, onTap: () => onSeek(position.value + Duration(seconds: seek))),
       ]),
@@ -7559,11 +7795,14 @@ class _IconBtn extends StatelessWidget {
   Widget build(BuildContext context) => Pressable(
     tooltip: tooltip,
     onTap: onTap,
-    builder: (context, hovered, pressed) => AnimatedScale(
+    builder: (context, hovered, pressed) => Squish(
       scale: pressed ? .88 : (hovered ? 1.12 : 1),
       duration: const Duration(milliseconds: 130),
-      child: SizedBox.square(
-        dimension: size + 20,
+      child: Container(
+        width: size + 20,
+        height: size + 20,
+        margin: Liquid.on ? const EdgeInsets.only(right: 6) : null,
+        decoration: Liquid.on ? BoxDecoration(shape: BoxShape.circle, color: hovered ? const Color(0x26FFFFFF) : const Color(0x00FFFFFF)) : null,
         child: Icon(icon, size: size, color: hovered ? Colors.white : const Color(0xFFE8E9F0)),
       ),
     ),
@@ -7583,14 +7822,14 @@ class _SkipButton extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Pressable(
     onTap: onTap,
-    builder: (context, hovered, pressed) => AnimatedScale(
+    builder: (context, hovered, pressed) => Squish(
       scale: pressed ? .95 : (hovered ? 1.03 : 1),
       duration: const Duration(milliseconds: 140),
       child: ClipRRect(
         borderRadius: BorderRadius.circular(compact ? 22 : 26),
         child: Container(
-          decoration: BoxDecoration(
-            color: hovered ? const Color(0xF51D1D20) : const Color(0xE6101118),
+          decoration: Look.box(
+            color: hovered ? const Color(0xF51D1D20) : (Liquid.on ? const Color(0xB3161618) : const Color(0xE6161618)),
             borderRadius: BorderRadius.circular(compact ? 22 : 26),
           ),
           child: Stack(children: [
@@ -7641,12 +7880,12 @@ class _UnlockButton extends StatelessWidget {
   Widget build(BuildContext context) => Pressable(
     tooltip: 'Unlock',
     onTap: onTap,
-    builder: (context, _, pressed) => AnimatedScale(
+    builder: (context, _, pressed) => Squish(
       scale: pressed ? .92 : 1,
       duration: const Duration(milliseconds: 120),
       child: Container(
         padding: const EdgeInsets.fromLTRB(14, 12, 18, 12),
-        decoration: BoxDecoration(color: Colors.black.withValues(alpha: .6), borderRadius: BorderRadius.circular(28)),
+        decoration: Look.box(color: Colors.black.withValues(alpha: .6), borderRadius: BorderRadius.circular(28)),
         child: const Row(mainAxisSize: MainAxisSize.min, children: [
           Icon(Icons.lock_rounded, size: 22),
           SizedBox(width: 8),

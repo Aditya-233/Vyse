@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../../core/theme.dart';
 import '../../data/sources/debrid/debrid.dart';
 import '../../data/party/rooms.dart';
+import '../liquid.dart';
 
 /// The room this device's owner already said yes for (until the app closes).
 String? _allowedRoom;
@@ -14,9 +15,9 @@ Future<bool> allowDebridInRoom(BuildContext context) async {
   final room = Rooms.mine.value?.id;
   if (room != null && room == _allowedRoom) return true;
   final name = Debrid.name;
-  final ok = await showDialog<bool>(
+  final ok = await showVyseDialog<bool>(
     context: context,
-    builder: (ctx) => AlertDialog(
+    builder: (ctx) => VyseAlertDialog(
       backgroundColor: VyseColors.surfaceHi,
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(30)),
       // phones: narrow margins, and the text scrolls when the screen is short (landscape);

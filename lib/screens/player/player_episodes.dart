@@ -2,6 +2,7 @@ import 'dart:math' as math;
 import 'dart:ui' show PathMetric;
 
 import 'package:cached_network_image/cached_network_image.dart';
+import 'package:flutter/gestures.dart' show PointerScrollEvent;
 import 'package:flutter/material.dart';
 
 import '../../core/layout.dart';
@@ -11,6 +12,7 @@ import '../../data/app_settings.dart';
 import '../../data/catalog/meta_addons.dart';
 import '../../data/catalog/tmdb.dart';
 import '../../data/playback/watch_progress.dart';
+import '../../dpad/dpad_traversal.dart';
 import '../../widgets/common.dart';
 import '../../widgets/section_chrome.dart' show NetImage;
 import '../../widgets/watched_marks.dart';
@@ -18,6 +20,7 @@ import 'player_menus.dart';
 import 'player_page.dart' show PlayerEpisode;
 import 'tv_menus.dart';
 import '../../core/look.dart';
+import '../../widgets/liquid.dart';
 
 class EpisodeInfo {
   const EpisodeInfo(this.season, this.number, this.name, this.overview, this.still, this.runtime, this.aired);
@@ -162,7 +165,7 @@ class _EpisodesPanelState extends State<EpisodesPanel> {
       duration: const Duration(milliseconds: 160),
       width: size,
       height: size,
-      decoration: BoxDecoration(shape: BoxShape.circle, color: Colors.white.withValues(alpha: hovered ? .16 : .07)),
+      decoration: Look.box(shape: BoxShape.circle, color: Colors.white.withValues(alpha: hovered ? .16 : .07)),
       child: Icon(Icons.skip_previous_rounded, size: size * .54),
     ),
   );
@@ -174,7 +177,7 @@ class _EpisodesPanelState extends State<EpisodesPanel> {
       duration: const Duration(milliseconds: 160),
       width: size,
       height: size,
-      decoration: BoxDecoration(shape: BoxShape.circle, color: Colors.white.withValues(alpha: hovered ? .16 : .07)),
+      decoration: Look.box(shape: BoxShape.circle, color: Colors.white.withValues(alpha: hovered ? .16 : .07)),
       child: Icon(Icons.close_rounded, size: size * .52),
     ),
   );
@@ -516,7 +519,7 @@ class _SeasonPill extends StatelessWidget {
         curve: MenuInk.ease,
         padding: const EdgeInsets.symmetric(horizontal: 15),
         alignment: Alignment.center,
-        decoration: BoxDecoration(
+        decoration: Look.box(
           borderRadius: BorderRadius.circular(16),
           color: Colors.white.withValues(alpha: selected ? .19 : (hovered ? .1 : .06)),
         ),
@@ -584,7 +587,7 @@ class _EpisodeRow extends StatelessWidget {
         onLongPress: playing || onTap == null ? null : onMark,
         autofocus: start,
         railEntry: entry,
-        builder: (context, hovered, pressed) => AnimatedScale(
+        builder: (context, hovered, pressed) => Squish(
           scale: pressed ? .985 : 1,
           duration: const Duration(milliseconds: 120),
           child: AnimatedContainer(
@@ -592,7 +595,7 @@ class _EpisodeRow extends StatelessWidget {
             curve: MenuInk.ease,
             margin: EdgeInsets.symmetric(vertical: short ? 1 : 2),
             padding: EdgeInsets.all(short ? 6 : 8),
-            decoration: BoxDecoration(
+            decoration: Look.box(
               borderRadius: BorderRadius.circular(19),
               color: playing ? Look.fillStrong : (hovered ? MenuInk.hover : const Color(0x00FFFFFF)),
             ),
@@ -682,6 +685,364 @@ class _EpisodeRow extends StatelessWidget {
   }
 }
 
+// ───────────────────────── Episodes as a strip ─────────────────────────
+
+/// The episodes on the player's own layout (player_deck.dart): a strip of pictures across the
+/// foot of the picture, the seasons over it. It opens on the episode playing.
+class EpisodeStrip extends StatefulWidget {
+  const EpisodeStrip({super.key, required this.store, required this.current, required this.onPick, required this.height});
+  final EpisodeStore store;
+  final PlayerEpisode current;
+  final ValueChanged<EpisodeInfo> onPick;
+
+  /// The most it may be tall.
+  final double height;
+
+  @override
+  State<EpisodeStrip> createState() => _EpisodeStripState();
+}
+
+class _EpisodeStripState extends State<EpisodeStrip> {
+  late int _season = widget.current.season;
+
+  @override
+  void didUpdateWidget(EpisodeStrip old) {
+    super.didUpdateWidget(old);
+    if (old.current.season != widget.current.season || old.current.number != widget.current.number) _season = widget.current.season;
+  }
+
+  bool _playing(EpisodeInfo e) => e.season == widget.current.season && e.number == widget.current.number;
+  bool _seen(EpisodeInfo e) => WatchProgress.isSeen(widget.store.show, season: e.season, episode: e.number);
+
+  @override
+  Widget build(BuildContext context) => FutureBuilder<List<Season>>(
+    future: widget.store.seasons,
+    builder: (context, snap) {
+      final seasons = snap.data ?? const <Season>[];
+      final many = seasons.length > 1;
+      final width = MediaQuery.sizeOf(context).width;
+      final room = widget.height - (many ? 48 : 0);
+      // (as large as the room allows: a picture, and what it is under it)
+      final brief = room < 250;
+      final words = MediaQuery.textScalerOf(context).scale(brief ? 44.0 : 106.0);
+      final picture = math.max(96.0, math.min(width < 700 ? 232.0 : 316.0, (room - words - 10) * 16 / 9));
+      final height = math.min(room, picture * 9 / 16 + words + 10);
+      return Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          if (many)
+            SizedBox(
+              height: 48,
+              child: Align(
+                alignment: Alignment.topLeft,
+                child: SizedBox(
+                  height: 38,
+                  // (as wide as the strip: Up from any episode comes to the seasons)
+                  child: DpadRail(
+                    child: ListView(
+                      scrollDirection: Axis.horizontal,
+                      children: [
+                        for (final s in seasons)
+                          _SeasonPill(
+                            label: s.number == 0 ? 'Specials' : 'Season ${s.number}',
+                            selected: s.number == _season,
+                            playing: s.number == widget.current.season,
+                            onTap: () => setState(() => _season = s.number),
+                          ),
+                      ],
+                    ),
+                  ),
+                ),
+              ),
+            ),
+          SizedBox(height: height, child: _strip(picture, brief: brief)),
+        ],
+      );
+    },
+  );
+
+  Widget _strip(double picture, {required bool brief}) => FutureBuilder<List<EpisodeInfo>>(
+    key: ValueKey(_season),
+    future: widget.store.season(_season),
+    builder: (context, snap) {
+      if (snap.hasError) {
+        return Align(
+          alignment: Alignment.centerLeft,
+          child: TextButton(onPressed: () => setState(() {}), child: const Text("Couldn't load episodes · Retry")),
+        );
+      }
+      final all = snap.data;
+      if (all == null) {
+        return const Center(
+          child: SizedBox.square(dimension: 30, child: CircularProgressIndicator(strokeWidth: 2.4, color: Colors.white)),
+        );
+      }
+      final eps = widget.store.shown(all, widget.current);
+      final at = eps.indexWhere(_playing);
+      // (with a D-pad: the episode after the one playing, as in the classic list)
+      final start = at < 0 ? eps.firstOrNull : (at + 1 < eps.length && !eps[at + 1].upcoming ? eps[at + 1] : (at > 0 ? eps[at - 1] : null));
+      return ValueListenableBuilder<List<WatchEntry>>(
+        valueListenable: WatchProgress.entries,
+        builder: (context, _, _) => _Strip(
+          key: ValueKey('$_season/${widget.current.season}/${widget.current.number}'),
+          count: eps.length,
+          extent: picture + 14,
+          startAt: at,
+          pictureHeight: picture * 9 / 16,
+          itemBuilder: (context, i) {
+            final e = eps[i];
+            return _EpisodeCard(
+              episode: e,
+              width: picture,
+              brief: brief,
+              playing: _playing(e),
+              start: identical(e, start),
+              seen: _seen(e),
+              onTap: () => widget.onPick(e),
+              onMark: e.upcoming ? null : () => setEpisodesWatched(context, widget.store.show, [e.toMark()], watched: !_seen(e)),
+            );
+          },
+        ),
+      );
+    },
+  );
+}
+
+/// The strip itself: built as it comes into view, with an arrow at each end for a mouse, whose
+/// wheel goes along it too.
+class _Strip extends StatefulWidget {
+  const _Strip({super.key, required this.count, required this.extent, required this.startAt, required this.pictureHeight, required this.itemBuilder});
+  final int count, startAt;
+  final double extent, pictureHeight;
+  final IndexedWidgetBuilder itemBuilder;
+
+  @override
+  State<_Strip> createState() => _StripState();
+}
+
+class _StripState extends State<_Strip> {
+  late final _scroll = ScrollController(initialScrollOffset: math.max(0, widget.startAt) * widget.extent);
+
+  /// Whether there is more that way: [back], on.
+  (bool, bool) _more = (false, false);
+
+  @override
+  void dispose() {
+    _scroll.dispose();
+    super.dispose();
+  }
+
+  void _by(double d, {bool glide = true}) {
+    if (!_scroll.hasClients) return;
+    final p = _scroll.position;
+    final to = (p.pixels + d).clamp(p.minScrollExtent, p.maxScrollExtent);
+    glide ? _scroll.animateTo(to, duration: const Duration(milliseconds: 420), curve: MenuInk.ease) : _scroll.jumpTo(to);
+  }
+
+  void _look(ScrollMetrics m) {
+    final more = (m.extentBefore > 4, m.extentAfter > 4);
+    if (more == _more) return;
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) setState(() => _more = more);
+    });
+  }
+
+  Widget _arrow(bool back, double width) => Pressable(
+    tooltip: back ? 'Earlier episodes' : 'Later episodes',
+    focusable: false,
+    onTap: () => _by((back ? -1 : 1) * math.max(widget.extent, width - widget.extent)),
+    builder: (context, hovered, _) => AnimatedContainer(
+      duration: Look.quick,
+      width: 44,
+      height: 64,
+      decoration: BoxDecoration(borderRadius: BorderRadius.circular(18), color: hovered ? Colors.white : const Color(0xCC000000)),
+      child: Icon(back ? Icons.chevron_left_rounded : Icons.chevron_right_rounded, size: 30, color: hovered ? Colors.black : Colors.white),
+    ),
+  );
+
+  @override
+  Widget build(BuildContext context) => LayoutBuilder(
+    builder: (context, c) => Listener(
+      onPointerSignal: (s) {
+        if (s is PointerScrollEvent && s.scrollDelta.dx == 0) _by(s.scrollDelta.dy, glide: false);
+      },
+      child: Stack(
+        children: [
+          NotificationListener<ScrollMetricsNotification>(
+            onNotification: (n) {
+              _look(n.metrics);
+              return false;
+            },
+            child: NotificationListener<ScrollUpdateNotification>(
+              onNotification: (n) {
+                _look(n.metrics);
+                return false;
+              },
+              child: DpadRail(
+                child: ListView.builder(
+                  controller: _scroll,
+                  scrollDirection: Axis.horizontal,
+                  itemExtent: widget.extent,
+                  itemCount: widget.count,
+                  itemBuilder: widget.itemBuilder,
+                ),
+              ),
+            ),
+          ),
+          if (!Layout.isPhone(context)) ...[
+            if (_more.$1) Positioned(left: 8, top: widget.pictureHeight / 2 - 32, child: _arrow(true, c.maxWidth)),
+            if (_more.$2) Positioned(right: 8, top: widget.pictureHeight / 2 - 32, child: _arrow(false, c.maxWidth)),
+          ],
+        ],
+      ),
+    ),
+  );
+}
+
+class _EpisodeCard extends StatelessWidget {
+  const _EpisodeCard({
+    required this.episode,
+    required this.width,
+    required this.brief,
+    required this.playing,
+    required this.start,
+    required this.seen,
+    required this.onTap,
+    required this.onMark,
+  });
+  final EpisodeInfo episode;
+  final double width;
+
+  /// Its name only: no room for what happens in it.
+  final bool brief;
+  final bool playing, start, seen;
+  final VoidCallback onTap;
+  final VoidCallback? onMark;
+
+  @override
+  Widget build(BuildContext context) {
+    final e = episode;
+    final still = e.stillUrl('w500');
+    final meta = playing
+        ? 'Now playing'
+        : [
+            if (e.upcoming && e.aired != null) 'Out ${e.aired!.day}/${e.aired!.month}/${e.aired!.year}' else if (e.runtime != null) '${e.runtime} min',
+            if (seen) 'Watched',
+          ].join('  ·  ');
+    return Padding(
+      padding: const EdgeInsets.only(right: 14),
+      child: Pressable(
+        onTap: playing ? null : onTap,
+        onLongPress: playing ? null : onMark,
+        autofocus: start,
+        railEntry: start,
+        focusRadius: 20,
+        builder: (context, hovered, pressed) => Squish(
+          scale: pressed ? .98 : 1,
+          duration: Look.quick,
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              ClipRRect(
+                borderRadius: BorderRadius.circular(20),
+                child: SizedBox(
+                  width: width,
+                  height: width * 9 / 16,
+                  child: Stack(
+                    fit: StackFit.expand,
+                    children: [
+                      AnimatedScale(
+                        scale: hovered ? 1.05 : 1,
+                        duration: const Duration(milliseconds: 420),
+                        curve: MenuInk.ease,
+                        child: still != null
+                            ? CachedNetworkImage(
+                                imageUrl: still,
+                                fit: BoxFit.cover,
+                                memCacheWidth: NetImage.decodeWidthFor(context, width),
+                                fadeInDuration: const Duration(milliseconds: 200),
+                                errorWidget: (_, _, _) => const ColoredBox(color: Color(0xFF1B1B1E)),
+                              )
+                            : const ColoredBox(color: Color(0xFF1B1B1E), child: Icon(Icons.movie_outlined, color: VyseDark.textFaint)),
+                      ),
+                      AnimatedOpacity(
+                        opacity: playing || hovered ? 1 : 0,
+                        duration: const Duration(milliseconds: 160),
+                        child: ColoredBox(
+                          color: const Color(0x73000000),
+                          child: Center(
+                            child: playing ? const LiveBars(color: Colors.white, height: 26) : const Icon(Icons.play_arrow_rounded, size: 46, color: Colors.white),
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+              const SizedBox(height: 10),
+              // (a large text size is cut at the foot rather than spilling over the rail)
+              Expanded(
+                child: SingleChildScrollView(
+                  physics: const NeverScrollableScrollPhysics(),
+                  child: Padding(
+                    padding: const EdgeInsets.symmetric(horizontal: 3),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Row(
+                          children: [
+                            Expanded(
+                              child: Text(
+                                '${e.number}  ${e.name}',
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                                style: TextStyle(
+                                  fontSize: brief ? 14 : 16,
+                                  height: 1.25,
+                                  fontWeight: FontWeight.w700,
+                                  letterSpacing: -.3,
+                                  color: playing || hovered ? Colors.white : MenuInk.body,
+                                ),
+                              ),
+                            ),
+                            if (onMark != null)
+                              Pressable(
+                                tooltip: seen ? 'Mark as unwatched' : 'Mark as watched',
+                                onTap: onMark,
+                                focusable: false,
+                                builder: (context, h, _) => Padding(
+                                  padding: const EdgeInsets.only(left: 10),
+                                  child: WatchedTick(seen: seen, size: brief ? 18 : 21, hovered: h || hovered),
+                                ),
+                              ),
+                          ],
+                        ),
+                        if (meta.isNotEmpty) ...[
+                          const SizedBox(height: 3),
+                          Text(
+                            meta,
+                            maxLines: 1,
+                            style: TextStyle(fontSize: 12.5, height: 1.3, fontWeight: FontWeight.w600, color: playing ? VyseColors.accent : MenuInk.dim),
+                          ),
+                        ],
+                        if (!brief && e.overview.isNotEmpty) ...[
+                          const SizedBox(height: 5),
+                          Text(e.overview, maxLines: 2, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 13, height: 1.4, color: MenuInk.dim)),
+                        ],
+                      ],
+                    ),
+                  ),
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
 // ───────────────────────── Up next ─────────────────────────
 
 /// How long Up next waits at the end of an episode, with Auto next on, before the next one plays
@@ -746,7 +1107,7 @@ class _UpNextCardState extends State<UpNextCard> with SingleTickerProviderStateM
     const radius = 20.0;
     return Pressable(
       onTap: widget.onPlay,
-      builder: (context, hovered, pressed) => AnimatedScale(
+      builder: (context, hovered, pressed) => Squish(
         scale: pressed ? .98 : (hovered ? 1.015 : 1),
         duration: const Duration(milliseconds: 160),
         child: AnimatedBuilder(
@@ -758,7 +1119,7 @@ class _UpNextCardState extends State<UpNextCard> with SingleTickerProviderStateM
           child: Container(
             padding: const EdgeInsets.all(10),
             decoration: BoxDecoration(
-              color: const Color(0xF2101118),
+              color: const Color(0xF2161618),
               borderRadius: BorderRadius.circular(radius),
             ),
             child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
@@ -783,8 +1144,8 @@ class _UpNextCardState extends State<UpNextCard> with SingleTickerProviderStateM
                   Row(children: [
                     Expanded(
                       child: Text(
-                        'UP NEXT  ·  ${episodeLabel(e.season, e.number)}',
-                        style: TextStyle(fontSize: 10.5, fontWeight: FontWeight.w800, letterSpacing: 1.2, color: VyseColors.accent),
+                        'Up next  ·  ${episodeLabel(e.season, e.number)}',
+                        style: TextStyle(fontSize: 12.5, fontWeight: FontWeight.w600, color: const Color(0xB3FFFFFF)),
                       ),
                     ),
                     Pressable(
@@ -793,7 +1154,7 @@ class _UpNextCardState extends State<UpNextCard> with SingleTickerProviderStateM
                       builder: (context, h, _) => Container(
                         width: 26,
                         height: 26,
-                        decoration: BoxDecoration(shape: BoxShape.circle, color: Colors.white.withValues(alpha: h ? .16 : .06)),
+                        decoration: Look.box(shape: BoxShape.circle, color: Colors.white.withValues(alpha: h ? .16 : .06)),
                         child: const Icon(Icons.close_rounded, size: 15),
                       ),
                     ),

@@ -15,6 +15,8 @@ import '../../widgets/common.dart';
 import '../../widgets/music_widgets.dart';
 import '../../widgets/section_chrome.dart';
 import '../shell/shell.dart' show WindowBar;
+import '../../widgets/liquid.dart';
+import '../../core/look.dart';
 
 Future<void> openAudiobookPlayer(BuildContext context) => Navigator.of(context, rootNavigator: true).push(PageRouteBuilder(
       transitionDuration: const Duration(milliseconds: 480),
@@ -179,7 +181,7 @@ class _AudiobookPlayerPageState extends State<AudiobookPlayerPage> {
                         gradient: LinearGradient(
                           begin: Alignment.topCenter,
                           end: Alignment.bottomCenter,
-                          colors: [Color(0x99121212), Color(0xE6121212)],
+                          colors: [Color(0x99000000), Color(0xE6000000)],
                         ),
                       ),
                     ),
@@ -266,7 +268,7 @@ class _AudiobookPlayerPageState extends State<AudiobookPlayerPage> {
                 width: 66,
                 height: 66,
                 padding: const EdgeInsets.all(20),
-                decoration: BoxDecoration(shape: BoxShape.circle, color: Colors.white.withValues(alpha: .1)),
+                decoration: Look.box(shape: BoxShape.circle, color: Colors.white.withValues(alpha: .1)),
                 child: CircularProgressIndicator(strokeWidth: 2.4, color: VyseColors.accent),
               )
             // with a D-pad, the page starts here
@@ -283,7 +285,7 @@ class _AudiobookPlayerPageState extends State<AudiobookPlayerPage> {
         ),
       ]);
 
-  Widget _speedChip() => PopupMenuButton<double>(
+  Widget _speedChip() => VyseMenuButton<double>(
         tooltip: 'Playback speed',
         color: VyseDark.surfaceHi,
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16), side: const BorderSide(color: VyseDark.stroke)),
@@ -312,7 +314,7 @@ class _AudiobookPlayerPageState extends State<AudiobookPlayerPage> {
       return '${left.inMinutes.clamp(0, 999) + 1} min';
     }
 
-    return PopupMenuButton<int>(
+    return VyseMenuButton<int>(
       tooltip: 'Sleep timer',
       color: VyseDark.surfaceHi,
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16), side: const BorderSide(color: VyseDark.stroke)),
@@ -371,7 +373,7 @@ class _ChaptersState extends State<_Chapters> {
           autofocusFallback: current,
           builder: (context, hovered, _) => Container(
             padding: const EdgeInsets.symmetric(horizontal: 12),
-            decoration: BoxDecoration(
+            decoration: Look.box(
               borderRadius: BorderRadius.circular(14),
               color: Colors.white.withValues(alpha: current ? .08 : (hovered ? .06 : 0)),
             ),

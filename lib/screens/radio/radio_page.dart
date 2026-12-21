@@ -10,9 +10,12 @@ import '../../data/radio/radio_service.dart';
 import '../../dpad/dpad_traversal.dart' show DpadRail;
 import '../../models/radio/radio_station.dart';
 import '../../widgets/common.dart';
+import '../../widgets/cover_deck.dart';
 import '../../widgets/page_scrollbar.dart';
 import '../../widgets/section_chrome.dart';
 import '../../widgets/ambient.dart';
+import '../../widgets/liquid.dart';
+import '../../core/look.dart';
 
 /// Live internet radio: SomaFM's channels, Radio Browser's stations by genre, a search of
 /// both, and your favorites, recent stations and own streams. The station playing sits at the
@@ -114,7 +117,7 @@ class _RadioPageState extends State<RadioPage> {
   }
 
   Future<void> _addStream() async {
-    final created = await showDialog<RadioStation>(context: context, builder: (_) => const _AddStreamDialog());
+    final created = await showVyseDialog<RadioStation>(context: context, builder: (_) => const _AddStreamDialog());
     if (created == null || !mounted) return;
     await RadioLibrary.addCustom(created);
     await RadioPlayer.instance.play(created, queue: RadioLibrary.custom.value);
@@ -269,7 +272,32 @@ class _RadioPageState extends State<RadioPage> {
             );
           }
           final player = RadioPlayer.instance;
-          return SliverPadding(
+          // Featured opens with a deck of stations; what plays is over it already
+          final lead = _searchQuery.isEmpty && _category == RadioCategory.featured && player.current == null && stations.length >= 12;
+          return SliverMainAxisGroup(slivers: [
+            if (lead)
+              SliverPadding(
+                padding: EdgeInsets.fromLTRB(inset, 0, right, phone ? 26 : 36),
+                sliver: SliverToBoxAdapter(
+                  child: CoverDeck(
+                    aspect: 1,
+                    items: [
+                      for (final s in stations.take(CoverDeck.most))
+                        DeckItem(
+                          id: s.id,
+                          title: s.name,
+                          cover: s.displayArt,
+                          kicker: 'On air',
+                          meta: s.subtitle,
+                          action: 'Listen',
+                          fallback: Icons.radio_rounded,
+                          onOpen: () => player.play(s, queue: stations),
+                        ),
+                    ],
+                  ),
+                ),
+              ),
+            SliverPadding(
             padding: EdgeInsets.fromLTRB(inset, 0, right, pageBottom(context)),
             sliver: SliverGrid.builder(
               gridDelegate: _grid(phone),
@@ -289,7 +317,7 @@ class _RadioPageState extends State<RadioPage> {
                 );
               },
             ),
-          );
+          )]);
         },
       ),
     ];
@@ -449,14 +477,14 @@ class _RoundButton extends StatelessWidget {
     return Pressable(
       tooltip: label,
       onTap: onTap,
-      builder: (context, hovered, pressed) => AnimatedScale(
+      builder: (context, hovered, pressed) => Squish(
         scale: pressed ? .92 : 1,
         duration: const Duration(milliseconds: 120),
         child: AnimatedContainer(
           duration: const Duration(milliseconds: 150),
           width: size,
           height: size,
-          decoration: BoxDecoration(
+          decoration: Look.box(
             shape: BoxShape.circle,
             color: big ? VyseColors.accent.withValues(alpha: hovered ? 1 : .9) : VyseColors.ink.withValues(alpha: hovered ? .16 : 0),
           ),
@@ -576,7 +604,7 @@ class _SmallIcon extends StatelessWidget {
       duration: const Duration(milliseconds: 140),
       width: 36,
       height: 36,
-      decoration: BoxDecoration(shape: BoxShape.circle, color: VyseColors.ink.withValues(alpha: hovered ? .14 : 0)),
+      decoration: Look.box(shape: BoxShape.circle, color: VyseColors.ink.withValues(alpha: hovered ? .14 : 0)),
       child: Icon(icon, size: 19, color: hovered ? VyseColors.text : color),
     ),
   );
@@ -643,7 +671,7 @@ class _AddStreamDialogState extends State<_AddStreamDialog> {
   );
 
   @override
-  Widget build(BuildContext context) => AlertDialog(
+  Widget build(BuildContext context) => VyseAlertDialog(
     backgroundColor: VyseColors.surfaceHi,
     shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(30)),
     title: const Text('Add a stream', style: TextStyle(fontSize: 18, fontWeight: FontWeight.w800)),

@@ -13,6 +13,8 @@ import '../../data/sources/plugins/plugin_index.dart';
 import '../../dpad/dpad_traversal.dart';
 import '../../widgets/common.dart';
 import '../../widgets/section_chrome.dart' show NetImage;
+import '../../widgets/liquid.dart';
+import '../../core/look.dart';
 
 enum _Kind {
   all('All'),
@@ -351,7 +353,7 @@ class _RepoCard extends StatelessWidget {
       // a remote lands on the first card when the page opens
       autofocusFallback: first,
       focusRadius: 18,
-      builder: (context, hovered, pressed) => AnimatedScale(
+      builder: (context, hovered, pressed) => Squish(
         scale: pressed ? .985 : 1,
         duration: const Duration(milliseconds: 120),
         child: AnimatedContainer(
@@ -524,7 +526,7 @@ class _Tag extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Container(
     padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
-    decoration: BoxDecoration(
+    decoration: Look.box(
       borderRadius: BorderRadius.circular(12),
       color: strong ? VyseColors.accent.withValues(alpha: .14) : Colors.white.withValues(alpha: .06),
     ),
@@ -562,7 +564,7 @@ class _Chip extends StatelessWidget {
       duration: const Duration(milliseconds: 160),
       height: 36,
       padding: const EdgeInsets.symmetric(horizontal: 14),
-      decoration: BoxDecoration(
+      decoration: Look.box(
         borderRadius: BorderRadius.circular(24),
         color: on ? VyseColors.accent.withValues(alpha: .18) : Colors.white.withValues(alpha: hovered ? .12 : .06),
       ),
@@ -621,7 +623,7 @@ class _Round extends StatelessWidget {
       duration: const Duration(milliseconds: 150),
       width: 42,
       height: 42,
-      decoration: BoxDecoration(shape: BoxShape.circle, color: Colors.white.withValues(alpha: hovered ? .14 : .07)),
+      decoration: Look.box(shape: BoxShape.circle, color: Colors.white.withValues(alpha: hovered ? .14 : .07)),
       child: Icon(icon, size: 21),
     ),
   );

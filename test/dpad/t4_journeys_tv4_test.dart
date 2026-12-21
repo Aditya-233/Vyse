@@ -263,7 +263,7 @@ void main() {
     await Bed.settle(t, rounds: 3);
     expect(find.text('Anime4K · high quality'), findsNothing, reason: 'not named as in use anywhere');
     // (S is Settings on a TV: quality, speed and More side by side, with upscaling under More)
-    expect(find.text('UPSCALING'), findsOneWidget);
+    expect(find.text('Upscaling'), findsOneWidget);
     expect(find.text('NVIDIA Image Scaling'), findsOneWidget);
     for (final gone in const ['ArtCNN', 'ArtCNN · high quality', 'Anime4K', 'Anime4K · high quality']) {
       expect(find.text(gone), findsNothing, reason: '$gone is not offered on a TV');

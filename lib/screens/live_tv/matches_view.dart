@@ -156,7 +156,8 @@ class _MatchesViewState extends State<MatchesView> {
               icon: Icons.event_busy_rounded,
               title: snap.hasError ? "Couldn't load fixtures" : 'No matches ${_dayLabel(_offset).toLowerCase()}',
               body: snap.hasError ? 'Check your connection and try again.' : 'Try another day or sport.',
-              action: snap.hasError ? ('Retry', () => _pickDay(_offset)) : null,
+              action: snap.hasError ? ('Retry', () => _pickDay(_offset)) : (_offset < 6 ? ('Look at ${_dayLabel(_offset + 1)}', () => _pickDay(_offset + 1)) : null),
+              actionIcon: snap.hasError ? Icons.refresh_rounded : Icons.arrow_forward_rounded,
             )
           else ...[
             if (live.isNotEmpty) shelf('Live now', live, 'live'),

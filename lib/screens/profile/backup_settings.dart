@@ -15,6 +15,9 @@ import '../../widgets/common.dart';
 import '../../widgets/m3.dart';
 import '../../widgets/section_chrome.dart' show FilterChipPill;
 import '../../widgets/tv.dart' show TvButton;
+import '../../widgets/liquid.dart';
+import '../../core/look.dart';
+import '../../core/liquid.dart';
 
 /// Full-featured Backup & Restore panel inside Settings / Profile.
 class BackupSettingsView extends StatefulWidget {
@@ -219,7 +222,7 @@ class _BackupSettingsViewState extends State<BackupSettingsView> {
         await bridge.stop();
         return;
       }
-      await showDialog<void>(
+      await showVyseDialog<void>(
         context: context,
         useRootNavigator: true,
         barrierColor: Colors.black.withValues(alpha: .65),
@@ -257,9 +260,9 @@ class _BackupSettingsViewState extends State<BackupSettingsView> {
 
   Future<void> _deleteSavedFile(VyseBackupFileInfo info) async {
     final yes =
-        await showDialog<bool>(
+        await showVyseDialog<bool>(
           context: context,
-          builder: (ctx) => AlertDialog(
+          builder: (ctx) => VyseAlertDialog(
             backgroundColor: VyseColors.surfaceHi,
             shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(30)),
             title: const Text('Delete Backup?', style: TextStyle(fontSize: 18, fontWeight: FontWeight.w800)),
@@ -286,7 +289,7 @@ class _BackupSettingsViewState extends State<BackupSettingsView> {
       _toast('This backup contains no restorable sections.', icon: Icons.info_outline_rounded);
       return;
     }
-    final decision = await showDialog<_ImportDecision>(
+    final decision = await showVyseDialog<_ImportDecision>(
       context: context,
       useRootNavigator: true,
       barrierColor: Colors.black.withValues(alpha: .65),
@@ -324,9 +327,9 @@ class _BackupSettingsViewState extends State<BackupSettingsView> {
   }) async {
     final ctrl = TextEditingController(text: initialValue);
     try {
-      return await showDialog<String>(
+      return await showVyseDialog<String>(
         context: context,
-        builder: (ctx) => AlertDialog(
+        builder: (ctx) => VyseAlertDialog(
           backgroundColor: VyseColors.surfaceHi,
           shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(30)),
           title: Text(title, style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w800)),
@@ -593,7 +596,7 @@ class _ImportPreviewDialogState extends State<_ImportPreviewDialog> {
   @override
   Widget build(BuildContext context) {
     final p = widget.preview;
-    return Dialog(
+    return VyseDialog(
       backgroundColor: VyseColors.surfaceHi,
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(30)),
       insetPadding: const EdgeInsets.all(20),
@@ -711,7 +714,7 @@ class _WebBridgeDialog extends StatelessWidget {
   final VyseBackupPreview preview;
 
   @override
-  Widget build(BuildContext context) => Dialog(
+  Widget build(BuildContext context) => VyseDialog(
     backgroundColor: VyseColors.surfaceHi,
     shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(30)),
     insetPadding: const EdgeInsets.all(24),
@@ -887,13 +890,13 @@ class _BackupButton extends StatelessWidget {
       onTap: tap,
       builder: (context, hovered, pressed) {
         final fg = primary ? VyseColors.onPill : (idle ? VyseColors.textDim : VyseColors.text);
-        return AnimatedScale(
+        return Squish(
           scale: pressed ? .95 : 1,
           duration: const Duration(milliseconds: 120),
           child: AnimatedContainer(
             duration: const Duration(milliseconds: 160),
             padding: const EdgeInsets.fromLTRB(14, 11, 18, 11),
-            decoration: BoxDecoration(
+            decoration: Look.box(
               borderRadius: BorderRadius.circular(14),
               color: primary ? VyseColors.pill(hovered, rest: const Color(0xFFF1F1F5), lit: Colors.white) : VyseColors.ink.withValues(alpha: hovered ? .14 : .07),
             ),
@@ -927,7 +930,7 @@ class _CheckRow extends StatelessWidget {
       builder: (context, hovered, _) => AnimatedContainer(
         duration: const Duration(milliseconds: 140),
         padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 9),
-        decoration: BoxDecoration(borderRadius: BorderRadius.circular(14), color: VyseColors.ink.withValues(alpha: hovered ? .06 : 0)),
+        decoration: Look.box(borderRadius: BorderRadius.circular(14), color: VyseColors.ink.withValues(alpha: hovered ? .06 : 0)),
         child: Row(children: [
           AnimatedContainer(
             duration: const Duration(milliseconds: 140),
@@ -959,7 +962,9 @@ class _BackupSwitch extends StatelessWidget {
   final ValueChanged<bool> onChanged;
 
   @override
-  Widget build(BuildContext context) => classicLook
+  Widget build(BuildContext context) => Liquid.on
+      ? Pressable(onTap: () => onChanged(!value), focusRadius: 14, builder: (context, _, _) => LiquidSwitch(value: value, onChanged: onChanged))
+      : classicLook
       ? Pressable(
           onTap: () => onChanged(!value),
           builder: (context, hovered, _) => AnimatedContainer(
@@ -967,7 +972,7 @@ class _BackupSwitch extends StatelessWidget {
             width: 48,
             height: 28,
             padding: const EdgeInsets.all(3),
-            decoration: BoxDecoration(
+            decoration: Look.box(
               borderRadius: BorderRadius.circular(18),
               color: value ? VyseColors.accent : VyseColors.ink.withValues(alpha: hovered ? .22 : .14),
             ),

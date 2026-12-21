@@ -17,6 +17,7 @@ import '../../widgets/media_rows.dart' show OutlineCard;
 import '../../widgets/section_chrome.dart' show NetImage;
 import '../../widgets/service_logos.dart';
 import '../player/player_page.dart';
+import '../../core/look.dart';
 
 // ───────────────────────── Brands ─────────────────────────
 
@@ -323,7 +324,7 @@ class ServerWideCard extends StatelessWidget {
                   child: Container(
                     width: 52,
                     height: 52,
-                    decoration: BoxDecoration(
+                    decoration: Look.box(
                       shape: BoxShape.circle,
                       color: VyseColors.ink.withValues(alpha: .92),
                     ),

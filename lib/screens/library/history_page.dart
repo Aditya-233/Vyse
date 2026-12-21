@@ -13,6 +13,7 @@ import '../../widgets/section_chrome.dart' show NetImage;
 import '../../data/trackers/tracker_hub.dart';
 import '../player/player_page.dart';
 import '../../core/look.dart';
+import '../../widgets/liquid.dart';
 
 enum _Filter {
   all('All'),
@@ -86,9 +87,9 @@ class _HistoryPageState extends State<HistoryPage> {
   }
 
   Future<void> _confirmClear() async {
-    final ok = await showDialog<bool>(
+    final ok = await showVyseDialog<bool>(
       context: context,
-      builder: (context) => AlertDialog(
+      builder: (context) => VyseAlertDialog(
         backgroundColor: VyseColors.surfaceHi,
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(30)),
         title: const Text('Clear watch history?', style: TextStyle(fontWeight: FontWeight.w800)),
@@ -242,13 +243,13 @@ class _ClearButton extends StatelessWidget {
   Widget build(BuildContext context) => Pressable(
     tooltip: 'Clear watch history',
     onTap: onTap,
-    builder: (context, hovered, pressed) => AnimatedScale(
+    builder: (context, hovered, pressed) => Squish(
       scale: pressed ? .96 : 1,
       duration: const Duration(milliseconds: 120),
       child: AnimatedContainer(
         duration: const Duration(milliseconds: 150),
         padding: EdgeInsets.symmetric(horizontal: compact ? 12 : 18, vertical: compact ? 9 : 12),
-        decoration: BoxDecoration(
+        decoration: Look.box(
           borderRadius: BorderRadius.circular(18),
           color: hovered ? const Color(0xFFFF4D4F).withValues(alpha: .18) : VyseColors.ink.withValues(alpha: .07),
         ),
@@ -277,7 +278,7 @@ class _Toolbar extends StatelessWidget {
     // segmented pill like a tab strip
     final segments = Container(
       padding: const EdgeInsets.all(4),
-      decoration: BoxDecoration(color: VyseColors.ink.withValues(alpha: .05), borderRadius: BorderRadius.circular(18)),
+      decoration: Look.box(color: VyseColors.ink.withValues(alpha: .05), borderRadius: BorderRadius.circular(18)),
       child: SingleChildScrollView(
         scrollDirection: Axis.horizontal,
         child: Row(mainAxisSize: MainAxisSize.min, children: [
@@ -288,7 +289,7 @@ class _Toolbar extends StatelessWidget {
                 builder: (context, hovered, _) => AnimatedContainer(
                   duration: const Duration(milliseconds: 170),
                   padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 9),
-                  decoration: BoxDecoration(
+                  decoration: Look.box(
                     borderRadius: BorderRadius.circular(14),
                     color: f == filter ? VyseColors.ink.withValues(alpha: .14) : (hovered ? VyseColors.ink.withValues(alpha: .05) : Colors.transparent),
                   ),
@@ -376,13 +377,13 @@ class _HistoryRow extends StatelessWidget {
 
     return Pressable(
       onTap: () => openDetails(context, m),
-      builder: (context, hovered, pressed) => AnimatedScale(
+      builder: (context, hovered, pressed) => Squish(
         scale: pressed ? .99 : 1,
         duration: const Duration(milliseconds: 120),
         child: AnimatedContainer(
           duration: const Duration(milliseconds: 160),
           padding: EdgeInsets.all(phone ? 10 : 14),
-          decoration: BoxDecoration(
+          decoration: Look.box(
             borderRadius: BorderRadius.circular(22),
             color: VyseColors.ink.withValues(alpha: hovered ? .065 : .035),
           ),
@@ -521,14 +522,14 @@ class _RowButton extends StatelessWidget {
   Widget build(BuildContext context) => Pressable(
     tooltip: tooltip,
     onTap: onTap,
-    builder: (context, hovered, pressed) => AnimatedScale(
+    builder: (context, hovered, pressed) => Squish(
       scale: pressed ? .9 : (hovered ? 1.06 : 1),
       duration: const Duration(milliseconds: 120),
       child: AnimatedContainer(
         duration: const Duration(milliseconds: 150),
         width: size,
         height: size,
-        decoration: BoxDecoration(
+        decoration: Look.box(
           shape: BoxShape.circle,
           color: primary
               ? VyseColors.ink.withValues(alpha: hovered ? 1 : .92)
@@ -554,7 +555,7 @@ class _Empty extends StatelessWidget {
       Container(
         width: 84,
         height: 84,
-        decoration: BoxDecoration(
+        decoration: Look.box(
           shape: BoxShape.circle,
           color: Look.fill,
         ),

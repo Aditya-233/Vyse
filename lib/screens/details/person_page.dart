@@ -18,6 +18,7 @@ import '../../widgets/page_scrollbar.dart';
 import '../../widgets/section_chrome.dart' show NetImage;
 import '../../core/look.dart';
 import '../../widgets/ambient.dart';
+import '../../widgets/liquid.dart';
 
 /// A person: portrait, bio, facts, socials, Known for, Photos and a filmography by department.
 /// Renders immediately from what the caller knows (name, photo) and fills in from TMDB.
@@ -315,7 +316,7 @@ class _Stat extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Container(
         padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 4),
-        decoration: BoxDecoration(borderRadius: BorderRadius.circular(10), color: VyseColors.ink.withValues(alpha: .08)),
+        decoration: Look.box(borderRadius: BorderRadius.circular(10), color: VyseColors.ink.withValues(alpha: .08)),
         child: Row(mainAxisSize: MainAxisSize.min, children: [
           Icon(icon, size: 13, color: VyseColors.accent),
           const SizedBox(width: 5),
@@ -443,14 +444,14 @@ class _LinkPill extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Pressable(
         onTap: onTap ?? () => launchUrl(Uri.parse(url!), mode: LaunchMode.externalApplication),
-        builder: (context, hovered, pressed) => AnimatedScale(
+        builder: (context, hovered, pressed) => Squish(
           scale: pressed ? .95 : 1,
           duration: const Duration(milliseconds: 120),
           child: AnimatedContainer(
             duration: const Duration(milliseconds: 160),
             height: 36,
             padding: const EdgeInsets.symmetric(horizontal: 13),
-            decoration: BoxDecoration(
+            decoration: Look.box(
               borderRadius: BorderRadius.circular(12),
               color: VyseColors.ink.withValues(alpha: hovered ? .14 : .06),
             ),
@@ -686,14 +687,14 @@ class _RoundButton extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Pressable(
         onTap: onTap,
-        builder: (context, hovered, pressed) => AnimatedScale(
+        builder: (context, hovered, pressed) => Squish(
           scale: pressed ? .9 : 1,
           duration: const Duration(milliseconds: 120),
           child: AnimatedContainer(
             duration: const Duration(milliseconds: 150),
             width: 42,
             height: 42,
-            decoration: BoxDecoration(
+            decoration: Look.box(
               shape: BoxShape.circle,
               color: hovered ? Colors.white : VyseColors.ink.withValues(alpha: .12),
             ),
@@ -744,7 +745,7 @@ class _FilmographyState extends State<_Filmography> {
                     return AnimatedContainer(
                       duration: const Duration(milliseconds: 220),
                       padding: const EdgeInsets.symmetric(horizontal: 13, vertical: 7),
-                      decoration: BoxDecoration(
+                      decoration: Look.box(
                         borderRadius: BorderRadius.circular(24),
                         color: on ? Colors.white : VyseColors.ink.withValues(alpha: hovered ? .1 : .04),
                       ),
@@ -776,7 +777,7 @@ class _FilmographyState extends State<_Filmography> {
           layoutBuilder: (current, previous) => Stack(alignment: Alignment.topLeft, children: [...previous, ?current]),
           child: Container(
             key: ValueKey(_dept),
-            decoration: BoxDecoration(
+            decoration: Look.box(
               borderRadius: BorderRadius.circular(18),
               color: VyseColors.ink.withValues(alpha: .025),
             ),
@@ -809,7 +810,7 @@ class _FilmographyState extends State<_Filmography> {
               builder: (context, hovered, _) => AnimatedContainer(
                 duration: const Duration(milliseconds: 160),
                 padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-                decoration: BoxDecoration(
+                decoration: Look.box(
                   borderRadius: BorderRadius.circular(24),
                   color: VyseColors.ink.withValues(alpha: hovered ? .14 : .06),
                 ),
@@ -849,7 +850,7 @@ class _CreditRow extends StatelessWidget {
           duration: const Duration(milliseconds: 140),
           margin: const EdgeInsets.symmetric(horizontal: 6, vertical: 1),
           padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 6),
-          decoration: BoxDecoration(
+          decoration: Look.box(
             borderRadius: BorderRadius.circular(13),
             color: hovered ? VyseColors.ink.withValues(alpha: .06) : Colors.transparent,
           ),
@@ -955,7 +956,7 @@ class _BackButton extends StatelessWidget {
         builder: (context, hovered, _) => AnimatedContainer(
           duration: const Duration(milliseconds: 150),
           padding: const EdgeInsets.fromLTRB(6, 6, 12, 6),
-          decoration: BoxDecoration(
+          decoration: Look.box(
             borderRadius: BorderRadius.circular(12),
             color: hovered ? VyseColors.ink.withValues(alpha: .1) : Colors.transparent,
           ),

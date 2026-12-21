@@ -41,6 +41,9 @@ final Map<String, String> _appClasses = () {
   // and nor does the TV look's surface (lib/widgets/tv.dart): a control is named by what it is
   // ("TvButton in _SaveButton"), not by the pill it is drawn on
   found.remove('TvSurface');
+  // nor what marks a choice for Liquid Glass's drop (lib/widgets/liquid.dart)
+  found.remove('LiquidSpot');
+  found.remove('LiquidTrack');
   return found;
 }();
 

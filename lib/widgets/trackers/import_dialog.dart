@@ -4,10 +4,11 @@ import '../../core/theme.dart';
 import '../../data/trackers/library_import.dart';
 import '../../data/trackers/tracker.dart';
 import '../common.dart';
+import '../liquid.dart';
 
 /// Reads what's on [id] and, once you say so, brings it into VyseTV.
 Future<void> importFromTracker(BuildContext context, TrackerId id) async {
-  final n = await showDialog<int>(context: context, barrierDismissible: false, builder: (_) => _ImportDialog(id: id));
+  final n = await showVyseDialog<int>(context: context, barrierDismissible: false, builder: (_) => _ImportDialog(id: id));
   if (n == null || !context.mounted) return;
   showToast(
     context,
@@ -19,7 +20,7 @@ Future<void> importFromTracker(BuildContext context, TrackerId id) async {
 String _watchlist(TrackerId id) => switch (id) {
   TrackerId.trakt => 'watchlist',
   TrackerId.simkl => 'plan to watch, watching and on hold lists',
-  TrackerId.anilist => 'Planning list',
+  TrackerId.anilist || TrackerId.wetrakr => 'Planning list',
 };
 
 class _ImportDialog extends StatefulWidget {
@@ -88,7 +89,7 @@ class _ImportDialogState extends State<_ImportDialog> {
     final dim = TextStyle(color: VyseColors.textDim, height: 1.5);
     final p = _plan, label = widget.id.label;
     final nothing = p != null && p.isEmpty;
-    return AlertDialog(
+    return VyseAlertDialog(
       backgroundColor: VyseColors.surfaceHi,
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(30)),
       title: Text('Import from $label', style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w800)),

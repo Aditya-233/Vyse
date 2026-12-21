@@ -9,6 +9,8 @@ import '../../data/updates/updater.dart';
 import '../../dpad/dpad_traversal.dart' show DpadStart;
 import '../../core/platform/platform_detector.dart';
 import 'torrent_file_dialog.dart' show bytesLabel;
+import '../liquid.dart';
+import '../../core/look.dart';
 
 /// The update box: what's new, then the download and what happens after it. Sits over the whole
 /// app and fits a phone as well as a desktop window.
@@ -26,7 +28,7 @@ Future<void> showUpdateDialog(BuildContext context) async {
   _open = true;
   Updater.instance.shownThisRun = true;
   try {
-    await showDialog<void>(
+    await showVyseDialog<void>(
       context: context,
       useRootNavigator: true,
       barrierDismissible: false,
@@ -159,7 +161,7 @@ class _UpdateDialogState extends State<_UpdateDialog> {
                   child: Container(
                     constraints: BoxConstraints(maxHeight: (size.height * .34).clamp(90, 280)),
                     padding: const EdgeInsets.fromLTRB(14, 12, 10, 12),
-                    decoration: BoxDecoration(color: VyseColors.ink.withValues(alpha: .04), borderRadius: BorderRadius.circular(14)),
+                    decoration: Look.box(color: VyseColors.ink.withValues(alpha: .04), borderRadius: BorderRadius.circular(14)),
                     child: _scrollbarOnTv(
                       tv,
                       SingleChildScrollView(
@@ -220,7 +222,7 @@ class _UpdateDialogState extends State<_UpdateDialog> {
         return PopScope(
           // while it's fetching or installing there's nothing behind the box to go back to
           canPop: !up.busy || stage == UpdateStage.checking,
-          child: Dialog(
+          child: VyseDialog(
             backgroundColor: VyseColors.surfaceHi,
             insetPadding: EdgeInsets.symmetric(horizontal: size.width < 520 ? 16 : 24, vertical: 24),
             shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(30)),

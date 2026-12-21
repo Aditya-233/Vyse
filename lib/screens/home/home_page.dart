@@ -6,11 +6,13 @@ import 'package:flutter/rendering.dart' show ScrollDirection;
 import 'package:flutter/services.dart';
 
 import '../../core/layout.dart';
+import '../../core/nav.dart' show openDiscover;
 import '../../core/platform/platform_detector.dart' show PlatformDetector;
 import '../../core/logs/perf.dart';
 import '../../core/theme.dart';
 import '../../core/tv_theme.dart';
 import '../../data/app_settings.dart';
+import '../../data/catalog/discover.dart';
 import '../../data/catalog/meta_addons.dart';
 import '../../data/catalog/tmdb.dart';
 import '../../data/catalog/tmdb_reach.dart';
@@ -397,9 +399,13 @@ class _HomePageState extends State<HomePage> {
     final titleH = tv ? TvCard.textHeight(context) : 0.0;
     final titleSubH = tv ? TvCard.textHeight(context, subtitle: true) : 0.0;
 
-    Widget posters(String title, Future<List<Media>> Function() load, {bool ranked = false}) =>
+    // (none on a TV: a stop more above every row)
+    VoidCallback? seeAll(String title, DiscoverQuery? all) => all == null || tv ? null : () => openDiscover(context, title: title, query: all);
+
+    Widget posters(String title, Future<List<Media>> Function() load, {bool ranked = false, DiscoverQuery? all}) =>
         Shelf<Media>(
           title: title,
+          onAll: seeAll(title, all),
           load: load,
           maxItems: ranked ? 10 : 20,
           itemWidth: posterW,
@@ -407,22 +413,24 @@ class _HomePageState extends State<HomePage> {
           itemBuilder: (_, m, i) =>
               PosterCard(media: m, heroTag: 'home/$title/${m.key}', named: names, rank: ranked ? i + 1 : null),
         );
-    Widget landscape(String title, Future<List<Media>> Function() load) =>
+    Widget landscape(String title, Future<List<Media>> Function() load, {DiscoverQuery? all}) =>
         Shelf<Media>(
           title: title,
+          onAll: seeAll(title, all),
           load: load,
           itemWidth: landW,
           itemHeight: landW * 9 / 16 + titleSubH,
           itemBuilder: (_, m, _) => LandscapeCard(media: m, logo: logos, standIns: standIns),
         );
     // a row of titles in the cards the look gives it ([own]: its classic ones)
-    Widget titles(String title, Future<List<Media>> Function() load, CardShape own) =>
-        shapes.next(own) == CardShape.poster ? posters(title, load) : landscape(title, load);
-    Widget top10(String title, Future<List<Media>> Function() load) =>
+    Widget titles(String title, Future<List<Media>> Function() load, CardShape own, {DiscoverQuery? all}) =>
+        shapes.next(own) == CardShape.poster ? posters(title, load, all: all) : landscape(title, load, all: all);
+    Widget top10(String title, Future<List<Media>> Function() load, {DiscoverQuery? all}) =>
         shapes.next(CardShape.backdrop) == CardShape.poster
-            ? posters(title, load, ranked: true)
+            ? posters(title, load, ranked: true, all: all)
             : Shelf<Media>(
                 title: title,
+                onAll: seeAll(title, all),
                 load: load,
                 maxItems: 10,
                 itemWidth: topW,
@@ -556,7 +564,7 @@ class _HomePageState extends State<HomePage> {
                 // TMDB's rows and each metadata addon's, in your order (Settings > Addons)
                 for (final a in _order)
                   if (a.manifestUrl == Addon.tmdb.manifestUrl) ...[
-                    row(const ValueKey('tmdb/hot'), titles('Hot right now', _feed.hero, CardShape.backdrop)),
+                    row(const ValueKey('tmdb/hot'), titles('Hot right now', _feed.hero, CardShape.backdrop, all: const DiscoverQuery())),
                     row(
                       const ValueKey('tmdb/because'),
                       _BecauseRow(
@@ -570,8 +578,8 @@ class _HomePageState extends State<HomePage> {
                         standIns: standIns,
                       ),
                     ),
-                    row(const ValueKey('tmdb/top-films'), top10("Today's top 10 films", _feed.topMoviesToday)),
-                    row(const ValueKey('tmdb/series'), titles('Series everyone is watching', _feed.popularTv, CardShape.poster)),
+                    row(const ValueKey('tmdb/top-films'), top10("Today's top 10 films", _feed.topMoviesToday, all: const DiscoverQuery(type: MediaType.movie))),
+                    row(const ValueKey('tmdb/series'), titles('Series everyone is watching', _feed.popularTv, CardShape.poster, all: const DiscoverQuery(type: MediaType.tv))),
                     row(
                       const ValueKey('tmdb/services'),
                       Shelf<WatchProvider>(
@@ -585,10 +593,10 @@ class _HomePageState extends State<HomePage> {
                     ),
                     row(const ValueKey('tmdb/cinemas'), titles('In cinemas now', _feed.nowPlaying, CardShape.backdrop)),
                     row(const ValueKey('tmdb/anime'), titles('Anime picks', _feed.anime, CardShape.poster)),
-                    row(const ValueKey('tmdb/top-series'), top10("Today's top 10 series", _feed.topTvToday)),
+                    row(const ValueKey('tmdb/top-series'), top10("Today's top 10 series", _feed.topTvToday, all: const DiscoverQuery(type: MediaType.tv))),
                     if (categories) row(const ValueKey('tmdb/genres'), const GenreGrid()),
-                    row(const ValueKey('tmdb/greats'), titles('All-time greats', _feed.topRated, CardShape.poster)),
-                    row(const ValueKey('tmdb/soon'), titles('Coming soon', _feed.upcoming, CardShape.backdrop)),
+                    row(const ValueKey('tmdb/greats'), titles('All-time greats', _feed.topRated, CardShape.poster, all: const DiscoverQuery(sort: SortBy.topRated))),
+                    row(const ValueKey('tmdb/soon'), titles('Coming soon', _feed.upcoming, CardShape.backdrop, all: const DiscoverQuery(upcoming: true))),
                   ] else
                     // (each of its rows and its collection cards a child of their own too)
                     for (final piece in AddonSection(addon: a, posterWidth: posterW, looks: addonLooks(a), collections: categories).pieces(context))

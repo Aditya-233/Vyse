@@ -24,6 +24,7 @@ import '../../widgets/section_chrome.dart' show FilterChipPill, NetImage;
 import '../profile/profile_page.dart';
 import '../shell/shell.dart' show WindowBar;
 import '../../core/look.dart';
+import '../../widgets/liquid.dart';
 
 /// The chapter reader: a chapter's text as clean prose in the theme and type you pick, a bar
 /// at the top (chapters, translation, settings) and one at the foot (where you are, the chapter
@@ -448,7 +449,7 @@ class _NovelReaderPageState extends State<NovelReaderPage> {
   Future<void> _quickTranslate(String text) async {
     final clean = text.trim();
     if (clean.isEmpty) return;
-    await showModalBottomSheet<void>(
+    await showVyseSheet<void>(
       context: context,
       backgroundColor: VyseColors.surfaceHi,
       isScrollControlled: true,
@@ -458,7 +459,7 @@ class _NovelReaderPageState extends State<NovelReaderPage> {
 
   // ───────── the sheets ─────────
 
-  Future<void> _openTranslationSheet() => showModalBottomSheet<void>(
+  Future<void> _openTranslationSheet() => showVyseSheet<void>(
     context: context,
     backgroundColor: VyseColors.surfaceHi,
     isScrollControlled: true,
@@ -478,7 +479,7 @@ class _NovelReaderPageState extends State<NovelReaderPage> {
   );
 
   Future<void> _openChapterSheet() async {
-    final picked = await showModalBottomSheet<int>(
+    final picked = await showVyseSheet<int>(
       context: context,
       backgroundColor: VyseColors.surfaceHi,
       isScrollControlled: true,
@@ -487,7 +488,7 @@ class _NovelReaderPageState extends State<NovelReaderPage> {
     if (picked != null && mounted && picked != _chapterIndex) _goChapter(picked);
   }
 
-  Future<void> _openSettingsSheet() => showModalBottomSheet<void>(
+  Future<void> _openSettingsSheet() => showVyseSheet<void>(
     context: context,
     backgroundColor: VyseColors.surfaceHi,
     isScrollControlled: true,
@@ -751,7 +752,7 @@ class _NovelReaderPageState extends State<NovelReaderPage> {
                   thumbShape: const RoundSliderThumbShape(enabledThumbRadius: 6),
                   overlayShape: const RoundSliderOverlayShape(overlayRadius: 12),
                 ),
-                child: Slider(
+                child: VyseSlider(
                   value: _lastFraction.clamp(0.0, 1.0),
                   onChanged: (v) {
                     if (!_scroll.hasClients) return;
@@ -920,7 +921,7 @@ class _ChapterSheetState extends State<_ChapterSheet> {
                     builder: (context, hovered, _) => AnimatedContainer(
                       duration: const Duration(milliseconds: 140),
                       padding: const EdgeInsets.symmetric(horizontal: 12),
-                      decoration: BoxDecoration(
+                      decoration: Look.box(
                         borderRadius: BorderRadius.circular(14),
                         color: here ? VyseColors.accent.withValues(alpha: .14) : VyseColors.ink.withValues(alpha: hovered ? .08 : 0),
                       ),
@@ -1148,7 +1149,7 @@ class _RoundStep extends StatelessWidget {
       duration: const Duration(milliseconds: 140),
       width: 38,
       height: 38,
-      decoration: BoxDecoration(shape: BoxShape.circle, color: VyseColors.ink.withValues(alpha: hovered ? .18 : .08)),
+      decoration: Look.box(shape: BoxShape.circle, color: VyseColors.ink.withValues(alpha: hovered ? .18 : .08)),
       child: Icon(icon, size: 18, color: VyseColors.text),
     ),
   );
@@ -1171,7 +1172,7 @@ class _SwitchRow extends StatelessWidget {
       builder: (context, hovered, _) => AnimatedContainer(
         duration: const Duration(milliseconds: 140),
         padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 10),
-        decoration: BoxDecoration(borderRadius: BorderRadius.circular(14), color: VyseColors.ink.withValues(alpha: hovered ? .06 : 0)),
+        decoration: Look.box(borderRadius: BorderRadius.circular(14), color: VyseColors.ink.withValues(alpha: hovered ? .06 : 0)),
         child: Row(children: [
           Expanded(
             child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
@@ -1187,7 +1188,7 @@ class _SwitchRow extends StatelessWidget {
             height: 26,
             padding: const EdgeInsets.all(3),
             alignment: value ? Alignment.centerRight : Alignment.centerLeft,
-            decoration: BoxDecoration(borderRadius: BorderRadius.circular(17), color: value ? VyseColors.accent : VyseColors.ink.withValues(alpha: .14)),
+            decoration: Look.box(borderRadius: BorderRadius.circular(17), color: value ? VyseColors.accent : VyseColors.ink.withValues(alpha: .14)),
             child: Container(width: 20, height: 20, decoration: BoxDecoration(shape: BoxShape.circle, color: value ? VyseColors.onAccent : Colors.white)),
           ),
         ]),
@@ -1230,7 +1231,7 @@ class _TranslationSheetState extends State<_TranslationSheet> {
     final overlay = Overlay.of(anchor).context.findRenderObject() as RenderBox?;
     if (box == null || overlay == null) return;
     final at = box.localToGlobal(Offset.zero, ancestor: overlay) & box.size;
-    final code = await showMenu<String>(
+    final code = await showVyseMenu<String>(
       context: anchor,
       color: VyseColors.surfaceHi,
       position: RelativeRect.fromRect(at, Offset.zero & overlay.size),
@@ -1287,7 +1288,7 @@ class _TranslationSheetState extends State<_TranslationSheet> {
                         builder: (context, hovered, _) => AnimatedContainer(
                           duration: const Duration(milliseconds: 150),
                           padding: const EdgeInsets.fromLTRB(16, 10, 10, 10),
-                          decoration: BoxDecoration(color: VyseColors.ink.withValues(alpha: hovered ? .14 : .07), borderRadius: BorderRadius.circular(14)),
+                          decoration: Look.box(color: VyseColors.ink.withValues(alpha: hovered ? .14 : .07), borderRadius: BorderRadius.circular(14)),
                           child: Row(mainAxisSize: MainAxisSize.min, children: [
                             Text(languageNameForCode(lang), style: const TextStyle(fontSize: 13.5, fontWeight: FontWeight.w700)),
                             const SizedBox(width: 6),
@@ -1357,9 +1358,9 @@ class _QuickTranslateSheetState extends State<_QuickTranslateSheet> {
   Future<void> _pin(String? translated) async {
     final term = TextEditingController(text: widget.text.length > 48 ? '' : widget.text);
     final means = TextEditingController(text: translated ?? '');
-    final ok = await showDialog<bool>(
+    final ok = await showVyseDialog<bool>(
       context: context,
-      builder: (d) => AlertDialog(
+      builder: (d) => VyseAlertDialog(
         backgroundColor: VyseColors.surfaceHi,
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(30)),
         title: const Text('Pin to the glossary', style: TextStyle(fontSize: 18, fontWeight: FontWeight.w800)),
@@ -1556,7 +1557,7 @@ abstract final class _NovelBlockRenderer {
                     buildStyledText(b.text, secondaryOrig: true),
                     Container(
                       padding: const EdgeInsets.only(left: 10),
-                      decoration: BoxDecoration(
+                      decoration: Look.box(
                         color: Look.fill,
                       ),
                       child: buildStyledText(trans),

@@ -96,7 +96,9 @@ void main() {
   testWidgets('Back pressed ten times fast does one thing per press and ends at rest', (t) async {
     await Bed.pumpShell(t);
     await Bed.openSection(t, 'discover');
-    await Bed.down(t, times: 3);
+    for (var n = 0; n < 7 && !Bed.focused().contains('_DiscoverCard'); n++) {
+      await Bed.down(t); // (past the deck, the genres and the order)
+    }
     await Bed.ok(t);
     expect(find.byType(DetailsPage), findsOneWidget);
     for (var i = 0; i < 10; i++) {

@@ -9,6 +9,8 @@ import '../../data/party/rooms.dart';
 import '../../widgets/common.dart';
 import 'party_widgets.dart';
 import 'room_page.dart';
+import '../../widgets/liquid.dart';
+import '../../core/look.dart';
 
 /// Opens your room in the current tab (or goes back to it when it's open there already). Being in
 /// a room means being in its voice call, so the page connects it. [theater]: the watch party
@@ -137,7 +139,7 @@ class _RoomRow extends StatelessWidget {
         builder: (context, hovered, _) => AnimatedContainer(
           duration: const Duration(milliseconds: 120),
           padding: const EdgeInsets.fromLTRB(8, 7, 8, 7),
-          decoration: BoxDecoration(
+          decoration: Look.box(
             color: mine ? VyseColors.accent.withValues(alpha: hovered ? .2 : .14) : VyseColors.ink.withValues(alpha: hovered ? .06 : 0),
             borderRadius: BorderRadius.circular(12),
           ),
@@ -216,7 +218,7 @@ class _RoomRow extends StatelessWidget {
 
 Future<void> showCreateRoomDialog(BuildContext context) async {
   final nav = Navigator.of(context);
-  final created = await showDialog<bool>(context: context, barrierColor: Colors.black.withValues(alpha: .6), builder: (_) => const _CreateRoom());
+  final created = await showVyseDialog<bool>(context: context, barrierColor: Colors.black.withValues(alpha: .6), builder: (_) => const _CreateRoom());
   if (created == true) await openRoom(nav);
 }
 
@@ -290,7 +292,7 @@ class _CreateRoomState extends State<_CreateRoom> {
                 builder: (context, hovered, _) => AnimatedContainer(
                   duration: const Duration(milliseconds: 150),
                   padding: const EdgeInsets.all(12),
-                  decoration: BoxDecoration(
+                  decoration: Look.box(
                     borderRadius: BorderRadius.circular(16),
                     color: VyseColors.ink.withValues(alpha: _private == priv ? .1 : (hovered ? .05 : .03)),
                   ),
@@ -352,10 +354,10 @@ class RoomSizeStepper extends StatelessWidget {
 /// The owner changes how many people their room takes. Null: cancelled.
 Future<int?> showRoomSizeDialog(BuildContext context, PartyRoom room) {
   var n = room.limit;
-  return showDialog<int>(
+  return showVyseDialog<int>(
     context: context,
     builder: (ctx) => StatefulBuilder(
-      builder: (ctx, set) => AlertDialog(
+      builder: (ctx, set) => VyseAlertDialog(
         backgroundColor: VyseColors.surfaceHi,
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(30)),
         title: const Text('Room size', style: TextStyle(fontSize: 18, fontWeight: FontWeight.w800)),
@@ -375,7 +377,7 @@ Future<int?> showRoomSizeDialog(BuildContext context, PartyRoom room) {
 
 Future<void> showJoinCodeDialog(BuildContext context) async {
   final nav = Navigator.of(context);
-  final joined = await showDialog<bool>(context: context, barrierColor: Colors.black.withValues(alpha: .6), builder: (_) => const _JoinCode());
+  final joined = await showVyseDialog<bool>(context: context, barrierColor: Colors.black.withValues(alpha: .6), builder: (_) => const _JoinCode());
   if (joined == true) await openRoom(nav);
 }
 
@@ -469,7 +471,7 @@ class PartySheet extends StatelessWidget {
   final String? error;
 
   @override
-  Widget build(BuildContext context) => Dialog(
+  Widget build(BuildContext context) => VyseDialog(
     backgroundColor: VyseColors.surfaceHi,
     insetPadding: const EdgeInsets.all(20),
     shape: RoundedRectangleBorder(

@@ -1,5 +1,6 @@
 import 'package:flutter/widgets.dart';
 
+import 'liquid.dart';
 import 'theme.dart';
 
 /// VyseTV's design language, in one place.
@@ -31,6 +32,12 @@ abstract final class Look {
 
   /// What a control is filled with: at rest, or under the pointer or a remote.
   static Color fillFor(bool lit) => lit ? fillHover : fill;
+
+  /// A control's box: its fill and its corners. In Liquid Glass (core/liquid.dart) the same box
+  /// with the light of glass on it.
+  static BoxDecoration box({Color? color, BorderRadiusGeometry? borderRadius, BoxShape shape = BoxShape.rectangle}) => Liquid.on
+      ? LiquidDecoration(color: color, borderRadius: borderRadius, shape: shape)
+      : BoxDecoration(color: color, borderRadius: borderRadius, shape: shape);
 
   /// An opaque panel over a page (a menu, a dialog, a toast).
   static Color get overlay => VyseColors.surfaceHi;

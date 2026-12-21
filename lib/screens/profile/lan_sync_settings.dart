@@ -19,6 +19,9 @@ import '../../dpad/dpad_traversal.dart' show DpadStart;
 import '../../widgets/common.dart';
 import '../../widgets/m3.dart';
 import '../../widgets/tv.dart' show TvButton;
+import '../../widgets/liquid.dart';
+import '../../core/look.dart';
+import '../../core/liquid.dart';
 
 String? _activeOfferDialogKey;
 
@@ -30,7 +33,7 @@ Future<void> showBubbleOfferDialogIfPending(BuildContext context, LanBubbleNode 
   if (_activeOfferDialogKey == key) return;
   _activeOfferDialogKey = key;
   try {
-    await showDialog<void>(
+    await showVyseDialog<void>(
       context: context,
       useRootNavigator: true,
       barrierColor: Colors.black.withValues(alpha: .65),
@@ -55,7 +58,7 @@ class _BubbleOfferDialogState extends State<_BubbleOfferDialog> {
   String? _error;
 
   @override
-  Widget build(BuildContext context) => Dialog(
+  Widget build(BuildContext context) => VyseDialog(
     backgroundColor: VyseColors.surfaceHi,
     shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(30)),
     insetPadding: const EdgeInsets.all(24),
@@ -233,7 +236,7 @@ class _LanSyncSettingsViewState extends State<LanSyncSettingsView> {
     try {
       final session = await _sync.openPairPinWindow();
       if (!mounted) return;
-      await showDialog<void>(
+      await showVyseDialog<void>(
         context: context,
         useRootNavigator: true,
         barrierColor: Colors.black.withValues(alpha: .65),
@@ -249,7 +252,7 @@ class _LanSyncSettingsViewState extends State<LanSyncSettingsView> {
     try {
       final session = await _sync.openWebPairSession();
       if (!mounted) return;
-      await showDialog<void>(
+      await showVyseDialog<void>(
         context: context,
         useRootNavigator: true,
         barrierColor: Colors.black.withValues(alpha: .65),
@@ -272,7 +275,7 @@ class _LanSyncSettingsViewState extends State<LanSyncSettingsView> {
 
   Future<void> _openQrScanner() async {
     if (!_canScanQr) return;
-    final result = await showDialog<String>(
+    final result = await showVyseDialog<String>(
       context: context,
       useRootNavigator: true,
       barrierColor: Colors.black.withValues(alpha: .78),
@@ -289,7 +292,7 @@ class _LanSyncSettingsViewState extends State<LanSyncSettingsView> {
     var submitting = false;
 
     try {
-      final joined = await showDialog<bool>(
+      final joined = await showVyseDialog<bool>(
         context: context,
         useRootNavigator: true,
         barrierColor: Colors.black.withValues(alpha: .65),
@@ -354,7 +357,7 @@ class _LanSyncSettingsViewState extends State<LanSyncSettingsView> {
                 }
                 return KeyEventResult.ignored;
               },
-              child: Dialog(
+              child: VyseDialog(
                 backgroundColor: VyseColors.surfaceHi,
                 shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(30)),
                 insetPadding: const EdgeInsets.all(24),
@@ -858,7 +861,7 @@ class _PadDigitButton extends StatelessWidget {
       width: 68,
       height: 44,
       alignment: Alignment.center,
-      decoration: BoxDecoration(
+      decoration: Look.box(
         color: hovered || focused ? VyseColors.ink.withValues(alpha: .2) : VyseColors.bg,
         borderRadius: BorderRadius.circular(14),
       ),
@@ -878,7 +881,7 @@ class _PinAndQrShareDialog extends StatelessWidget {
     valueListenable: node.activePairPin,
     builder: (ctx, live, _) {
       final session = live ?? initialSession;
-      return Dialog(
+      return VyseDialog(
         backgroundColor: VyseColors.surfaceHi,
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(30)),
         insetPadding: const EdgeInsets.all(24),
@@ -975,7 +978,7 @@ class _TvWebQrDialog extends StatelessWidget {
     listenable: Listenable.merge([node.config, node.activeWebPair]),
     builder: (ctx, _) {
       final paired = node.config.value.paired;
-      return Dialog(
+      return VyseDialog(
         backgroundColor: VyseColors.surfaceHi,
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(30)),
         insetPadding: const EdgeInsets.all(24),
@@ -1088,7 +1091,7 @@ class _QrScannerDialogState extends State<_QrScannerDialog> {
   }
 
   @override
-  Widget build(BuildContext context) => Dialog(
+  Widget build(BuildContext context) => VyseDialog(
     backgroundColor: VyseColors.surfaceHi,
     shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(30)),
     insetPadding: const EdgeInsets.all(20),
@@ -1285,13 +1288,13 @@ class _LanButton extends StatelessWidget {
       onTap: tap,
       builder: (context, hovered, pressed) {
         final fg = primary ? VyseColors.onPill : (idle ? VyseColors.textDim : VyseColors.text);
-        return AnimatedScale(
+        return Squish(
           scale: pressed ? .95 : 1,
           duration: const Duration(milliseconds: 120),
           child: AnimatedContainer(
             duration: const Duration(milliseconds: 160),
             padding: const EdgeInsets.fromLTRB(14, 11, 18, 11),
-            decoration: BoxDecoration(
+            decoration: Look.box(
               borderRadius: BorderRadius.circular(14),
               color: primary ? VyseColors.pill(hovered, rest: const Color(0xFFF1F1F5), lit: Colors.white) : VyseColors.ink.withValues(alpha: hovered ? .14 : .07),
             ),
@@ -1313,7 +1316,9 @@ class _LanSwitch extends StatelessWidget {
   final ValueChanged<bool> onChanged;
 
   @override
-  Widget build(BuildContext context) => classicLook
+  Widget build(BuildContext context) => Liquid.on
+      ? Pressable(onTap: () => onChanged(!value), focusRadius: 14, builder: (context, _, _) => LiquidSwitch(value: value, onChanged: onChanged))
+      : classicLook
       ? Pressable(
           onTap: () => onChanged(!value),
           builder: (context, hovered, _) => AnimatedContainer(
@@ -1321,7 +1326,7 @@ class _LanSwitch extends StatelessWidget {
             width: 48,
             height: 28,
             padding: const EdgeInsets.all(3),
-            decoration: BoxDecoration(
+            decoration: Look.box(
               borderRadius: BorderRadius.circular(18),
               color: value ? VyseColors.accent : VyseColors.ink.withValues(alpha: hovered ? .22 : .14),
             ),

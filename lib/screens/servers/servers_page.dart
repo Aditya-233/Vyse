@@ -24,6 +24,7 @@ import 'server_sign_in.dart';
 import 'server_widgets.dart';
 import '../../widgets/ambient.dart';
 import '../../core/look.dart';
+import '../../widgets/liquid.dart';
 
 /// Kinds of library and item the section shows: films and series (music and photos stay out).
 bool isVideoKind(MediaKind k) => const {MediaKind.movie, MediaKind.show, MediaKind.season, MediaKind.episode, MediaKind.clip}.contains(k);
@@ -201,7 +202,7 @@ class _Pitch extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Container(
     padding: EdgeInsets.all(phone ? 20 : 30),
-    decoration: BoxDecoration(
+    decoration: Look.box(
       borderRadius: BorderRadius.circular(28),
       color: Look.fill,
     ),
@@ -299,7 +300,7 @@ class _ProviderCard extends StatelessWidget {
     };
     return Pressable(
       onTap: onTap,
-      builder: (context, hovered, pressed) => AnimatedScale(
+      builder: (context, hovered, pressed) => Squish(
         scale: pressed ? .98 : 1,
         duration: const Duration(milliseconds: 180),
         curve: Curves.easeOutCubic,
@@ -321,7 +322,7 @@ class _ProviderCard extends StatelessWidget {
                 duration: const Duration(milliseconds: 200),
                 width: 36,
                 height: 36,
-                decoration: BoxDecoration(shape: BoxShape.circle, color: hovered ? Colors.white : VyseColors.ink.withValues(alpha: .08)),
+                decoration: Look.box(shape: BoxShape.circle, color: hovered ? Colors.white : VyseColors.ink.withValues(alpha: .08)),
                 child: Icon(Icons.arrow_forward_rounded, size: 19, color: hovered ? Colors.black : VyseColors.textDim),
               ),
             ]),
@@ -350,7 +351,7 @@ class _NearbyChip extends StatelessWidget {
     builder: (context, hovered, _) => AnimatedContainer(
       duration: const Duration(milliseconds: 160),
       padding: const EdgeInsets.fromLTRB(10, 9, 16, 9),
-      decoration: BoxDecoration(
+      decoration: Look.box(
         borderRadius: BorderRadius.circular(18),
         color: VyseColors.ink.withValues(alpha: hovered ? .08 : .04),
       ),
@@ -770,7 +771,7 @@ class _ServerPill extends StatelessWidget {
     builder: (context, hovered, _) => AnimatedContainer(
       duration: const Duration(milliseconds: 200),
       padding: const EdgeInsets.fromLTRB(7, 6, 14, 6),
-      decoration: BoxDecoration(
+      decoration: Look.box(
         borderRadius: BorderRadius.circular(26),
         color: selected ? Colors.white : VyseColors.ink.withValues(alpha: hovered ? .1 : .05),
       ),
@@ -797,7 +798,7 @@ class _AddPill extends StatelessWidget {
       duration: const Duration(milliseconds: 200),
       padding: const EdgeInsets.symmetric(horizontal: 14),
       alignment: Alignment.center,
-      decoration: BoxDecoration(
+      decoration: Look.box(
         borderRadius: BorderRadius.circular(26),
         color: Look.fillFor(hovered),
       ),
@@ -921,7 +922,7 @@ class _Spotlight extends StatelessWidget {
 Future<void> showServerAccounts(BuildContext context) {
   const body = _Accounts();
   if (Layout.isPhone(context)) {
-    return showModalBottomSheet<void>(
+    return showVyseSheet<void>(
       context: context,
       useRootNavigator: true, // over the navbar, not under it
       isScrollControlled: true,
@@ -931,10 +932,10 @@ Future<void> showServerAccounts(BuildContext context) {
       builder: (context) => const SingleChildScrollView(child: body),
     );
   }
-  return showDialog<void>(
+  return showVyseDialog<void>(
     context: context,
     barrierColor: Colors.black.withValues(alpha: .65),
-    builder: (context) => Dialog(
+    builder: (context) => VyseDialog(
       backgroundColor: VyseColors.surfaceHi,
       insetPadding: const EdgeInsets.all(24),
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(30)),
@@ -1022,10 +1023,10 @@ class _AccountCardState extends State<_AccountCard> {
   }
 
   Future<void> _signOut() async {
-    final ok = await showDialog<bool>(
+    final ok = await showVyseDialog<bool>(
       context: context,
       barrierColor: Colors.black.withValues(alpha: .6),
-      builder: (context) => AlertDialog(
+      builder: (context) => VyseAlertDialog(
         backgroundColor: VyseColors.surfaceHi,
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(30)),
         title: Text('Sign out of ${a is PlexAccount ? 'Plex' : (a as JellyfinAccount).conn.serverName}?', style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w900)),
@@ -1046,7 +1047,7 @@ class _AccountCardState extends State<_AccountCard> {
     return Container(
       margin: const EdgeInsets.only(bottom: 12),
       padding: const EdgeInsets.all(16),
-      decoration: BoxDecoration(
+      decoration: Look.box(
         borderRadius: BorderRadius.circular(22),
         color: VyseColors.ink.withValues(alpha: .04),
       ),
@@ -1151,7 +1152,7 @@ class _SmallButton extends StatelessWidget {
       return AnimatedContainer(
         duration: const Duration(milliseconds: 160),
         padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
-        decoration: BoxDecoration(
+        decoration: Look.box(
           borderRadius: BorderRadius.circular(14),
           color: hovered ? fg.withValues(alpha: .12) : VyseColors.ink.withValues(alpha: .05),
         ),
@@ -1168,10 +1169,10 @@ class _SmallButton extends StatelessWidget {
 /// The four-digit PIN of a protected Plex Home profile.
 Future<String?> _askPin(BuildContext context, String name) {
   final c = TextEditingController();
-  return showDialog<String>(
+  return showVyseDialog<String>(
     context: context,
     barrierColor: Colors.black.withValues(alpha: .6),
-    builder: (context) => AlertDialog(
+    builder: (context) => VyseAlertDialog(
       backgroundColor: VyseColors.surfaceHi,
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(30)),
       title: Text("$name's PIN", style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w900)),

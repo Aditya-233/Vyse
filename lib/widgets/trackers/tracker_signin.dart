@@ -14,6 +14,7 @@ import '../../data/trackers/tracker_keys.dart';
 import '../common.dart';
 import '../service_logos.dart';
 import 'import_dialog.dart';
+import '../liquid.dart';
 
 // (An LG TV says it is Linux, and has no browser that comes back to the app: it signs in as a phone does.)
 bool get _desktop => !kIsWeb && !LinuxTv.isTv && (Platform.isWindows || Platform.isMacOS || Platform.isLinux);
@@ -21,7 +22,7 @@ bool get _desktop => !kIsWeb && !LinuxTv.isTv && (Platform.isWindows || Platform
 /// Connects AniList. On a computer it signs in through the browser and comes back
 /// by itself; AniList can also take a pasted token (the only way on phones for now).
 Future<void> connectTracker(BuildContext context, TrackerId id) async {
-  if (id == TrackerId.simkl || id == TrackerId.trakt) return _connectByCode(context, id);
+  if (id != TrackerId.anilist) return _connectByCode(context, id);
   final browser = _desktop && TrackerKeys.anilistClientId.isNotEmpty;
   final paste = id == TrackerId.anilist && TrackerKeys.anilistClientId.isNotEmpty;
   if (!browser && !paste) {
@@ -32,7 +33,7 @@ Future<void> connectTracker(BuildContext context, TrackerId id) async {
     );
     return;
   }
-  final name = await showDialog<String>(
+  final name = await showVyseDialog<String>(
     context: context,
     barrierDismissible: false,
     builder: (_) => _SignIn(id: id, browser: browser, paste: paste),
@@ -120,7 +121,7 @@ class _SignInState extends State<_SignIn> {
   @override
   Widget build(BuildContext context) {
     final dim = TextStyle(color: VyseColors.textDim, height: 1.5);
-    return AlertDialog(
+    return VyseAlertDialog(
       backgroundColor: VyseColors.surfaceHi,
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(30)),
       title: _title(widget.id),
@@ -181,9 +182,9 @@ class _SignInState extends State<_SignIn> {
   }
 }
 
-/// Simkl and Trakt: a short code to enter on their site (the button opens the page).
+/// Simkl, Trakt and WeTrakr: a short code to enter on their site (the button opens the page).
 Future<void> _connectByCode(BuildContext context, TrackerId id) async {
-  final name = await showDialog<String>(context: context, barrierDismissible: false, builder: (_) => _DeviceCodeDialog(id: id));
+  final name = await showVyseDialog<String>(context: context, barrierDismissible: false, builder: (_) => _DeviceCodeDialog(id: id));
   if (name == null || !context.mounted) return;
   _connected(context, id, name);
 }
@@ -224,7 +225,11 @@ class _DeviceCodeDialogState extends State<_DeviceCodeDialog> {
       _error = null;
     });
     try {
-      final connect = widget.id == TrackerId.trakt ? TrackerHub.connectTrakt : TrackerHub.connectSimkl;
+      final connect = switch (widget.id) {
+        TrackerId.trakt => TrackerHub.connectTrakt,
+        TrackerId.wetrakr => TrackerHub.connectWeTrakr,
+        _ => TrackerHub.connectSimkl,
+      };
       final name = await connect(
         onCode: (c) {
           if (mounted) setState(() => _code = c);
@@ -243,7 +248,7 @@ class _DeviceCodeDialogState extends State<_DeviceCodeDialog> {
     final c = _code;
     final left = c == null ? Duration.zero : c.expiresAt.difference(DateTime.now());
     final mins = left.inMinutes, secs = left.inSeconds % 60;
-    return AlertDialog(
+    return VyseAlertDialog(
       backgroundColor: VyseColors.surfaceHi,
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(30)),
       title: _title(widget.id),
@@ -311,6 +316,7 @@ Widget _title(TrackerId id) => Row(children: [
     TrackerId.anilist => Service.anilist,
     TrackerId.simkl => Service.simkl,
     TrackerId.trakt => Service.trakt,
+    TrackerId.wetrakr => Service.wetrakr,
   }, size: 34),
   const SizedBox(width: 12),
   Expanded(child: Text('Connect ${id.label}', style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w800))),

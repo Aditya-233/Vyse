@@ -9,6 +9,7 @@ import 'package:flutter/material.dart';
 import '../data/app_settings.dart';
 import 'platform/platform_detector.dart' show PlatformDetector;
 import 'tv_theme.dart';
+import 'liquid.dart';
 
 /// The app's own colours, for the widgets that draw themselves (most of the app predates
 /// Material 3). They are a view of the [ColorScheme] in use ([use]): the theme picked in Settings >
@@ -81,7 +82,7 @@ class VyseColors {
 /// The dark colours, whatever the app's: for what is drawn over a video or a picture (the player,
 /// the readers, the full players), which stays dark in a light app.
 abstract final class VyseDark {
-  static const bg = BrandColors.dark;
+  static const bg = Color(0xFF000000);
   static const surface = Color(0xFF1E1E1E);
   static const surfaceHi = Color(0xFF262626);
   static const stroke = Color(0x00000000);
@@ -95,7 +96,8 @@ abstract final class VyseDark {
 /// VyseTV's own look, on a phone or a computer (Settings > Appearance > Style: VyseTV): its glass
 /// panels, its white and see-through buttons, its gradients. Solid draws Material 3's controls,
 /// and a TV always the TV look's.
-bool get classicLook => !AppSettings.solidStyle && !tvLook;
+/// Liquid Glass is drawn on VyseTV's own controls, whichever style is picked under it.
+bool get classicLook => (!AppSettings.solidStyle || AppSettings.liquidGlass.value) && !tvLook;
 
 /// How long a pointer rests on a control before its tooltip opens: [pointer] where there is a
 /// mouse, never on a TV. A TV is driven by its remote, and a pointer parked on the screen (a
@@ -320,10 +322,12 @@ ThemeData _classicTheme(ColorScheme s) {
     textTheme: base.textTheme.apply(bodyColor: s.onSurface, displayColor: s.onSurface),
     tooltipTheme: TooltipThemeData(
       waitDuration: tooltipWait(),
-      decoration: BoxDecoration(
-        color: s.surfaceContainerHigh,
-        borderRadius: BorderRadius.circular(12),
-      ),
+      decoration: Liquid.on
+          ? LiquidDecoration(color: Liquid.tint(alpha: .9), borderRadius: BorderRadius.circular(16))
+          : BoxDecoration(
+              color: s.surfaceContainerHigh,
+              borderRadius: BorderRadius.circular(12),
+            ),
       padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 7),
       textStyle: TextStyle(color: s.onSurface, fontSize: 12, fontWeight: FontWeight.w500),
     ),

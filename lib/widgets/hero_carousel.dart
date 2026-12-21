@@ -25,6 +25,7 @@ import 'common.dart';
 import 'section_chrome.dart' show NetImage;
 import 'm3.dart';
 import 'tv.dart';
+import 'liquid.dart';
 
 const _ease = Curves.easeInOutCubic;
 const _morph = Duration(milliseconds: 720);
@@ -450,7 +451,7 @@ class _ComingUp extends StatelessWidget {
       tooltip: m.title,
       // (with a D-pad the slides are browsed in the spotlight: Up from the hero)
       focusable: false,
-      builder: (context, hovered, pressed) => AnimatedScale(
+      builder: (context, hovered, pressed) => Squish(
         scale: pressed ? .96 : (hovered ? 1.05 : 1),
         duration: Look.quick,
         curve: Look.curve,
@@ -708,7 +709,7 @@ class _Actions extends StatelessWidget {
       const SizedBox(width: 8),
       Container(
         padding: const EdgeInsets.all(6),
-        decoration: BoxDecoration(
+        decoration: Look.box(
           color: Colors.white.withValues(alpha: .16),
           borderRadius: BorderRadius.circular(Look.control),
         ),
@@ -786,7 +787,7 @@ class _PlayButton extends StatelessWidget {
 
   Widget _vyse(BuildContext context) => Pressable(
     onTap: () => openPlayer(context, media, episode: media.isTv ? const PlayerEpisode(season: 1, number: 1) : null),
-    builder: (context, hovered, pressed) => AnimatedScale(
+    builder: (context, hovered, pressed) => Squish(
       scale: pressed ? .96 : 1,
       duration: const Duration(milliseconds: 120),
       child: AnimatedContainer(
@@ -835,7 +836,7 @@ class SquareIconButton extends StatelessWidget {
   Widget build(BuildContext context) => Pressable(
     tooltip: label,
     onTap: onTap ?? () => comingSoon(context, label),
-    builder: (context, hovered, pressed) => AnimatedScale(
+    builder: (context, hovered, pressed) => Squish(
       scale: pressed ? .9 : 1,
       duration: const Duration(milliseconds: 120),
       child: AnimatedContainer(
@@ -924,7 +925,7 @@ class _Key extends StatelessWidget {
     width: 17,
     height: 17,
     alignment: Alignment.center,
-    decoration: BoxDecoration(
+    decoration: Look.box(
       borderRadius: BorderRadius.circular(5),
       color: Colors.white.withValues(alpha: .16),
     ),

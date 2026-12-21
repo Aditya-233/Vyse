@@ -10,6 +10,8 @@ import '../../core/lean.dart';
 import '../../media_servers/media_servers.dart';
 import '../../widgets/common.dart';
 import 'server_widgets.dart';
+import '../../widgets/liquid.dart';
+import '../../core/look.dart';
 
 /// Connect a server: pick Plex, Jellyfin or Emby (or a server found on your network), then
 /// sign in. A dialog on wide screens, a sheet on phones. True when a server was added.
@@ -17,7 +19,7 @@ Future<bool> showServerSignIn(BuildContext context, {MediaBackend? backend, Disc
   final body = _SignIn(backend: found == null ? backend : found.dialect.backend, found: found);
   final bool? added;
   if (Layout.isPhone(context)) {
-    added = await showModalBottomSheet<bool>(
+    added = await showVyseSheet<bool>(
       context: context,
       useRootNavigator: true, // over the navbar, not under it
       isScrollControlled: true,
@@ -30,10 +32,10 @@ Future<bool> showServerSignIn(BuildContext context, {MediaBackend? backend, Disc
       ),
     );
   } else {
-    added = await showDialog<bool>(
+    added = await showVyseDialog<bool>(
       context: context,
       barrierColor: Colors.black.withValues(alpha: .65),
-      builder: (context) => Dialog(
+      builder: (context) => VyseDialog(
         backgroundColor: VyseColors.surfaceHi,
         insetPadding: const EdgeInsets.all(24),
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(30)),
@@ -551,7 +553,7 @@ class _SignInState extends State<_SignIn> {
                           height: 62,
                           margin: const EdgeInsets.symmetric(horizontal: 4),
                           alignment: Alignment.center,
-                          decoration: BoxDecoration(
+                          decoration: Look.box(
                             color: VyseColors.ink.withValues(alpha: .06),
                             borderRadius: BorderRadius.circular(16),
                           ),
@@ -611,13 +613,13 @@ class _ProviderRow extends StatelessWidget {
     final c = brandColors(backend);
     return Pressable(
       onTap: onTap,
-      builder: (context, hovered, pressed) => AnimatedScale(
+      builder: (context, hovered, pressed) => Squish(
         scale: pressed ? .98 : 1,
         duration: const Duration(milliseconds: 120),
         child: AnimatedContainer(
           duration: const Duration(milliseconds: 180),
           padding: const EdgeInsets.all(14),
-          decoration: BoxDecoration(
+          decoration: Look.box(
             borderRadius: BorderRadius.circular(22),
             color: VyseColors.ink.withValues(alpha: hovered ? .07 : .04),
           ),
@@ -684,7 +686,7 @@ class _Nearby extends StatelessWidget {
                   duration: const Duration(milliseconds: 160),
                   margin: const EdgeInsets.only(bottom: 8),
                   padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
-                  decoration: BoxDecoration(
+                  decoration: Look.box(
                     borderRadius: BorderRadius.circular(16),
                     color: VyseColors.ink.withValues(alpha: hovered ? .07 : .035),
                   ),
@@ -731,7 +733,7 @@ class _WaitingState extends State<_Waiting> with SingleTickerProviderStateMixin 
   Widget build(BuildContext context) => Container(
     width: double.infinity,
     padding: const EdgeInsets.symmetric(vertical: 16, horizontal: 16),
-    decoration: BoxDecoration(
+    decoration: Look.box(
       borderRadius: BorderRadius.circular(18),
       color: VyseColors.ink.withValues(alpha: .04),
     ),
@@ -846,14 +848,14 @@ class _Submit extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Pressable(
     onTap: enabled && !busy ? onTap : null,
-    builder: (context, hovered, pressed) => AnimatedScale(
+    builder: (context, hovered, pressed) => Squish(
       scale: pressed && enabled ? .98 : 1,
       duration: const Duration(milliseconds: 120),
       child: AnimatedContainer(
         duration: const Duration(milliseconds: 160),
         height: 50,
         alignment: Alignment.center,
-        decoration: BoxDecoration(
+        decoration: Look.box(
           borderRadius: BorderRadius.circular(18),
           color: enabled || busy ? (hovered ? Colors.white : VyseColors.ink.withValues(alpha: .93)) : VyseColors.ink.withValues(alpha: .1),
         ),

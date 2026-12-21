@@ -20,6 +20,9 @@ import '../../widgets/section_chrome.dart' show NetImage;
 import 'sources_page.dart' show AddonLogo, BadgeRow;
 import 'volume_slider.dart';
 import '../../core/layout.dart';
+import '../../widgets/liquid.dart';
+import '../../core/look.dart';
+import '../../core/liquid.dart';
 
 /// The player's controls, apart from the player itself: what's playing (bottom left), the seek
 /// rail with its caption, and the dock (volume, transport, tools).
@@ -41,7 +44,7 @@ String formatTime(Duration d) {
   return '$m:${s.toString().padLeft(2, '0')}';
 }
 
-PlayerChapter? _chapterAt(List<PlayerChapter> chapters, Duration at) {
+PlayerChapter? chapterAt(List<PlayerChapter> chapters, Duration at) {
   PlayerChapter? now;
   for (final c in chapters) {
     if (c.start > at) break;
@@ -49,6 +52,14 @@ PlayerChapter? _chapterAt(List<PlayerChapter> chapters, Duration at) {
   }
   return now;
 }
+
+/// The icons of the skips back and forward by [seconds].
+(IconData, IconData) skipIcons(int seconds) => switch (seconds) {
+  5 => (Icons.replay_5_rounded, Icons.forward_5_rounded),
+  10 => (Icons.replay_10_rounded, Icons.forward_10_rounded),
+  30 => (Icons.replay_30_rounded, Icons.forward_30_rounded),
+  _ => (Icons.fast_rewind_rounded, Icons.fast_forward_rounded), // no numbered icon for 15
+};
 
 /// What's playing: the title's logo (or its name), the episode, and the source with its badges.
 class NowPlaying extends StatelessWidget {
@@ -153,7 +164,7 @@ class RailCaption extends StatelessWidget {
     animation: Listenable.merge([position, duration]),
     builder: (context, _) {
       final p = position.value, d = duration.value;
-      final chapter = _chapterAt(chapters, p);
+      final chapter = chapterAt(chapters, p);
       final left = d - p;
       final ends = d > Duration.zero ? DateTime.now().add(left * (1 / (rate <= 0 ? 1 : rate))) : null;
       return Row(
@@ -259,7 +270,7 @@ class _PlayerRailState extends State<PlayerRail> with SingleTickerProviderStateM
       final here = total > Duration.zero && _focusShown ? ((_keys.target ?? widget.position.value).inMilliseconds / total.inMilliseconds).clamp(0.0, 1.0) : null;
       final shown = _drag ?? _hover ?? here;
       final time = shown == null ? null : total * shown;
-      final chapter = time == null ? null : _chapterAt(widget.chapters, time);
+      final chapter = time == null ? null : chapterAt(widget.chapters, time);
       // (with a D-pad the ring isn't drawn round the whole bar: the dot that moves shows it,
       // ringed, see _RailPainter's focused)
       return FocusableWrapper(
@@ -342,7 +353,7 @@ class _RailBubble extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
       decoration: BoxDecoration(
-        color: const Color(0xF20E1020),
+        color: const Color(0xF2161618),
         borderRadius: BorderRadius.circular(12),
       ),
       child: Column(
@@ -576,12 +587,7 @@ class PlayerDock extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final (back, fwd) = switch (seekSeconds) {
-      5 => (Icons.replay_5_rounded, Icons.forward_5_rounded),
-      10 => (Icons.replay_10_rounded, Icons.forward_10_rounded),
-      30 => (Icons.replay_30_rounded, Icons.forward_30_rounded),
-      _ => (Icons.fast_rewind_rounded, Icons.fast_forward_rounded), // no numbered icon for 15
-    };
+    final (back, fwd) = skipIcons(seekSeconds);
     return LayoutBuilder(
       builder: (context, c) {
         final extraWide = c.maxWidth >= 980;
@@ -619,7 +625,7 @@ class PlayerDock extends StatelessWidget {
             child: Row(
               children: [
                 if (showVolume) ...[
-                  _Volume(volume: volume, max: maxVolume, onVolume: onVolume, slider: false),
+                  PlayerVolume(volume: volume, max: maxVolume, onVolume: onVolume, slider: false),
                   const SizedBox(width: 8),
                 ],
                 PlayKey(paused: paused, onTap: onPause),
@@ -641,7 +647,7 @@ class PlayerDock extends StatelessWidget {
             children: [
               Row(
                 children: [
-                  if (showVolume) _Volume(volume: volume, max: maxVolume, onVolume: onVolume, slider: mid),
+                  if (showVolume) PlayerVolume(volume: volume, max: maxVolume, onVolume: onVolume, slider: mid),
                   const Spacer(),
                   capsule,
                 ],
@@ -747,14 +753,14 @@ class _TvKey extends StatelessWidget {
       onTap: onTap,
       autofocus: first,
       // (on a TV "hovered" is the ring: nothing answers a pointer's hover there)
-      builder: (context, lit, pressed) => AnimatedScale(
+      builder: (context, lit, pressed) => Squish(
         scale: pressed ? .92 : 1,
         duration: const Duration(milliseconds: 120),
         child: AnimatedContainer(
           duration: const Duration(milliseconds: 130),
           width: first ? 54 : 48,
           height: first ? 54 : 48,
-          decoration: BoxDecoration(shape: BoxShape.circle, color: lit ? Colors.white : Colors.white.withValues(alpha: first ? .16 : 0)),
+          decoration: Look.box(shape: BoxShape.circle, color: lit ? Colors.white : Colors.white.withValues(alpha: first ? .16 : 0)),
           child: Stack(
             alignment: Alignment.center,
             children: [
@@ -838,7 +844,11 @@ class PhoneTools extends StatelessWidget {
 
 /// Play / pause: a soft-cornered key rather than a circle.
 class PlayKey extends StatelessWidget {
-  const PlayKey({super.key, required this.paused, required this.onTap});
+  const PlayKey({super.key, required this.paused, required this.onTap, this.size = 60, this.waiting = false});
+  final double size;
+
+  /// The picture is loading: a spinner in its place (it still pauses).
+  final bool waiting;
   final bool paused;
   final VoidCallback onTap;
 
@@ -848,21 +858,33 @@ class PlayKey extends StatelessWidget {
     onTap: onTap,
     // with a D-pad, the controls start here when they come up
     autofocus: true,
-    builder: (context, hovered, pressed) => AnimatedScale(
+    builder: (context, hovered, pressed) => Squish(
       scale: pressed ? .92 : (hovered ? 1.05 : 1),
       duration: const Duration(milliseconds: 120),
-      child: Container(
-        width: 60,
-        height: 60,
-        decoration: BoxDecoration(
-          color: Colors.white,
-          borderRadius: BorderRadius.circular(22),
-        ),
-        child: AnimatedSwitcher(
-          duration: const Duration(milliseconds: 130),
-          child: Icon(paused ? Icons.play_arrow_rounded : Icons.pause_rounded, key: ValueKey(paused), size: 36, color: Colors.black),
-        ),
-      ),
+      child: waiting
+          ? SizedBox.square(
+              dimension: size,
+              child: Center(
+                child: SizedBox.square(
+                  dimension: size * .62,
+                  child: const CircularProgressIndicator(strokeWidth: 3, color: Colors.white, strokeCap: StrokeCap.round),
+                ),
+              ),
+            )
+          : Container(
+              width: size,
+              height: size,
+              decoration: Liquid.on
+                  ? LiquidDecoration(color: hovered ? const Color(0x47FFFFFF) : const Color(0x73131316), shape: BoxShape.circle)
+                  : BoxDecoration(
+                      color: Colors.white,
+                      borderRadius: BorderRadius.circular(size * .37),
+                    ),
+              child: AnimatedSwitcher(
+                duration: const Duration(milliseconds: 130),
+                child: Icon(paused ? Icons.play_arrow_rounded : Icons.pause_rounded, key: ValueKey(paused), size: size * .6, color: Liquid.on ? Colors.white : Colors.black),
+              ),
+            ),
     ),
   );
 }
@@ -877,7 +899,7 @@ class _Skip extends StatelessWidget {
   Widget build(BuildContext context) => Pressable(
     tooltip: tooltip,
     onTap: onTap,
-    builder: (context, hovered, pressed) => AnimatedScale(
+    builder: (context, hovered, pressed) => Squish(
       scale: pressed ? .88 : 1,
       duration: const Duration(milliseconds: 120),
       child: SizedBox.square(dimension: 46, child: Icon(icon, size: 29, color: hovered ? Colors.white : const Color(0xE6FFFFFF))),
@@ -890,7 +912,9 @@ class _Capsule extends StatelessWidget {
   final List<Widget> children;
 
   @override
-  Widget build(BuildContext context) => Container(
+  Widget build(BuildContext context) => Liquid.on
+  ? LiquidPane(radius: 24, painted: true, dark: true, tint: .5, padding: const EdgeInsets.all(4), child: Row(mainAxisSize: MainAxisSize.min, children: children))
+  : Container(
     padding: const EdgeInsets.all(3),
     decoration: BoxDecoration(
       color: const Color(0x29FFFFFF),
@@ -915,8 +939,8 @@ class _Tool extends StatelessWidget {
       duration: const Duration(milliseconds: 130),
       width: 40,
       height: 40,
-      decoration: BoxDecoration(
-        borderRadius: BorderRadius.circular(15),
+      decoration: Look.box(
+        borderRadius: BorderRadius.circular(Liquid.on ? 20 : 15),
         color: Colors.white.withValues(alpha: pressed ? .2 : (hovered ? .13 : 0)),
       ),
       child: Stack(
@@ -938,8 +962,8 @@ class _Tool extends StatelessWidget {
   );
 }
 
-class _Volume extends StatelessWidget {
-  const _Volume({required this.volume, required this.max, required this.onVolume, required this.slider});
+class PlayerVolume extends StatelessWidget {
+  const PlayerVolume({super.key, required this.volume, required this.max, required this.onVolume, required this.slider});
   final double volume;
   final double max;
   final ValueChanged<double> onVolume;

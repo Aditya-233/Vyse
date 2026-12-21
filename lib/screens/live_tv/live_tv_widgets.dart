@@ -2,13 +2,15 @@ import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
 
 import '../../core/format.dart' show looksLikeId;
+import '../../core/look.dart';
 import '../../core/theme.dart';
 import '../../services/iptv/hardcoded_channels.dart';
 import '../../widgets/common.dart';
 import '../../widgets/media_rows.dart';
 import '../../widgets/section_chrome.dart';
+import '../../widgets/liquid.dart';
 
-Color get _tileBg => VyseColors.bg;
+Color get _tileBg => Look.fill;
 
 /// Hover gradient + caption that slides up, exactly like Discover / Home cards.
 class _HoverCaption extends StatelessWidget {
@@ -97,7 +99,7 @@ class ChannelTile extends StatelessWidget {
             // Logos are drawn for light backgrounds, so they sit on Home's soft studio tile.
             AnimatedContainer(
               duration: const Duration(milliseconds: 200),
-              color: channel.iconUrl == null ? (hovered ? VyseColors.surfaceHi : _tileBg) : (hovered ? Colors.white : const Color(0xFFE6E8EF)),
+              color: channel.iconUrl == null ? (hovered ? Look.fillHover : _tileBg) : (hovered ? Colors.white : const Color(0xFFE6E8EF)),
               padding: const EdgeInsets.symmetric(horizontal: 40, vertical: 30),
               alignment: Alignment.center,
               child: channel.iconUrl == null
@@ -172,7 +174,7 @@ class StreamCard extends StatelessWidget {
           onTap: onTap,
           builder: (hovered) => AnimatedContainer(
             duration: const Duration(milliseconds: 200),
-            color: hovered ? VyseColors.surfaceHi : _tileBg,
+            color: hovered ? Look.fillHover : _tileBg,
             padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 14),
             alignment: Alignment.center,
             child: _hasImage
@@ -234,7 +236,7 @@ class InfoTile extends StatelessWidget {
         onTap: onTap,
         builder: (hovered) => AnimatedContainer(
           duration: const Duration(milliseconds: 200),
-          color: selected || hovered ? VyseColors.surfaceHi : _tileBg,
+          color: selected || hovered ? Look.fillHover : _tileBg,
           padding: const EdgeInsets.fromLTRB(16, 14, 8, 14),
           child: Row(children: [
             Expanded(
@@ -293,13 +295,13 @@ class ToolButton extends StatelessWidget {
               : danger
                   ? const Color(0xFFFF7A7C)
                   : (hovered ? VyseColors.text : VyseColors.textDim);
-          return AnimatedScale(
+          return Squish(
             scale: pressed ? .94 : 1,
             duration: const Duration(milliseconds: 120),
             child: AnimatedContainer(
               duration: const Duration(milliseconds: 220),
               padding: const EdgeInsets.fromLTRB(11, 8, 14, 8),
-              decoration: BoxDecoration(
+              decoration: Look.box(
                 borderRadius: BorderRadius.circular(26),
                 color: VyseColors.ink.withValues(alpha: hovered && onTap != null ? .1 : 0),
               ),
@@ -323,10 +325,10 @@ Future<List<String>?> showFieldsDialog(
   String? message,
 }) {
   final controllers = [for (final _ in fields) TextEditingController()];
-  return showDialog<List<String>>(
+  return showVyseDialog<List<String>>(
     context: context,
     barrierColor: Colors.black.withValues(alpha: .6),
-    builder: (ctx) => Dialog(
+    builder: (ctx) => VyseDialog(
       backgroundColor: Colors.transparent,
       insetPadding: const EdgeInsets.all(20),
       child: ConstrainedBox(

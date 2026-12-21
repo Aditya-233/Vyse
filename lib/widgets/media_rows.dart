@@ -26,6 +26,7 @@ import 'common.dart';
 import 'section_chrome.dart' show NetImage;
 import 'tv.dart';
 import 'watched_marks.dart' show WatchedCardBadge;
+import 'liquid.dart';
 
 const _cardRadius = Look.card;
 
@@ -48,7 +49,11 @@ class Shelf<T> extends StatefulWidget {
     this.maxItems = 20,
     this.titleWidget,
     this.hideOnError = false,
+    this.onAll,
   });
+
+  /// Opens all there is of what the row shows a little of ("See all" beside its arrows).
+  final VoidCallback? onAll;
 
   /// A load that fails hides the shelf too, instead of offering to try again (an addon's
   /// catalog: one that fails is left out, as in search).
@@ -137,7 +142,7 @@ class _ShelfState<T> extends State<Shelf<T>> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          ShelfHeader(title: widget.title, titleWidget: widget.titleWidget, onPrev: phone ? null : () => _page(-1), onNext: phone ? null : () => _page(1)),
+          ShelfHeader(title: widget.title, titleWidget: widget.titleWidget, onAll: widget.onAll, onPrev: phone ? null : () => _page(-1), onNext: phone ? null : () => _page(1)),
           SizedBox(
             // vertical room so the hover outline (on a TV: the focused card, grown) isn't clipped
             height: widget.itemHeight + room * 2,
@@ -191,9 +196,10 @@ class _ShelfState<T> extends State<Shelf<T>> {
 }
 
 class ShelfHeader extends StatelessWidget {
-  const ShelfHeader({super.key, required this.title, this.titleWidget, this.onPrev, this.onNext});
+  const ShelfHeader({super.key, required this.title, this.titleWidget, this.onAll, this.onPrev, this.onNext});
   final String title;
   final Widget? titleWidget;
+  final VoidCallback? onAll;
   final VoidCallback? onPrev;
   final VoidCallback? onNext;
 
@@ -219,6 +225,16 @@ class ShelfHeader extends StatelessWidget {
               child: titleWidget ?? Text(title, maxLines: 1, overflow: TextOverflow.ellipsis),
             ),
           ),
+          // (a D-pad passes it over, as it does the arrows: the same list is a section of the rail)
+          if (onAll != null)
+            Pressable(
+              onTap: onAll,
+              focusable: false,
+              builder: (context, hovered, _) => Padding(
+                padding: EdgeInsets.fromLTRB(12, 6, onPrev == null ? 0 : 8, 6),
+                child: Text('See all', style: TextStyle(fontSize: 13.5, fontWeight: FontWeight.w600, color: hovered ? VyseColors.text : VyseColors.textFaint)),
+              ),
+            ),
           if (onPrev != null) _Chevron(icon: Icons.chevron_left_rounded, onTap: onPrev!),
           if (onNext != null) ...[const SizedBox(width: 4), _Chevron(icon: Icons.chevron_right_rounded, onTap: onNext!)],
         ],
@@ -242,7 +258,7 @@ class _Chevron extends StatelessWidget {
       duration: const Duration(milliseconds: 140),
       width: 32,
       height: 32,
-      decoration: BoxDecoration(
+      decoration: Look.box(
         borderRadius: BorderRadius.circular(Look.chip),
         color: hovered ? Look.fillHover : Colors.transparent,
       ),
@@ -387,7 +403,7 @@ class _OutlineCardState extends State<OutlineCard> {
       onLongPress: widget.onLongPress,
       focusScale: 1.04,
       builder: (context, hovered, pressed) => _framed(
-        AnimatedScale(
+        Squish(
           scale: pressed ? .98 : (hovered && !InputModeTracker.isKeyboardMode(context) ? 1.04 : 1),
           duration: pressed ? const Duration(milliseconds: 110) : const Duration(milliseconds: 260),
           curve: Look.curve,

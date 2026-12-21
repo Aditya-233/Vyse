@@ -112,9 +112,9 @@ class _AiTranslationTabState extends State<_AiTranslationTab> {
   Future<void> _addGlossaryDialog() async {
     final srcCtrl = TextEditingController();
     final dstCtrl = TextEditingController();
-    final added = await showDialog<GlossaryEntry>(
+    final added = await showVyseDialog<GlossaryEntry>(
       context: context,
-      builder: (ctx) => AlertDialog(
+      builder: (ctx) => VyseAlertDialog(
         backgroundColor: VyseColors.surfaceHi,
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(30)),
         title: const Text('Add a term', style: TextStyle(fontSize: 18, fontWeight: FontWeight.w800)),
@@ -444,7 +444,7 @@ class _PickMenu<T> extends StatelessWidget {
   final ValueChanged<T> onChanged;
 
   @override
-  Widget build(BuildContext context) => PopupMenuButton<T>(
+  Widget build(BuildContext context) => VyseMenuButton<T>(
     tooltip: '',
     color: VyseColors.surfaceHi,
     initialValue: value,
@@ -452,7 +452,7 @@ class _PickMenu<T> extends StatelessWidget {
     itemBuilder: (_) => [for (final o in options) PopupMenuItem(value: o, height: 38, child: Text(label(o)))],
     child: Container(
       padding: const EdgeInsets.fromLTRB(16, 10, 10, 10),
-      decoration: BoxDecoration(color: VyseColors.ink.withValues(alpha: .07), borderRadius: BorderRadius.circular(14)),
+      decoration: Look.box(color: VyseColors.ink.withValues(alpha: .07), borderRadius: BorderRadius.circular(14)),
       child: Row(mainAxisSize: MainAxisSize.min, children: [
         Text(label(value), style: const TextStyle(fontSize: 13.5, fontWeight: FontWeight.w700)),
         const SizedBox(width: 6),

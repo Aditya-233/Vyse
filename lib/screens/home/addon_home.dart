@@ -18,6 +18,7 @@ import '../../widgets/media_rows.dart';
 import '../../widgets/tv.dart' show TvCard;
 import '../profile/profile_page.dart';
 import 'home_look.dart' show CardShape;
+import '../../core/look.dart';
 
 /// For a page that follows your addons (Settings > Addons): when they change while a frame is
 /// being built (the list is first read by a page that is being built), [then] runs after it
@@ -305,7 +306,7 @@ class NoMetadata extends StatelessWidget {
           Container(
             width: 64,
             height: 64,
-            decoration: BoxDecoration(shape: BoxShape.circle, color: Colors.white.withValues(alpha: .05)),
+            decoration: Look.box(shape: BoxShape.circle, color: Colors.white.withValues(alpha: .05)),
             child: Icon(Icons.extension_outlined, size: 28, color: VyseColors.textDim),
           ),
           const SizedBox(height: 16),

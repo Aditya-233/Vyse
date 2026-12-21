@@ -14,6 +14,7 @@ import '../../data/net.dart' show EncryptedDns;
 import '../../dpad/dpad_traversal.dart' show DpadStart;
 import '../../screens/profile/phone_edit_dialog.dart' show showPhoneEditDialog;
 import '../common.dart' show showToast;
+import '../liquid.dart';
 
 /// Where a TMDB key is had, free, once signed in.
 const tmdbKeyPage = 'https://www.themoviedb.org/settings/api';
@@ -84,10 +85,10 @@ void _toast(Widget message, {required IconData icon, VoidCallback? onTap}) {
 }
 
 /// Pressed the toast: what VyseTV turned on, and a way to turn it off again.
-Future<void> _showDnsOn(BuildContext context) => showDialog<void>(
+Future<void> _showDnsOn(BuildContext context) => showVyseDialog<void>(
   context: context,
   useRootNavigator: true,
-  builder: (ctx) => AlertDialog(
+  builder: (ctx) => VyseAlertDialog(
     backgroundColor: VyseColors.surfaceHi,
     shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(30)),
     insetPadding: const EdgeInsets.symmetric(horizontal: 20, vertical: 24),
@@ -130,7 +131,7 @@ Future<void> _showDnsOn(BuildContext context) => showDialog<void>(
 ///
 /// With a remote it starts on the box (a TV: on "Use your phone"); Back or Not now closes it.
 Future<bool> showTmdbKeyHelp(BuildContext context, {bool refused = false}) async {
-  final saved = await showDialog<bool>(
+  final saved = await showVyseDialog<bool>(
     context: context,
     useRootNavigator: true,
     barrierColor: Colors.black.withValues(alpha: .6),
@@ -276,7 +277,7 @@ class _TmdbKeyHelpState extends State<TmdbKeyHelp> {
       );
     }
 
-    return AlertDialog(
+    return VyseAlertDialog(
       backgroundColor: VyseColors.surfaceHi,
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(30)),
       // phones: narrow margins, and it scrolls when the screen is short (a keyboard up, landscape)

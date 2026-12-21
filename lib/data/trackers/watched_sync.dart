@@ -8,11 +8,12 @@ import 'remote_library.dart';
 import 'simkl_tracker.dart';
 import 'tracker.dart';
 import 'trakt_tracker.dart';
+import 'wetrakr_tracker.dart';
 
-/// What you watch on Trakt and Simkl (with another app, or marked on their sites) comes into
+/// What you watch on Trakt, Simkl and WeTrakr (with another app, or marked on their sites) comes into
 /// VyseTV: films and episodes watched there are ticked here, and History and Continue watching
 /// follow. It looks at app start and when the app comes back, at most every 15 minutes for
-/// Trakt and every 2 hours for Simkl (whose daily allowance is small), and only asks for more
+/// Trakt, 30 for WeTrakr and 2 hours for Simkl (whose daily allowance is small), and only asks for more
 /// when the service says something was watched since the last look.
 ///
 /// What comes in is never sent anywhere: not back to that service, not to the other one. It
@@ -23,6 +24,7 @@ import 'trakt_tracker.dart';
 class WatchedSync {
   static const _traktEvery = Duration(minutes: 15);
   static const _simklEvery = Duration(hours: 2);
+  static const _wetrakrEvery = Duration(minutes: 30);
 
   /// How far back the first look goes. Older watches come in with Import.
   static const firstLook = Duration(days: 30);
@@ -42,14 +44,23 @@ class WatchedSync {
     try {
       final p = await SharedPreferences.getInstance();
       var n = 0;
-      for (final id in const [TrackerId.trakt, TrackerId.simkl]) {
+      for (final id in const [TrackerId.trakt, TrackerId.simkl, TrackerId.wetrakr]) {
         if ((only != null && id != only) || !on(id)) continue;
         final last = DateTime.fromMillisecondsSinceEpoch(p.getInt(_k(id, 'at')) ?? 0);
-        if (!force && DateTime.now().difference(last) < (id == TrackerId.trakt ? _traktEvery : _simklEvery)) continue;
+        final every = switch (id) {
+          TrackerId.trakt => _traktEvery,
+          TrackerId.wetrakr => _wetrakrEvery,
+          _ => _simklEvery,
+        };
+        if (!force && DateTime.now().difference(last) < every) continue;
         // the user's other Simkl apps share the daily allowance: keep the last of it for scrobbles
         if (id == TrackerId.simkl && (SimklTracker.remaining ?? 500) < 50) continue;
         try {
-          n += id == TrackerId.trakt ? await _trakt(p) : await _simkl(p);
+          n += await switch (id) {
+            TrackerId.trakt => _trakt(p),
+            TrackerId.wetrakr => _wetrakr(p),
+            _ => _simkl(p),
+          };
           await p.setInt(_k(id, 'at'), DateTime.now().millisecondsSinceEpoch);
         } catch (_) {
           // offline, signed out or busy: the next look tries again from the same place
@@ -83,6 +94,19 @@ class WatchedSync {
     final r = await SimklTracker.watchedSince(p.getString(_k(id, 'cursor')));
     final n = await apply(r.watched);
     if (r.cursor != null) await p.setString(_k(id, 'cursor'), r.cursor!);
+    return n;
+  }
+
+  static Future<int> _wetrakr(SharedPreferences p) async {
+    const id = TrackerId.wetrakr;
+    final r = await WeTrakrTracker.watchedSince(
+      movies: p.getString(_k(id, 'movies')),
+      episodes: p.getString(_k(id, 'episodes')),
+      firstLook: DateTime.now().subtract(firstLook),
+    );
+    final n = await apply(r.plays);
+    await p.setString(_k(id, 'movies'), r.movies);
+    await p.setString(_k(id, 'episodes'), r.episodes);
     return n;
   }
 

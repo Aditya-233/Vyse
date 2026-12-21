@@ -19,6 +19,7 @@ import '../../widgets/common.dart';
 import '../../widgets/section_chrome.dart' show NetImage;
 import '../../widgets/watched_marks.dart';
 import '../../core/look.dart';
+import '../../widgets/liquid.dart';
 
 const _still = 'https://image.tmdb.org/t/p/w780';
 const _thumb = 'https://image.tmdb.org/t/p/w300';
@@ -683,14 +684,14 @@ class _MarkEpisode extends StatelessWidget {
   Widget build(BuildContext context) => Pressable(
     onTap: onTap,
     focusNode: focusNode,
-    builder: (context, hovered, pressed) => AnimatedScale(
+    builder: (context, hovered, pressed) => Squish(
       scale: pressed ? .95 : 1,
       duration: const Duration(milliseconds: 120),
       child: AnimatedContainer(
         duration: const Duration(milliseconds: 160),
         height: 34,
         padding: const EdgeInsets.fromLTRB(9, 0, 15, 0),
-        decoration: BoxDecoration(
+        decoration: Look.box(
           color: seen ? watchedGreen.withValues(alpha: hovered ? .2 : .12) : Colors.white.withValues(alpha: hovered ? .14 : .06),
           borderRadius: BorderRadius.circular(22),
         ),
@@ -735,7 +736,7 @@ class _SeasonMarks extends StatelessWidget {
           duration: const Duration(milliseconds: 160),
           height: 30,
           padding: const EdgeInsets.symmetric(horizontal: 12),
-          decoration: BoxDecoration(
+          decoration: Look.box(
             color: Colors.white.withValues(alpha: hovered ? .13 : .05),
             borderRadius: BorderRadius.circular(19),
           ),
@@ -759,7 +760,7 @@ class _SeasonMarks extends StatelessWidget {
             duration: const Duration(milliseconds: 160),
             height: 30,
             padding: const EdgeInsets.symmetric(horizontal: 12),
-            decoration: BoxDecoration(
+            decoration: Look.box(
               color: Colors.white.withValues(alpha: hovered ? .13 : .05),
               borderRadius: BorderRadius.circular(19),
             ),
@@ -786,11 +787,11 @@ Future<void> _downloadSeasonBatch(
 ) async {
   final unwatched = {for (final e in episodes) if (!seen(e)) e.number};
   final selected = unwatched.isNotEmpty ? {...unwatched} : {for (final e in episodes) e.number};
-  final confirmed = await showDialog<List<ExplorerEpisode>>(
+  final confirmed = await showVyseDialog<List<ExplorerEpisode>>(
     context: context,
     useRootNavigator: true,
     builder: (ctx) => StatefulBuilder(
-      builder: (ctx, setState) => AlertDialog(
+      builder: (ctx, setState) => VyseAlertDialog(
         backgroundColor: VyseColors.surfaceHi,
         title: Text('Download ${season == 0 ? 'Specials' : 'Season $season'}', style: const TextStyle(color: Colors.white, fontSize: 17, fontWeight: FontWeight.w800)),
         content: SizedBox(
@@ -871,14 +872,14 @@ class _PlayEpisode extends StatelessWidget {
     focusNode: focusNode,
     // (where a D-pad comes into the episode from the seasons beside it)
     railEntry: true,
-    builder: (context, hovered, pressed) => AnimatedScale(
+    builder: (context, hovered, pressed) => Squish(
       scale: pressed ? .95 : 1,
       duration: const Duration(milliseconds: 120),
       child: AnimatedContainer(
         duration: const Duration(milliseconds: 160),
         height: 46,
         padding: const EdgeInsets.fromLTRB(14, 0, 20, 0),
-        decoration: BoxDecoration(
+        decoration: Look.box(
           color: !enabled ? VyseColors.ink.withValues(alpha: .08) : (hovered ? Colors.white : const Color(0xFFF1F1F5)),
           borderRadius: BorderRadius.circular(Look.control),
         ),
@@ -1152,7 +1153,7 @@ class _StepButton extends StatelessWidget {
       duration: const Duration(milliseconds: 140),
       width: 28,
       height: 28,
-      decoration: BoxDecoration(
+      decoration: Look.box(
         shape: BoxShape.circle,
         color: onTap == null ? Colors.transparent : VyseColors.ink.withValues(alpha: hovered ? .16 : .07),
       ),
@@ -1232,7 +1233,7 @@ class _Stop extends StatelessWidget {
               curve: Curves.easeOutBack,
               width: size,
               height: size,
-              decoration: BoxDecoration(
+              decoration: Look.box(
                 shape: BoxShape.circle,
                 color: picked
                     ? VyseColors.accent

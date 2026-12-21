@@ -14,6 +14,8 @@ import '../../widgets/common.dart';
 import '../../widgets/section_chrome.dart';
 import '../party/party_widgets.dart';
 import 'profile_page.dart';
+import '../../widgets/liquid.dart';
+import '../../core/look.dart';
 
 const _img = 'https://image.tmdb.org/t/p/w185';
 
@@ -39,7 +41,7 @@ class _NetflixSet {
 
 /// Pick an avatar: Netflix's profile icons, a character from a show via TMDB, or any image link.
 Future<void> showAvatarPicker(BuildContext context) =>
-    showDialog<void>(context: context, barrierColor: Colors.black.withValues(alpha: .6), builder: (_) => const _AvatarPicker());
+    showVyseDialog<void>(context: context, barrierColor: Colors.black.withValues(alpha: .6), builder: (_) => const _AvatarPicker());
 
 class _AvatarPicker extends StatefulWidget {
   const _AvatarPicker();
@@ -209,7 +211,7 @@ class _AvatarPickerState extends State<_AvatarPicker> {
   Widget build(BuildContext context) {
     final phone = Layout.isPhone(context);
     final size = MediaQuery.sizeOf(context);
-    return Dialog(
+    return VyseDialog(
       backgroundColor: VyseColors.surfaceHi,
       insetPadding: EdgeInsets.all(phone ? 12 : 40),
       shape: RoundedRectangleBorder(
@@ -362,7 +364,7 @@ class _ShowCast extends StatelessWidget {
                       Pressable(
                         tooltip: c.name,
                         onTap: () => onPick(c),
-                        builder: (context, hovered, pressed) => AnimatedScale(
+                        builder: (context, hovered, pressed) => Squish(
                           scale: pressed ? .94 : (hovered ? 1.05 : 1),
                           duration: const Duration(milliseconds: 160),
                           child: AnimatedContainer(
@@ -406,7 +408,7 @@ class _SourceSwitch extends StatelessWidget {
     scrollDirection: Axis.horizontal,
     child: Container(
       padding: const EdgeInsets.all(4),
-      decoration: BoxDecoration(color: VyseColors.ink.withValues(alpha: .05), borderRadius: BorderRadius.circular(18)),
+      decoration: Look.box(color: VyseColors.ink.withValues(alpha: .05), borderRadius: BorderRadius.circular(18)),
       child: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
@@ -420,7 +422,7 @@ class _SourceSwitch extends StatelessWidget {
               builder: (context, hovered, _) => AnimatedContainer(
                 duration: const Duration(milliseconds: 170),
                 padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-                decoration: BoxDecoration(
+                decoration: Look.box(
                   borderRadius: BorderRadius.circular(14),
                   color: source == v ? VyseColors.ink.withValues(alpha: .14) : (hovered ? VyseColors.ink.withValues(alpha: .05) : Colors.transparent),
                 ),
@@ -483,7 +485,7 @@ class _AvatarGroup extends StatelessWidget {
                 Pressable(
                   tooltip: c.name,
                   onTap: () => onPick(c),
-                  builder: (context, hovered, pressed) => AnimatedScale(
+                  builder: (context, hovered, pressed) => Squish(
                     scale: pressed ? .94 : (hovered ? 1.06 : 1),
                     duration: const Duration(milliseconds: 160),
                     child: AnimatedContainer(

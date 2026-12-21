@@ -11,6 +11,7 @@ import '../../data/party/voice.dart';
 import '../../dpad/dpad_extras.dart';
 import '../../widgets/common.dart';
 import 'party_widgets.dart' show PartyAvatar, dismissKeyboard;
+import '../../core/look.dart';
 
 const _green = Color(0xFF3DDC97);
 Color get _glass => VyseColors.bg.withValues(alpha: 0.82);
@@ -304,7 +305,7 @@ class _Choice extends StatelessWidget {
     builder: (context, hovered, _) => AnimatedContainer(
       duration: const Duration(milliseconds: 140),
       padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 7),
-      decoration: BoxDecoration(
+      decoration: Look.box(
         borderRadius: BorderRadius.circular(14),
         color: strong ? Colors.white : VyseColors.ink.withValues(alpha: hovered ? .16 : .09),
       ),

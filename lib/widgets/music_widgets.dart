@@ -26,6 +26,7 @@ import '../core/platform/platform_detector.dart';
 import '../dpad/input_mode_tracker.dart';
 import '../core/interface_scale.dart' show InterfaceScale;
 import '../core/look.dart';
+import 'liquid.dart';
 
 /// Square artwork with rounded corners.
 class Artwork extends StatelessWidget {
@@ -173,7 +174,7 @@ class TrackRow extends StatelessWidget {
               duration: const Duration(milliseconds: 150),
               height: 58,
               padding: const EdgeInsets.symmetric(horizontal: 10),
-              decoration: BoxDecoration(
+              decoration: Look.box(
                 borderRadius: BorderRadius.circular(14),
                 color: ticked
                     ? accentOf(context).withValues(alpha: hovered ? .2 : .14)
@@ -324,7 +325,7 @@ Future<void> showTrackMenu(BuildContext context, MusicTrack t, Offset at, {VoidC
   final dl = MusicDownloads.itemFor(t.id);
   final dlDone = dl?.state == DownloadState.done;
   final dlActive = dl != null && (dl.state == DownloadState.running || dl.state == DownloadState.queued);
-  final choice = await showMenu<String>(
+  final choice = await showVyseMenu<String>(
     context: context,
     color: VyseColors.surfaceHi,
     shape: RoundedRectangleBorder(
@@ -556,7 +557,7 @@ class PlayBubble extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Pressable(
     onTap: onTap,
-    builder: (context, hovered, pressed) => AnimatedScale(
+    builder: (context, hovered, pressed) => Squish(
       scale: pressed ? .9 : (hovered ? 1.06 : 1),
       duration: const Duration(milliseconds: 140),
       child: Container(
@@ -584,7 +585,7 @@ class ArtistTile extends StatelessWidget {
     builder: (context, hovered, pressed) => Column(
       children: [
         Flexible(
-          child: AnimatedScale(
+          child: Squish(
             scale: pressed ? .95 : (hovered ? 1.05 : 1),
             duration: const Duration(milliseconds: 220),
             curve: Curves.easeOutCubic,
@@ -592,7 +593,7 @@ class ArtistTile extends StatelessWidget {
               aspectRatio: 1,
               child: AnimatedContainer(
                 duration: const Duration(milliseconds: 180),
-                decoration: BoxDecoration(
+                decoration: Look.box(
                   shape: BoxShape.circle,
                   color: Look.fill,
                 ),

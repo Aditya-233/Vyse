@@ -30,6 +30,8 @@ import 'live_tv_player_page.dart';
 import 'portal_browser_player.dart';
 import '../../core/platform/platform_detector.dart' show PlatformDetector;
 import '../../widgets/ambient.dart';
+import '../../widgets/liquid.dart';
+import '../../core/look.dart';
 
 enum _Sort { portal, az, za }
 
@@ -322,7 +324,7 @@ class _PortalBrowserPageState extends State<PortalBrowserPage> {
   /// A channel's details where there's no pane for them: its guide and a way to watch.
   void _showInfo(List<IptvStream> list, int i) {
     final s = list[i];
-    showModalBottomSheet<void>(
+    showVyseSheet<void>(
       context: context,
       useRootNavigator: true,
       isScrollControlled: true,
@@ -858,7 +860,7 @@ class _PortalBrowserPageState extends State<PortalBrowserPage> {
             Text(label, style: TextStyle(fontSize: 13.5, fontWeight: on ? FontWeight.w700 : FontWeight.w500, color: on ? accent : VyseColors.text)),
           ]),
         );
-    return PopupMenuButton<Object>(
+    return VyseMenuButton<Object>(
       tooltip: 'Sort and tools',
       // On the root navigator: a menu on this tab's would count as a page over the browser,
       // and the player in the pane stops when it's covered.
@@ -1127,7 +1129,7 @@ class _SectionTabs extends StatelessWidget {
           height: touch ? 40 : 34,
           alignment: Alignment.center,
           padding: const EdgeInsets.symmetric(horizontal: 14),
-          decoration: BoxDecoration(
+          decoration: Look.box(
             borderRadius: BorderRadius.circular(13),
             color: selected ? accent : VyseColors.ink.withValues(alpha: hovered ? .08 : 0),
           ),
@@ -1147,7 +1149,7 @@ class _SectionTabs extends StatelessWidget {
 
     return Container(
       padding: const EdgeInsets.all(3),
-      decoration: BoxDecoration(
+      decoration: Look.box(
         borderRadius: BorderRadius.circular(16),
         color: VyseColors.ink.withValues(alpha: .05),
       ),
@@ -1175,7 +1177,7 @@ class _IconTool extends StatelessWidget {
       builder: (context, hovered, _) => Container(
         width: d,
         height: d,
-        decoration: BoxDecoration(
+        decoration: Look.box(
           borderRadius: BorderRadius.circular(14),
           color: active ? accent.withValues(alpha: hovered ? .24 : .16) : VyseColors.ink.withValues(alpha: hovered ? .1 : 0),
         ),
@@ -1198,7 +1200,7 @@ class _Chip extends StatelessWidget {
       onTap: onTap,
       builder: (context, hovered, _) => Container(
         padding: const EdgeInsets.symmetric(horizontal: 11, vertical: 6),
-        decoration: BoxDecoration(
+        decoration: Look.box(
           borderRadius: BorderRadius.circular(26),
           color: selected ? accent : VyseColors.ink.withValues(alpha: hovered ? .12 : .07),
         ),
@@ -1319,7 +1321,7 @@ class _PaneSearchState extends State<_PaneSearch> {
         duration: const Duration(milliseconds: 180),
         height: h,
         padding: const EdgeInsets.only(left: 12, right: 3),
-        decoration: BoxDecoration(
+        decoration: Look.box(
           borderRadius: BorderRadius.circular(16),
           color: VyseColors.ink.withValues(alpha: focused ? .08 : .05),
         ),
@@ -1377,7 +1379,7 @@ class _CategoryTile extends StatelessWidget {
       builder: (context, hovered, _) => Container(
         margin: const EdgeInsets.symmetric(horizontal: 8, vertical: 1.5),
         padding: const EdgeInsets.only(left: 12, right: 8),
-        decoration: BoxDecoration(
+        decoration: Look.box(
           borderRadius: BorderRadius.circular(14),
           color: selected ? accent.withValues(alpha: .14) : VyseColors.ink.withValues(alpha: hovered ? .06 : 0),
         ),
@@ -1398,7 +1400,7 @@ class _CategoryTile extends StatelessWidget {
           const SizedBox(width: 8),
           Container(
             padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
-            decoration: BoxDecoration(borderRadius: BorderRadius.circular(26), color: selected ? accent : VyseColors.ink.withValues(alpha: .07)),
+            decoration: Look.box(borderRadius: BorderRadius.circular(26), color: selected ? accent : VyseColors.ink.withValues(alpha: .07)),
             child: Text(
               fmtThousands(count),
               style: TextStyle(
@@ -1428,7 +1430,7 @@ class _Logo extends StatelessWidget {
       width: size,
       height: size,
       padding: EdgeInsets.all(size * .13),
-      decoration: BoxDecoration(color: VyseColors.ink.withValues(alpha: .05), borderRadius: BorderRadius.circular(size * .24)),
+      decoration: Look.box(color: VyseColors.ink.withValues(alpha: .05), borderRadius: BorderRadius.circular(size * .24)),
       child: url.isEmpty
           ? fallback
           : CachedNetworkImage(
@@ -1510,7 +1512,7 @@ class _PaneNote extends StatelessWidget {
               Container(
                 width: 54,
                 height: 54,
-                decoration: BoxDecoration(shape: BoxShape.circle, color: VyseColors.ink.withValues(alpha: .05)),
+                decoration: Look.box(shape: BoxShape.circle, color: VyseColors.ink.withValues(alpha: .05)),
                 child: Icon(icon, size: 25, color: VyseColors.textDim),
               ),
               const SizedBox(height: 14),
@@ -1630,7 +1632,7 @@ class _ChannelRowState extends State<_ChannelRow> {
       builder: (context, hovered, _) => Container(
         margin: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
         padding: const EdgeInsets.only(left: 10, right: 2),
-        decoration: BoxDecoration(
+        decoration: Look.box(
           borderRadius: BorderRadius.circular(17),
           color: selected ? accent.withValues(alpha: .12) : VyseColors.ink.withValues(alpha: hovered ? .05 : 0),
           // (with a remote the ring is the outline: the playing row's own border beside it read as two

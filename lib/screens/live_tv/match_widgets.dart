@@ -1,13 +1,14 @@
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
 
+import '../../core/look.dart';
 import '../../core/theme.dart';
 import '../../data/live_tv/match_finder.dart';
 import '../../data/live_tv/sports_schedule.dart';
 import '../../widgets/media_rows.dart';
 import '../../widgets/section_chrome.dart' show NetImage;
 
-Color get _tileBg => VyseColors.bg;
+Color get _tileBg => Look.fill;
 
 String hhmm(DateTime d) => '${d.hour.toString().padLeft(2, '0')}:${d.minute.toString().padLeft(2, '0')}';
 
@@ -66,7 +67,7 @@ class MatchCard extends StatelessWidget {
       onTap: onTap,
       builder: (hovered) => AnimatedContainer(
         duration: const Duration(milliseconds: 200),
-        color: hovered ? VyseColors.surfaceHi : _tileBg,
+        color: hovered ? Look.fillHover : _tileBg,
         padding: const EdgeInsets.fromLTRB(14, 12, 14, 12),
         child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
           Row(children: [

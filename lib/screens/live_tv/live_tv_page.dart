@@ -3,6 +3,7 @@ import 'package:flutter/services.dart';
 
 import '../../core/format.dart';
 import '../../core/layout.dart';
+import '../../core/look.dart';
 import '../../core/nav.dart';
 import '../../core/theme.dart';
 import '../../data/live_tv/channel_catalog.dart';
@@ -14,8 +15,10 @@ import '../../models/iptv/iptv_models.dart';
 import '../../models/iptv/m3u_models.dart';
 import '../../services/iptv/hardcoded_channels.dart';
 import '../../services/iptv/iptv_network.dart' show CatalogSource;
-import '../../dpad/dpad_traversal.dart';
 import '../../widgets/common.dart';
+import 'live_front.dart';
+import '../../widgets/cover_deck.dart';
+import '../../core/tv_theme.dart' show tvLook;
 import 'live_tv_widgets.dart';
 import '../../widgets/media_rows.dart';
 import '../../widgets/page_scrollbar.dart';
@@ -25,6 +28,7 @@ import 'live_tv_player_page.dart' show openLivePlayer;
 import 'matches_view.dart';
 import 'portal_browser_page.dart';
 import '../../widgets/ambient.dart';
+import '../../widgets/liquid.dart';
 
 /// Live TV: featured channels found across portals, the portal manager, and M3U playlists.
 class LiveTvPage extends StatefulWidget {
@@ -35,12 +39,15 @@ class LiveTvPage extends StatefulWidget {
 }
 
 class _LiveTvPageState extends State<LiveTvPage> {
-  // The tab you were on, for this run of the app. Before you have picked one: Favorites if you
-  // have any (the quick way back to the channels you starred), else Matches.
+  // The tab you were on, for this run of the app. Before you have picked one: the front page
+  // (live_front.dart), which has the channels you starred and today's matches on it.
   static int? _lastTab;
   final _scroll = ScrollController();
   final _searchFieldKey = GlobalKey();
-  int _tab = _lastTab ?? (LiveFavorites.saved.value.isNotEmpty ? 4 : 3);
+  int _tab = _lastTab ?? 5;
+
+  /// Channels: one kind of them only.
+  String? _kind;
   String? _favGroup;
   final _search = TextEditingController();
   String? _smartRuleId;
@@ -52,9 +59,7 @@ class _LiveTvPageState extends State<LiveTvPage> {
     _search.addListener(() => setState(() {}));
     PortalNames.load();
     LiveSmartChannels.load();
-    LiveFavorites.load().then((_) {
-      if (mounted && _lastTab == null && _tab != 4 && LiveFavorites.saved.value.isNotEmpty) setState(() => _tab = 4);
-    });
+    LiveFavorites.load();
   }
 
   @override
@@ -92,34 +97,24 @@ class _LiveTvPageState extends State<LiveTvPage> {
                 ),
               ),
               SliverPadding(
-                padding: EdgeInsets.fromLTRB(inset, 0, right, 24),
+                padding: const EdgeInsets.only(bottom: 26),
                 sliver: SliverToBoxAdapter(
                   child: FadeSlideIn(
                     delay: const Duration(milliseconds: 80),
                     offset: 8,
-                    // the page's tabs: one row to a D-pad, entered on the tab that is showing
-                    child: DpadRail(child: Wrap(spacing: 8, runSpacing: 8, children: [
-                      FilterChipPill(
-                        label: 'Favorites${LiveFavorites.saved.value.isEmpty ? '' : ' · ${LiveFavorites.saved.value.length}'}',
-                        icon: Icons.star_rounded,
-                        selected: _tab == 4,
-                        tab: true, onTap: () => _pick(4),
-                      ),
-                      FilterChipPill(label: 'Matches', icon: Icons.sports_soccer_rounded, selected: _tab == 3, tab: true, onTap: () => _pick(3)),
-                      FilterChipPill(label: 'Channels', icon: Icons.live_tv_rounded, selected: _tab == 0, tab: true, onTap: () => _pick(0)),
-                      FilterChipPill(
-                        label: 'Portals${iptv.verified.isEmpty ? '' : ' · ${iptv.verified.length}'}',
-                        icon: Icons.dns_rounded,
-                        selected: _tab == 1,
-                        tab: true, onTap: () => _pick(1),
-                      ),
-                      FilterChipPill(
-                        label: 'Playlists${iptv.m3uPlaylists.isEmpty ? '' : ' · ${iptv.m3uPlaylists.length}'}',
-                        icon: Icons.playlist_play_rounded,
-                        selected: _tab == 2,
-                        tab: true, onTap: () => _pick(2),
-                      ),
-                    ])),
+                    child: WordTabs<int>(
+                      selected: _tab,
+                      onPick: _pick,
+                      padding: EdgeInsets.only(left: inset - 9, right: right),
+                      options: [
+                        (5, 'On now', 0),
+                        (4, 'Favorites', LiveFavorites.saved.value.length),
+                        (3, 'Matches', 0),
+                        (0, 'Channels', 0),
+                        (1, 'Portals', iptv.verified.length),
+                        (2, 'Playlists', iptv.m3uPlaylists.length),
+                      ],
+                    ),
                   ),
                 ),
               ),
@@ -129,6 +124,22 @@ class _LiveTvPageState extends State<LiveTvPage> {
                   sliver: SliverToBoxAdapter(child: StatusLine(text: iptv.error!, busy: false)),
                 ),
               ...switch (_tab) {
+                5 => [
+                  SliverToBoxAdapter(
+                    child: LiveFront(
+                      inset: inset,
+                      right: right,
+                      hasSources: iptv.verified.isNotEmpty || iptv.manualVerified.isNotEmpty || iptv.m3uPlaylists.isNotEmpty,
+                      onMatches: () => _pick(3),
+                      onFavorites: () => _pick(4),
+                      onPortals: () => _pick(1),
+                      onChannels: (kind) {
+                        _kind = kind;
+                        _pick(0);
+                      },
+                    ),
+                  ),
+                ],
                 4 => _favorites(context, inset, right),
                 3 => [const SliverToBoxAdapter(child: MatchesView())],
                 1 => _portals(context, inset, right),
@@ -189,7 +200,14 @@ class _LiveTvPageState extends State<LiveTvPage> {
         ),
       SliverPadding(
         padding: EdgeInsets.fromLTRB(inset, 0, right, 0),
-        sliver: SliverList.builder(
+        // (one under another on a phone and a TV, where Up and Down go through them)
+        sliver: SliverGrid.builder(
+          gridDelegate: SliverGridDelegateWithMaxCrossAxisExtent(
+            maxCrossAxisExtent: tvLook || Layout.isPhone(context) ? 4000 : 560,
+            mainAxisExtent: 84,
+            mainAxisSpacing: 10,
+            crossAxisSpacing: 10,
+          ),
           itemCount: list.length,
           itemBuilder: (context, i) => _FavoriteRow(
             channel: list[i],
@@ -204,9 +222,9 @@ class _LiveTvPageState extends State<LiveTvPage> {
   Future<void> _pickFavoriteGroup(FavoriteChannel channel) async {
     final ctl = TextEditingController(text: channel.group == 'General' ? '' : channel.group);
     final options = {...LiveFavorites.defaultGroups, ...LiveFavorites.groups}.toList();
-    final picked = await showDialog<String>(
+    final picked = await showVyseDialog<String>(
       context: context,
-      builder: (ctx) => AlertDialog(
+      builder: (ctx) => VyseAlertDialog(
         backgroundColor: VyseColors.surfaceHi,
         title: Text('Group for ${channel.title}', style: const TextStyle(color: Colors.white, fontSize: 16, fontWeight: FontWeight.w700)),
         content: SingleChildScrollView(
@@ -251,9 +269,9 @@ class _LiveTvPageState extends State<LiveTvPage> {
   Future<void> _addSmartKeyword(BuildContext context) async {
     final labelCtrl = TextEditingController();
     final kwCtrl = TextEditingController();
-    final saved = await showDialog<bool>(
+    final saved = await showVyseDialog<bool>(
       context: context,
-      builder: (ctx) => AlertDialog(
+      builder: (ctx) => VyseAlertDialog(
         backgroundColor: VyseColors.surfaceHi,
         title: const Text('Smart channel group', style: TextStyle(fontSize: 17, fontWeight: FontWeight.w800)),
         content: Column(
@@ -306,6 +324,10 @@ class _LiveTvPageState extends State<LiveTvPage> {
     for (final c in liveChannels) {
       if (hit(c)) byCategory.putIfAbsent(c.category, () => []).add(c);
     }
+    final kinds = {for (final c in liveChannels) c.category}.toList();
+    // (a search, or a group of your own, looks through all of them)
+    final kind = q.isEmpty && activeRule == null && kinds.contains(_kind) ? _kind : null;
+    if (kind != null) byCategory.removeWhere((k, _) => k != kind);
     final phone = Layout.isPhone(context);
     final tileW = phone ? 230.0 : (MediaQuery.sizeOf(context).width * .2).clamp(250.0, 380.0);
     return [
@@ -318,6 +340,17 @@ class _LiveTvPageState extends State<LiveTvPage> {
               constraints: const BoxConstraints(maxWidth: 620),
               child: VyseSearchField(key: _searchFieldKey, controller: _search, hint: 'Search channels'),
             ),
+          ),
+        ),
+      ),
+      SliverPadding(
+        padding: const EdgeInsets.only(bottom: 12),
+        sliver: SliverToBoxAdapter(
+          child: QuickPicks(
+            padding: EdgeInsets.only(left: inset, right: right),
+            options: ['All channels', ...kinds],
+            isOn: (o) => o == (kind ?? 'All channels'),
+            onPick: (o) => setState(() => _kind = o == 'All channels' ? null : o),
           ),
         ),
       ),
@@ -603,9 +636,9 @@ class _LiveTvPageState extends State<LiveTvPage> {
   }
 
   Future<void> _confirmDeleteAll(BuildContext context) async {
-    final ok = await showDialog<bool>(
+    final ok = await showVyseDialog<bool>(
       context: context,
-      builder: (ctx) => AlertDialog(
+      builder: (ctx) => VyseAlertDialog(
         backgroundColor: VyseColors.surfaceHi,
         title: const Text('Delete all playlists?'),
         content: const Text('This removes every saved M3U playlist from this device.'),
@@ -621,7 +654,7 @@ class _LiveTvPageState extends State<LiveTvPage> {
 
 class _SourcePicker extends StatelessWidget {
   @override
-  Widget build(BuildContext context) => PopupMenuButton<CatalogSource>(
+  Widget build(BuildContext context) => VyseMenuButton<CatalogSource>(
         tooltip: 'Where to look for portals',
         color: VyseColors.surfaceHi,
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
@@ -727,26 +760,25 @@ class _FavoriteRow extends StatelessWidget {
   final VoidCallback? onEditGroup;
 
   @override
-  Widget build(BuildContext context) => Padding(
-    padding: const EdgeInsets.only(bottom: 8),
-    child: Pressable(
+  Widget build(BuildContext context) => Pressable(
       onTap: onTap,
+      focusRadius: Look.panel - 4,
       builder: (context, hovered, _) => AnimatedContainer(
         duration: const Duration(milliseconds: 150),
         padding: const EdgeInsets.fromLTRB(12, 10, 6, 10),
-        decoration: BoxDecoration(borderRadius: BorderRadius.circular(16), color: VyseColors.ink.withValues(alpha: hovered ? .06 : 0)),
+        decoration: Look.box(borderRadius: BorderRadius.circular(Look.panel - 4), color: Look.fillFor(hovered)),
         child: Row(children: [
           Container(
-            width: 56,
-            height: 38,
-            padding: const EdgeInsets.all(4),
-            decoration: BoxDecoration(color: VyseColors.surfaceHi, borderRadius: BorderRadius.circular(11)),
-            child: NetImage(url: channel.logo, fit: BoxFit.contain, fallback: Icons.live_tv_rounded, decodeWidth: NetImage.decodeWidthFor(context, 48)),
+            width: 88,
+            height: 58,
+            padding: const EdgeInsets.all(8),
+            decoration: BoxDecoration(color: VyseColors.surfaceHi, borderRadius: BorderRadius.circular(14)),
+            child: NetImage(url: channel.logo, fit: BoxFit.contain, fallback: Icons.live_tv_rounded, decodeWidth: NetImage.decodeWidthFor(context, 76)),
           ),
           const SizedBox(width: 12),
           Expanded(
-            child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-              Text(channel.title, maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 13.5, fontWeight: FontWeight.w700)),
+            child: Column(mainAxisAlignment: MainAxisAlignment.center, crossAxisAlignment: CrossAxisAlignment.start, children: [
+              Text(channel.title, maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 15.5, letterSpacing: -.2, fontWeight: FontWeight.w700)),
               if ((channel.from != null && channel.from!.isNotEmpty) || channel.group != 'General') ...[
                 const SizedBox(height: 2),
                 Text(
@@ -773,7 +805,6 @@ class _FavoriteRow extends StatelessWidget {
           const SizedBox(width: 8),
         ]),
       ),
-    ),
   );
 }
 
@@ -789,7 +820,7 @@ class _GroupChip extends StatelessWidget {
     builder: (context, hovered, _) => AnimatedContainer(
       duration: const Duration(milliseconds: 140),
       padding: const EdgeInsets.symmetric(horizontal: 13, vertical: 7),
-      decoration: BoxDecoration(
+      decoration: Look.box(
         borderRadius: BorderRadius.circular(24),
         color: selected ? VyseColors.accent : VyseColors.ink.withValues(alpha: hovered ? .12 : .06),
       ),

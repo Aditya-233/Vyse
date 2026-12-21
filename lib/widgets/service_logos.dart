@@ -8,6 +8,7 @@ enum Service {
   emby('emby_icon', tile: [Color(0xFF1C2A1E), Color(0xFF0E1510)], mark: [Color(0xFF52B54B)], pad: .2),
   trakt('trakt_circlemark', tile: [Color(0xFFED2224), Color(0xFFB0122A)], mark: [Colors.white], pad: .18),
   simkl('simkl_mark', tile: [Color(0xFF1E2024), Color(0xFF0B0C0E)], mark: [Colors.white], pad: .24),
+  wetrakr('wetrakr_mark', tile: [Color(0xFF1E2024), Color(0xFF0B0C0E)], mark: [Colors.white], pad: .08),
   anilist('anilist_mark', tile: [Color(0xFF1F2A3A), Color(0xFF0B1622)], mark: [Colors.white], pad: .2),
   mal('mal_mark', tile: [Color(0xFF3360C4), Color(0xFF223D7A)], mark: [Colors.white], pad: .14);
 

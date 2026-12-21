@@ -9,6 +9,9 @@ import '../../dpad/dpad_root.dart' show DpadReturnObserver;
 import '../../widgets/common.dart';
 import 'party_widgets.dart';
 import '../../core/interface_scale.dart' show InterfaceScale;
+import '../../widgets/liquid.dart';
+import '../../core/liquid.dart';
+import '../../core/look.dart';
 
 // The chat both lounges and room chat use: messages grouped by who wrote them, replies with what
 // they answer above them, replies to you highlighted, and the box to write in with what you're
@@ -61,7 +64,7 @@ class ChatLine {
 
 /// A menu at [at] (where a right click was, or the middle of a message for OK). [items] are
 /// (value, label, danger). A choice that moves focus on (Reply) says so with [focusAfterMenu].
-Future<String?> showChatMenu(BuildContext context, Offset at, List<(String, String, bool)> items) => showMenu<String>(
+Future<String?> showChatMenu(BuildContext context, Offset at, List<(String, String, bool)> items) => showVyseMenu<String>(
   context: context,
   color: VyseColors.surfaceHi,
   shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
@@ -297,6 +300,8 @@ class ReplyBar extends StatelessWidget {
   }
 }
 
+BoxDecoration _box() => Look.box(color: Liquid.on ? Look.fillHover : partyCard, borderRadius: BorderRadius.circular(Liquid.on ? 25 : 18));
+
 /// The box to write in: Enter sends (a phone's own Send key on a phone), what you're replying to
 /// above it. [notice] in place of the box when you can't post, with [action] beside it.
 class PartyChatInput extends StatelessWidget {
@@ -335,10 +340,7 @@ class PartyChatInput extends StatelessWidget {
         child: Container(
           constraints: const BoxConstraints(minHeight: 48),
           padding: const EdgeInsets.fromLTRB(14, 6, 6, 6),
-          decoration: BoxDecoration(
-            color: partyCard,
-            borderRadius: BorderRadius.circular(18),
-          ),
+          decoration: _box(),
           child: Row(
             children: [
               Expanded(
@@ -357,10 +359,7 @@ class PartyChatInput extends StatelessWidget {
     }
     final box = Container(
       padding: const EdgeInsets.fromLTRB(14, 2, 4, 2),
-      decoration: BoxDecoration(
-        color: partyCard,
-        borderRadius: BorderRadius.circular(18),
-      ),
+      decoration: _box(),
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.end,
         children: [

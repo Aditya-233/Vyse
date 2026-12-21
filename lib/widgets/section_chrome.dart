@@ -22,6 +22,7 @@ import '../dpad/dpad_traversal.dart';
 import '../dpad/input_mode_tracker.dart';
 import 'common.dart';
 import 'voice_search.dart';
+import 'liquid.dart';
 
 /// Shared furniture for the Manga / Music / Audiobooks / Live TV tabs: the warm glow behind the
 /// header, the title block, a search field, filter chips and empty states.
@@ -100,7 +101,7 @@ class BackLink extends StatelessWidget {
         builder: (context, hovered, _) => AnimatedContainer(
           duration: const Duration(milliseconds: 150),
           padding: const EdgeInsets.fromLTRB(6, 5, 12, 5),
-          decoration: BoxDecoration(
+          decoration: Look.box(
             borderRadius: BorderRadius.circular(Look.chip),
             color: hovered ? Look.fillHover : Colors.transparent,
           ),
@@ -183,7 +184,7 @@ class _VyseSearchFieldState extends State<VyseSearchField> {
           curve: Curves.easeOutCubic,
           height: widget.height ?? (phone ? 48 : 52),
           padding: EdgeInsets.symmetric(horizontal: (widget.height ?? 52) < 46 ? 12 : 16),
-          decoration: BoxDecoration(
+          decoration: Look.box(
             borderRadius: BorderRadius.circular((widget.height ?? 52) < 46 ? Look.control : 20),
             color: VyseColors.ink.withValues(alpha: _focused ? .16 : (_hovered ? .11 : .08)),
           ),
@@ -239,7 +240,7 @@ class _VyseSearchFieldState extends State<VyseSearchField> {
                   duration: const Duration(milliseconds: 140),
                   width: 26,
                   height: 26,
-                  decoration: BoxDecoration(shape: BoxShape.circle, color: VyseColors.ink.withValues(alpha: hovered ? .2 : .1)),
+                  decoration: Look.box(shape: BoxShape.circle, color: VyseColors.ink.withValues(alpha: hovered ? .2 : .1)),
                   child: const Icon(Icons.close_rounded, size: 15),
                 ),
               ),
@@ -285,7 +286,7 @@ class FilterChipPill extends StatelessWidget {
           duration: const Duration(milliseconds: 220),
           curve: Curves.easeOutCubic,
           padding: EdgeInsets.fromLTRB(icon == null ? 14 : 11, 8, 14, 8),
-          decoration: BoxDecoration(
+          decoration: Look.box(
             borderRadius: BorderRadius.circular(20),
             color: selected ? Colors.white : VyseColors.ink.withValues(alpha: hovered ? .1 : 0),
           ),
@@ -304,14 +305,14 @@ class FilterChipPill extends StatelessWidget {
         autofocusFallback: tab && selected,
         builder: (context, hovered, pressed) {
           final fg = selected ? VyseColors.onPill : (hovered ? VyseColors.text : VyseColors.textDim);
-          return AnimatedScale(
+          return Squish(
             scale: pressed ? .94 : 1,
             duration: const Duration(milliseconds: 120),
             child: AnimatedContainer(
               duration: const Duration(milliseconds: 220),
               curve: Curves.easeOutCubic,
               padding: EdgeInsets.fromLTRB(icon == null ? 14 : 11, 8, 14, 8),
-              decoration: BoxDecoration(
+              decoration: Look.box(
                 borderRadius: BorderRadius.circular(20),
                 color: selected ? VyseColors.pill(false) : VyseColors.ink.withValues(alpha: hovered ? .1 : 0),
               ),
@@ -372,14 +373,14 @@ class GenreChip extends StatelessWidget {
       value: words(mode),
       child: Pressable(
         onTap: onTap,
-        builder: (context, hovered, pressed) => AnimatedScale(
+        builder: (context, hovered, pressed) => Squish(
           scale: pressed ? .93 : 1,
           duration: const Duration(milliseconds: 120),
           child: AnimatedContainer(
             duration: const Duration(milliseconds: 200),
             curve: Curves.easeOutCubic,
             padding: EdgeInsets.fromLTRB(on ? 7 : 10, 6, 10, 6),
-            decoration: BoxDecoration(
+            decoration: Look.box(
               borderRadius: BorderRadius.circular(Look.chip),
               color: on ? tone.withValues(alpha: hovered ? .3 : .2) : Look.fillFor(hovered),
             ),
@@ -424,7 +425,8 @@ class GenreLegend extends StatelessWidget {
 }
 
 class EmptyState extends StatelessWidget {
-  const EmptyState({super.key, required this.icon, required this.title, required this.body, this.action});
+  const EmptyState({super.key, required this.icon, required this.title, required this.body, this.action, this.actionIcon = Icons.refresh_rounded});
+  final IconData actionIcon;
   final IconData icon;
   final String title;
   final String body;
@@ -444,7 +446,7 @@ class EmptyState extends StatelessWidget {
               if (action != null) ...[
                 const SizedBox(height: 16),
                 // (the app's own button, which a remote reaches and rings like the rest)
-                PillButton(label: action!.$1, icon: Icons.refresh_rounded, onTap: action!.$2),
+                PillButton(label: action!.$1, icon: actionIcon, onTap: action!.$2),
               ],
             ]),
           ),

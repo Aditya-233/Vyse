@@ -14,6 +14,7 @@ import '../shell/floating.dart' show FloatingLayer;
 import '../shell/shell.dart' show AppShell;
 import 'profile_switch.dart';
 import '../../core/look.dart';
+import '../../widgets/liquid.dart';
 
 /// "Who's watching?": the profiles, up to five, as a row of pictures. OK on one watches as it:
 /// another profile than the one in use is put in place while the app runs, and Home opens for
@@ -118,14 +119,14 @@ class _WhoIsWatchingPageState extends State<WhoIsWatchingPage> {
 
   Future<void> _add() async {
     if (_switching != null) return;
-    await showDialog<String>(context: context, useRootNavigator: true, builder: (_) => _ProfileDialog(youName: _youName));
+    await showVyseDialog<String>(context: context, useRootNavigator: true, builder: (_) => _ProfileDialog(youName: _youName));
     if (mounted) setState(() {});
   }
 
   Future<void> _edit(Profile p) async {
     if (_switching != null) return;
     if (p.id.isEmpty) return _add(); // ("you", before there are profiles: make the first)
-    final did = await showDialog<String>(context: context, useRootNavigator: true, builder: (_) => _ProfileDialog(profile: p, youName: _youName));
+    final did = await showVyseDialog<String>(context: context, useRootNavigator: true, builder: (_) => _ProfileDialog(profile: p, youName: _youName));
     if (!mounted) return;
     if (did == 'remove') await _remove(p);
     if (mounted) setState(() {});
@@ -199,7 +200,7 @@ class _WhoIsWatchingPageState extends State<WhoIsWatchingPage> {
                           Text(
                             _manage
                                 ? 'Pick a profile to rename it, change its colour or remove it'
-                                : 'Everyone gets their own Continue watching, lists, settings and Trakt, Simkl and AniList',
+                                : 'Everyone gets their own Continue watching, lists, settings and connected services',
                             textAlign: TextAlign.center,
                             style: TextStyle(fontSize: tv ? 15 : 14, color: VyseColors.textDim, height: 1.35),
                           ),
@@ -328,7 +329,7 @@ class _Tile extends StatelessWidget {
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            AnimatedScale(
+            Squish(
               scale: pressed ? .96 : (hovered ? 1.07 : 1),
               duration: const Duration(milliseconds: 180),
               curve: Curves.easeOutCubic,
@@ -365,7 +366,7 @@ class _Tile extends StatelessWidget {
                                 child: Container(
                                   width: size * .42,
                                   height: size * .42,
-                                  decoration: BoxDecoration(shape: BoxShape.circle, color: Look.fill),
+                                  decoration: Look.box(shape: BoxShape.circle, color: Look.fill),
                                   child: Icon(Icons.edit_rounded, size: size * .2, color: Colors.white),
                                 ),
                               ),
@@ -438,7 +439,7 @@ class _ProfileDialogState extends State<_ProfileDialog> {
     final p = widget.profile!;
     final inUse = p.id == Profiles.active.value;
     final other = Profiles.list.value.where((x) => x.id != p.id).firstOrNull;
-    final sure = await showDialog<bool>(
+    final sure = await showVyseDialog<bool>(
       context: context,
       useRootNavigator: true,
       builder: (context) => _Box(
@@ -531,7 +532,7 @@ class _Box extends StatelessWidget {
   final List<Widget> actions;
 
   @override
-  Widget build(BuildContext context) => AlertDialog(
+  Widget build(BuildContext context) => VyseAlertDialog(
     backgroundColor: VyseColors.surfaceHi,
     shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(30)),
     title: Text(title, style: const TextStyle(fontSize: 19, fontWeight: FontWeight.w800)),

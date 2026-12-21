@@ -16,6 +16,8 @@ import '../../widgets/common.dart';
 import '../../widgets/section_chrome.dart' show NetImage;
 import 'dm_page.dart';
 import 'profile_library.dart';
+import '../../widgets/liquid.dart';
+import '../../core/look.dart';
 
 Color get partyCard => VyseColors.bg;
 
@@ -306,7 +308,7 @@ class PartyProfileCard extends StatelessWidget {
                   const SizedBox(height: 14),
                   Container(
                     padding: const EdgeInsets.all(14),
-                    decoration: BoxDecoration(color: VyseColors.ink.withValues(alpha: .04), borderRadius: BorderRadius.circular(16)),
+                    decoration: Look.box(color: VyseColors.ink.withValues(alpha: .04), borderRadius: BorderRadius.circular(16)),
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
@@ -372,7 +374,7 @@ class _Badge extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Container(
     padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 5),
-    decoration: BoxDecoration(color: VyseColors.ink.withValues(alpha: .07), borderRadius: BorderRadius.circular(26)),
+    decoration: Look.box(color: VyseColors.ink.withValues(alpha: .07), borderRadius: BorderRadius.circular(26)),
     child: Row(
       mainAxisSize: MainAxisSize.min,
       children: [
@@ -392,7 +394,7 @@ Future<void> showPartyProfile(BuildContext context, String id, {PartyProfile? in
   // "Message" opens the chat in the tab this was opened from, not over the whole app
   final body = _ProfileLoader(id: id, initial: initial, nav: Navigator.of(context));
   if (Layout.isPhone(context)) {
-    return showModalBottomSheet<void>(
+    return showVyseSheet<void>(
       context: context,
       // over the whole app: opened inside the tab, the navbar covered the card's last buttons
       // (Block, Mute, Report)
@@ -407,10 +409,10 @@ Future<void> showPartyProfile(BuildContext context, String id, {PartyProfile? in
       ),
     );
   }
-  return showDialog<void>(
+  return showVyseDialog<void>(
     context: context,
     barrierColor: Colors.black.withValues(alpha: .55),
-    builder: (_) => Dialog(
+    builder: (_) => VyseDialog(
       backgroundColor: Colors.transparent,
       insetPadding: const EdgeInsets.all(24),
       child: ConstrainedBox(
@@ -474,9 +476,9 @@ class _ProfileLoaderState extends State<_ProfileLoader> {
   }
 
   Future<void> _unfriend(PartyProfile p) async {
-    final ok = await showDialog<bool>(
+    final ok = await showVyseDialog<bool>(
       context: context,
-      builder: (ctx) => AlertDialog(
+      builder: (ctx) => VyseAlertDialog(
         backgroundColor: VyseColors.surfaceHi,
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(30)),
         title: Text('Remove ${p.name}?', style: const TextStyle(fontWeight: FontWeight.w800)),
@@ -600,9 +602,9 @@ class _ProfileLoaderState extends State<_ProfileLoader> {
 
 /// Asks before blocking someone.
 Future<bool> confirmBlock(BuildContext context, PartyProfile p) async =>
-    await showDialog<bool>(
+    await showVyseDialog<bool>(
       context: context,
-      builder: (ctx) => AlertDialog(
+      builder: (ctx) => VyseAlertDialog(
         backgroundColor: VyseColors.surfaceHi,
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(30)),
         title: Text('Block ${p.name}?', style: const TextStyle(fontWeight: FontWeight.w800)),
@@ -643,7 +645,7 @@ class PartyChipButton extends StatelessWidget {
       builder: (context, hovered, _) => AnimatedContainer(
         duration: const Duration(milliseconds: 150),
         padding: const EdgeInsets.symmetric(horizontal: 13, vertical: 9),
-        decoration: BoxDecoration(
+        decoration: Look.box(
           color: primary
               ? (hovered ? Colors.white : const Color(0xFFF1F1F5))
               : (danger ? const Color(0xFFFF4D4F).withValues(alpha: hovered ? .2 : .1) : VyseColors.ink.withValues(alpha: hovered ? .14 : .08)),
@@ -777,7 +779,7 @@ class _ImageLinkEditorState extends State<ImageLinkEditor> {
       width: w,
       height: h,
       alignment: Alignment.center,
-      decoration: BoxDecoration(
+      decoration: Look.box(
         color: VyseColors.ink.withValues(alpha: .05),
         shape: widget.circle ? BoxShape.circle : BoxShape.rectangle,
         borderRadius: widget.circle ? null : BorderRadius.circular(18),
@@ -856,7 +858,7 @@ class _ImageLinkEditorState extends State<ImageLinkEditor> {
 
 /// Change or remove the profile banner.
 Future<void> showBannerDialog(BuildContext context) =>
-    showDialog<void>(context: context, barrierColor: Colors.black.withValues(alpha: .6), builder: (_) => const _BannerDialog());
+    showVyseDialog<void>(context: context, barrierColor: Colors.black.withValues(alpha: .6), builder: (_) => const _BannerDialog());
 
 class _BannerDialog extends StatefulWidget {
   const _BannerDialog();
@@ -887,7 +889,7 @@ class _BannerDialogState extends State<_BannerDialog> {
   }
 
   @override
-  Widget build(BuildContext context) => Dialog(
+  Widget build(BuildContext context) => VyseDialog(
     backgroundColor: VyseColors.surfaceHi,
     insetPadding: const EdgeInsets.all(20),
     shape: RoundedRectangleBorder(
@@ -956,9 +958,9 @@ Future<String?> showTextEditDialog(
   int maxLines = 1,
 }) async {
   final c = TextEditingController(text: initial);
-  final out = await showDialog<String>(
+  final out = await showVyseDialog<String>(
     context: context,
-    builder: (ctx) => AlertDialog(
+    builder: (ctx) => VyseAlertDialog(
       backgroundColor: VyseColors.surfaceHi,
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(30)),
       title: Text(title, style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w800)),
@@ -1010,7 +1012,7 @@ class PartyNote extends StatelessWidget {
   Widget build(BuildContext context) => Container(
     width: double.infinity,
     padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 22),
-    decoration: BoxDecoration(
+    decoration: Look.box(
       color: VyseColors.ink.withValues(alpha: .03),
       borderRadius: BorderRadius.circular(18),
     ),
@@ -1112,7 +1114,7 @@ const _reasons = [
 
 /// Reports someone: their profile, a message ([ref] = its id) or what happened in a room. The
 /// server keeps a copy of the evidence, so it still counts after messages disappear.
-Future<void> showReportDialog(BuildContext context, {required String userId, required String name, required String kind, String? ref}) => showDialog<void>(
+Future<void> showReportDialog(BuildContext context, {required String userId, required String name, required String kind, String? ref}) => showVyseDialog<void>(
   context: context,
   barrierColor: Colors.black.withValues(alpha: .6),
   builder: (_) => _ReportDialog(userId: userId, name: name, kind: kind, ref: ref),
@@ -1174,7 +1176,7 @@ class _ReportDialogState extends State<_ReportDialog> {
   }
 
   @override
-  Widget build(BuildContext context) => Dialog(
+  Widget build(BuildContext context) => VyseDialog(
     backgroundColor: VyseColors.surfaceHi,
     insetPadding: const EdgeInsets.all(20),
     shape: RoundedRectangleBorder(
@@ -1205,7 +1207,7 @@ class _ReportDialogState extends State<_ReportDialog> {
                   duration: const Duration(milliseconds: 120),
                   margin: const EdgeInsets.only(bottom: 6),
                   padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 11),
-                  decoration: BoxDecoration(
+                  decoration: Look.box(
                     borderRadius: BorderRadius.circular(16),
                     color: VyseColors.ink.withValues(alpha: _reason == id ? .1 : (hovered ? .05 : .03)),
                   ),
@@ -1278,10 +1280,10 @@ const partyRules = [
 ];
 
 /// The rules you accepted, to read again from settings.
-Future<void> showPartyRules(BuildContext context) => showDialog<void>(
+Future<void> showPartyRules(BuildContext context) => showVyseDialog<void>(
   context: context,
   barrierColor: Colors.black.withValues(alpha: .6),
-  builder: (context) => Dialog(
+  builder: (context) => VyseDialog(
     backgroundColor: VyseColors.surfaceHi,
     insetPadding: const EdgeInsets.all(20),
     shape: RoundedRectangleBorder(

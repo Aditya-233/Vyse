@@ -19,6 +19,7 @@ import 'music_detail_pages.dart' show playSongs, playTracks;
 import 'music_pages.dart';
 import '../../core/look.dart';
 import '../../widgets/ambient.dart';
+import '../../widgets/liquid.dart';
 
 // ───────────────────────── page frame ─────────────────────────
 
@@ -223,14 +224,14 @@ class RoundAction extends StatelessWidget {
   Widget build(BuildContext context) => Pressable(
     onTap: onTap,
     tooltip: tooltip,
-    builder: (context, hovered, pressed) => AnimatedScale(
+    builder: (context, hovered, pressed) => Squish(
       scale: pressed ? .92 : 1,
       duration: const Duration(milliseconds: 120),
       child: AnimatedContainer(
         duration: const Duration(milliseconds: 160),
         width: 44,
         height: 44,
-        decoration: BoxDecoration(
+        decoration: Look.box(
           shape: BoxShape.circle,
           color: on ? accentOf(context).withValues(alpha: .16) : VyseColors.ink.withValues(alpha: hovered ? .14 : .08),
         ),
@@ -258,7 +259,7 @@ class MusicChips<T> extends StatelessWidget {
           builder: (context, hovered, _) => AnimatedContainer(
             duration: const Duration(milliseconds: 160),
             padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
-            decoration: BoxDecoration(
+            decoration: Look.box(
               borderRadius: BorderRadius.circular(99),
               color: v == value ? accentOf(context) : VyseColors.ink.withValues(alpha: hovered ? .12 : .07),
             ),
@@ -289,7 +290,7 @@ class LikeButton extends StatelessWidget {
       return Pressable(
         tooltip: on ? 'Remove from Liked songs' : 'Like',
         onTap: () => MusicLibrary.toggleLike(track),
-        builder: (context, hovered, pressed) => AnimatedScale(
+        builder: (context, hovered, pressed) => Squish(
           scale: pressed ? .8 : (hovered ? 1.12 : 1),
           duration: const Duration(milliseconds: 160),
           child: Padding(
@@ -371,7 +372,7 @@ class LikedArt extends StatelessWidget {
 /// (false: the picker was closed without choosing).
 Future<bool> showAddToPlaylist(BuildContext context, List<MusicTrack> tracks) async {
   if (tracks.isEmpty) return false;
-  final picked = await showDialog<String>(
+  final picked = await showVyseDialog<String>(
     context: context,
     builder: (ctx) => _PlaylistPicker(count: tracks.length),
   );
@@ -400,7 +401,7 @@ class _PlaylistPicker extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final lists = MusicLibrary.playlists;
-    return Dialog(
+    return VyseDialog(
       backgroundColor: VyseColors.surfaceHi,
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(30)),
       child: ConstrainedBox(
@@ -464,7 +465,7 @@ class _PickRow extends StatelessWidget {
       duration: const Duration(milliseconds: 140),
       margin: const EdgeInsets.symmetric(horizontal: 10, vertical: 2),
       padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
-      decoration: BoxDecoration(borderRadius: BorderRadius.circular(16), color: VyseColors.ink.withValues(alpha: hovered ? .07 : 0)),
+      decoration: Look.box(borderRadius: BorderRadius.circular(16), color: VyseColors.ink.withValues(alpha: hovered ? .07 : 0)),
       child: Row(children: [
         leading,
         const SizedBox(width: 14),
@@ -481,7 +482,7 @@ class _PickRow extends StatelessWidget {
 }
 
 /// Makes a playlist ([existing] null) or edits one: name, description, who sees it. The new id.
-Future<String?> showPlaylistEditor(BuildContext context, {MyPlaylist? existing, List<MusicTrack> tracks = const []}) => showDialog<String>(
+Future<String?> showPlaylistEditor(BuildContext context, {MyPlaylist? existing, List<MusicTrack> tracks = const []}) => showVyseDialog<String>(
   context: context,
   builder: (ctx) => _PlaylistEditor(existing: existing, tracks: tracks),
 );
@@ -541,7 +542,7 @@ class _PlaylistEditorState extends State<_PlaylistEditor> {
   );
 
   @override
-  Widget build(BuildContext context) => AlertDialog(
+  Widget build(BuildContext context) => VyseAlertDialog(
     backgroundColor: VyseColors.surfaceHi,
     shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(30)),
     title: Text(widget.existing == null ? 'New playlist' : 'Edit playlist', style: const TextStyle(fontWeight: FontWeight.w800)),
@@ -568,7 +569,7 @@ class _PlaylistEditorState extends State<_PlaylistEditor> {
                 ),
               ]),
             ),
-            Switch(value: _public, activeThumbColor: accentOf(context), onChanged: (v) => setState(() => _public = v)),
+            VyseSwitch(value: _public, activeThumbColor: accentOf(context), onChanged: (v) => setState(() => _public = v)),
           ]),
         ),
       ]),
@@ -678,7 +679,7 @@ class YtArtistCard extends StatelessWidget {
     onTap: () => openYtArtist(context, item.id, name: item.title, art: item.thumb),
     builder: (context, hovered, pressed) => Column(children: [
       Flexible(
-        child: AnimatedScale(
+        child: Squish(
           scale: pressed ? .95 : (hovered ? 1.05 : 1),
           duration: const Duration(milliseconds: 220),
           curve: Curves.easeOutCubic,
@@ -686,7 +687,7 @@ class YtArtistCard extends StatelessWidget {
             aspectRatio: 1,
             child: AnimatedContainer(
               duration: const Duration(milliseconds: 180),
-              decoration: BoxDecoration(
+              decoration: Look.box(
                 shape: BoxShape.circle,
                 color: Look.fill,
               ),

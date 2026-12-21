@@ -10,6 +10,8 @@ import '../../data/party/party.dart';
 import '../../widgets/common.dart';
 import '../../widgets/section_chrome.dart' show NetImage;
 import 'party_widgets.dart';
+import '../../widgets/liquid.dart';
+import '../../core/look.dart';
 
 Color get _panel => VyseColors.bg;
 
@@ -237,7 +239,7 @@ class _MemberRow extends StatelessWidget {
         duration: const Duration(milliseconds: 120),
         margin: const EdgeInsets.symmetric(vertical: 1),
         padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 6),
-        decoration: BoxDecoration(
+        decoration: Look.box(
           color: VyseColors.ink.withValues(alpha: hovered ? .06 : 0),
           borderRadius: BorderRadius.circular(12),
         ),
@@ -313,7 +315,7 @@ class _ActivityCard extends StatelessWidget {
         duration: const Duration(milliseconds: 140),
         margin: const EdgeInsets.only(bottom: 8),
         padding: const EdgeInsets.all(10),
-        decoration: BoxDecoration(
+        decoration: Look.box(
           color: VyseColors.ink.withValues(alpha: hovered ? .07 : .04),
           borderRadius: BorderRadius.circular(16),
         ),
@@ -403,7 +405,7 @@ class _Retry extends StatelessWidget {
 }
 
 /// The member list as a sheet (phones).
-Future<void> showMemberSheet(BuildContext context) => showModalBottomSheet<void>(
+Future<void> showMemberSheet(BuildContext context) => showVyseSheet<void>(
   context: context,
   isScrollControlled: true,
   useSafeArea: true,

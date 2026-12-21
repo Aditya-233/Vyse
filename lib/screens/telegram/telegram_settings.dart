@@ -13,6 +13,8 @@ import '../../dpad/dpad_traversal.dart' show DpadRail;
 import '../../widgets/common.dart';
 import 'telegram_play.dart';
 import 'telegram_sign_in.dart';
+import '../../widgets/liquid.dart';
+import '../../core/look.dart';
 
 /// The Telegram tab of Settings.
 class TelegramSettingsView extends StatefulWidget {
@@ -58,9 +60,9 @@ class _TelegramSettingsViewState extends State<TelegramSettingsView> {
 }
 
 /// Opens the Options box of the Telegram page.
-Future<void> showTelegramOptions(BuildContext context) => showDialog<void>(
+Future<void> showTelegramOptions(BuildContext context) => showVyseDialog<void>(
       context: context,
-      builder: (ctx) => Dialog(
+      builder: (ctx) => VyseDialog(
         backgroundColor: VyseColors.surfaceHi,
         insetPadding: const EdgeInsets.all(24),
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(30)),
@@ -133,9 +135,9 @@ class TgOptions extends StatelessWidget {
   }
 
   static Future<void> _signOut(BuildContext context) async {
-    final yes = await showDialog<bool>(
+    final yes = await showVyseDialog<bool>(
       context: context,
-      builder: (ctx) => AlertDialog(
+      builder: (ctx) => VyseAlertDialog(
         backgroundColor: VyseColors.surfaceHi,
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(30)),
         title: const Text('Sign out of Telegram?', style: TextStyle(fontSize: 18, fontWeight: FontWeight.w800)),
@@ -167,7 +169,7 @@ class _Row extends StatelessWidget {
     return Container(
       margin: const EdgeInsets.only(bottom: 10),
       padding: const EdgeInsets.fromLTRB(16, 14, 14, 14),
-      decoration: BoxDecoration(borderRadius: BorderRadius.circular(22), color: VyseColors.ink.withValues(alpha: .04)),
+      decoration: Look.box(borderRadius: BorderRadius.circular(22), color: VyseColors.ink.withValues(alpha: .04)),
       child: LayoutBuilder(
         builder: (context, box) {
           final narrow = box.maxWidth < 420 || Layout.isPhone(context);

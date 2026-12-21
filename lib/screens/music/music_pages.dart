@@ -16,6 +16,8 @@ import '../../widgets/section_chrome.dart';
 import '../../widgets/track_selection.dart';
 import 'music_detail_pages.dart' show playSongs, playTracks;
 import 'music_ui.dart';
+import '../../widgets/liquid.dart';
+import '../../core/look.dart';
 
 // ───────────────────────── opening pages ─────────────────────────
 
@@ -161,7 +163,7 @@ class _YtArtistPageState extends State<YtArtistPage> {
                     onTap: () => setState(() => _about = !_about),
                     builder: (context, hovered, _) => Container(
                       padding: const EdgeInsets.all(18),
-                      decoration: BoxDecoration(
+                      decoration: Look.box(
                         borderRadius: BorderRadius.circular(18),
                         color: VyseColors.ink.withValues(alpha: hovered ? .07 : .045),
                       ),
@@ -529,9 +531,9 @@ class _MyPlaylistPageState extends State<MyPlaylistPage> {
   }
 
   Future<void> _delete(MyPlaylist p) async {
-    final ok = await showDialog<bool>(
+    final ok = await showVyseDialog<bool>(
       context: context,
-      builder: (ctx) => AlertDialog(
+      builder: (ctx) => VyseAlertDialog(
         backgroundColor: VyseColors.surfaceHi,
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(30)),
         title: Text('Delete ${p.name}?', style: const TextStyle(fontWeight: FontWeight.w800)),
@@ -1065,14 +1067,14 @@ class MoodChip extends StatelessWidget {
     final c = mood.color == null ? accentOf(context) : Color(mood.color!).withValues(alpha: 1);
     return Pressable(
       onTap: () => openMood(context, mood),
-      builder: (context, hovered, pressed) => AnimatedScale(
+      builder: (context, hovered, pressed) => Squish(
         scale: pressed ? .96 : 1,
         duration: const Duration(milliseconds: 120),
         child: AnimatedContainer(
           duration: const Duration(milliseconds: 160),
           width: Layout.isPhone(context) ? 150 : 180,
           height: 48,
-          decoration: BoxDecoration(
+          decoration: Look.box(
             borderRadius: BorderRadius.circular(14),
             color: VyseColors.ink.withValues(alpha: hovered ? .11 : .06),
           ),

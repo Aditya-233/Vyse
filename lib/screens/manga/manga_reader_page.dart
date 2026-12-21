@@ -28,6 +28,7 @@ import '../../widgets/common.dart';
 import '../../widgets/section_chrome.dart';
 import '../profile/profile_page.dart';
 import '../shell/shell.dart' show WindowBar;
+import '../../widgets/liquid.dart';
 
 enum ReaderMode { scroll, paged }
 
@@ -378,9 +379,9 @@ class _MangaReaderPageState extends State<MangaReaderPage> {
             showToast(context, const Text('No readable speech bubbles detected on this page'), icon: Icons.translate_rounded);
           }
         case MangaPageTranslationMissingConfig():
-          await showDialog<void>(
+          await showVyseDialog<void>(
             context: context,
-            builder: (ctx) => AlertDialog(
+            builder: (ctx) => VyseAlertDialog(
               backgroundColor: VyseColors.surfaceHi,
               title: const Text('Vision Provider Required'),
               content: const Text(

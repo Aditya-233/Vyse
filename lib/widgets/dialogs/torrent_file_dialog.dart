@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../../core/theme.dart';
 import '../../data/sources/torrent_file_ask.dart';
 import '../common.dart';
+import '../liquid.dart';
 
 /// "1.4 GB", "730 MB".
 String bytesLabel(int bytes) {
@@ -19,13 +20,13 @@ String bytesLabel(int bytes) {
 /// Lists a torrent's files and answers the place of the one picked, or null when it's closed.
 /// Sits over the whole app (navbar included) and fits a phone as well as a desktop window.
 Future<int?> askTorrentFile(BuildContext context, List<TorrentFileChoice> files, {String? torrent, String? via}) {
-  return showDialog<int>(
+  return showVyseDialog<int>(
     context: context,
     useRootNavigator: true,
     barrierColor: Colors.black.withValues(alpha: .6),
     builder: (ctx) {
       final size = MediaQuery.sizeOf(ctx);
-      return Dialog(
+      return VyseDialog(
         backgroundColor: VyseColors.surfaceHi,
         insetPadding: EdgeInsets.symmetric(horizontal: size.width < 520 ? 14 : 24, vertical: 24),
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(30)),

@@ -42,6 +42,9 @@ import 'player_episodes.dart' show EpisodeStore;
 import 'player_page.dart';
 import '../profile/profile_page.dart';
 import '../../core/interface_scale.dart' show InterfaceScale;
+import '../../core/look.dart';
+import '../../widgets/ambient.dart';
+import '../../widgets/liquid.dart';
 
 /// Streaming mode off: before a film or an episode plays, its sources from your Stremio addons,
 /// to pick one. Each source reads as its addon wrote it (the way Stremio shows them),
@@ -598,9 +601,9 @@ class _SourcesPageState extends State<SourcesPage> {
   }
 
   /// A message an addon lists among its sources (AddonStream.notice), in full.
-  Future<void> _showNotice(AddonStream s) => showDialog<void>(
+  Future<void> _showNotice(AddonStream s) => showVyseDialog<void>(
     context: context,
-    builder: (ctx) => AlertDialog(
+    builder: (ctx) => VyseAlertDialog(
       backgroundColor: VyseDark.surface,
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(30)),
       title: Text('${s.addon.name} says', style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w800)),
@@ -658,7 +661,7 @@ class _SourcesPageState extends State<SourcesPage> {
     child: Material(
       // over the player: dimmed and blurred, the video still moving underneath
       color: widget.overlay ? Colors.transparent : VyseDark.bg,
-      child: _Backdrop(
+      child: _lit(_Backdrop(
         on: widget.overlay,
         child: FutureBuilder<_Info>(
           future: _info,
@@ -676,9 +679,12 @@ class _SourcesPageState extends State<SourcesPage> {
             return Layout.isPhone(context) ? _phone(info) : _desktop(info);
           },
         ),
-      ),
+      )),
     ),
   );
+
+  /// The page on the light of the title's artwork; over the player, on the video.
+  Widget _lit(Widget child) => widget.overlay ? child : Ambient(dark: true, art: _m.backdrop('w780') ?? _m.poster(), child: child);
 
   // ── phone: the art and title on top, then the list ──
 
@@ -689,33 +695,40 @@ class _SourcesPageState extends State<SourcesPage> {
       slivers: [
         SliverToBoxAdapter(
           child: SizedBox(
-            height: 250 + top,
-            child: Stack(
+            height: 264 + top,
+            child: Padding(
+             padding: EdgeInsets.fromLTRB(12, top + 6, 12, 0),
+             child: ClipRRect(
+              borderRadius: BorderRadius.circular(30),
+              child: Stack(
               fit: StackFit.expand,
               children: [
                 if (!widget.overlay) _Art(url: info.art),
+                if (!widget.overlay)
                 const DecoratedBox(
                   decoration: BoxDecoration(
                     gradient: LinearGradient(
                       begin: Alignment.topCenter,
                       end: Alignment.bottomCenter,
-                      colors: [Color(0x8C000000), Color(0x00000000), Color(0xE6121212), VyseDark.bg],
-                      stops: [0, .32, .82, 1],
+                      colors: [Color(0x66000000), Color(0x00000000), Color(0xD9000000)],
+                      stops: [0, .34, 1],
                     ),
                   ),
                 ),
                 Positioned(
-                  top: top + 6,
+                  top: 6,
                   left: 6,
                   child: _Back(onTap: _close),
                 ),
                 Positioned(
                   left: 18,
                   right: 18,
-                  bottom: 4,
+                  bottom: 18,
                   child: _Heading(info: info, logo: _logo, compact: true),
                 ),
               ],
+            ),
+            ),
             ),
           ),
         ),
@@ -728,7 +741,7 @@ class _SourcesPageState extends State<SourcesPage> {
     );
   }
 
-  // ── desktop: the list on the left; the title over its art on the right ──
+  // ── desktop: the list on the left; the artwork in its frame and the title on the right ──
 
   Widget _desktop(_Info info) {
     final size = MediaQuery.sizeOf(context);
@@ -741,30 +754,6 @@ class _SourcesPageState extends State<SourcesPage> {
     final best = AutoplayOrder.arrange(playable).firstOrNull ?? (playable.isEmpty ? null : ([...playable]..sort(_best)).first);
     return Stack(
       children: [
-        // the art fills the right of the window and fades into the page behind the list
-        Positioned(
-          top: 0,
-          bottom: 0,
-          right: 0,
-          width: size.width * .66,
-          // (lean: the same picture without the off-screen buffers, _LeanArt)
-          child: Lean.on
-              ? (widget.overlay ? const SizedBox.shrink() : _LeanArt(url: info.art))
-              : ShaderMask(
-            shaderCallback: (r) => const LinearGradient(colors: [Color(0x00FFFFFF), Color(0x99FFFFFF), Color(0xFFFFFFFF)], stops: [0, .35, .7]).createShader(r),
-            blendMode: BlendMode.dstIn,
-            child: ShaderMask(
-              shaderCallback: (r) => const LinearGradient(
-                begin: Alignment.topCenter,
-                end: Alignment.bottomCenter,
-                colors: [Color(0xFFFFFFFF), Color(0xFFFFFFFF), Color(0x00FFFFFF)],
-                stops: [0, .55, 1],
-              ).createShader(r),
-              blendMode: BlendMode.dstIn,
-              child: widget.overlay ? const SizedBox.shrink() : Opacity(opacity: .5, child: _Art(url: info.art)),
-            ),
-          ),
-        ),
         Padding(
           padding: EdgeInsets.fromLTRB(inset, top, inset, 0),
           child: Row(
@@ -782,7 +771,7 @@ class _SourcesPageState extends State<SourcesPage> {
                             children: [
                               _Back(onTap: _close),
                               const SizedBox(width: 12),
-                              const Text('Sources', style: TextStyle(fontSize: 24, fontWeight: FontWeight.w800, letterSpacing: -.5)),
+                              const Text('Sources', style: TextStyle(fontSize: 40, height: 1, fontWeight: FontWeight.w700, letterSpacing: -1.5)),
                               const SizedBox(width: 12),
                               if (_loading)
                                 const SizedBox.square(dimension: 14, child: CircularProgressIndicator(strokeWidth: 1.8, color: VyseDark.textDim))
@@ -803,16 +792,24 @@ class _SourcesPageState extends State<SourcesPage> {
                   ],
                 ),
               ),
+              const SizedBox(width: 24),
               const Spacer(),
-              // the title, over its art
+              // the artwork, and the title under it
               SizedBox(
-                // (what is left beside the list: a TV's 960 points have less than 30% after its insets)
-                width: math.max(0.0, math.min(math.min(420.0, size.width * .3), size.width - 2 * inset - listW - 24)),
-                child: Padding(
-                  padding: EdgeInsets.only(top: size.height * .16),
+                // (what is left beside the list: a TV's 960 points have little after its insets)
+                width: math.max(0.0, math.min(math.min(560.0, size.width * .36), size.width - 2 * inset - listW - 24)),
+                child: SingleChildScrollView(
+                  padding: const EdgeInsets.only(bottom: 24),
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
+                      if (!widget.overlay) ...[
+                        ClipRRect(
+                          borderRadius: BorderRadius.circular(Lean.on ? 20 : Look.sheet),
+                          child: AspectRatio(aspectRatio: 16 / 9, child: _Art(url: info.art)),
+                        ),
+                        const SizedBox(height: 22),
+                      ],
                       _Heading(info: info, logo: _logo, compact: false),
                       if (info.overview.isNotEmpty) ...[
                         const SizedBox(height: 16),
@@ -924,7 +921,7 @@ class _SourcesPageState extends State<SourcesPage> {
       children: [
         // which addon: the app's own underlined tabs
         SizedBox(
-          height: 34,
+          height: 40,
           // the tabs: one row to a D-pad, entered on the tab that is showing
           child: DpadRail(child: ListView(
             scrollDirection: Axis.horizontal,
@@ -1071,11 +1068,11 @@ class _Backdrop extends StatelessWidget {
               // interface, where a blur can't reach it, so this one blurred nothing and still
               // cost an off-screen copy of the screen for every frame.
               child: Lean.on
-                  ? const ColoredBox(color: Color(0xB8121212))
+                  ? const ColoredBox(color: Color(0xB8000000))
                   : ClipRect(
                 child: BackdropFilter(
                   filter: ImageFilter.blur(sigmaX: 14, sigmaY: 14),
-                  child: const ColoredBox(color: Color(0xB8121212)),
+                  child: const ColoredBox(color: Color(0xB8000000)),
                 ),
               ),
             ),
@@ -1084,43 +1081,6 @@ class _Backdrop extends StatelessWidget {
         );
 }
 
-/// The art as the two masks and the fade leave it, without them (lean, core/lean.dart): at half
-/// strength, melting into the page on the left and at the bottom. Over a page of one colour, a
-/// picture faded and masked away is that picture under veils of the page's colour, and those
-/// are plain draws where each mask is an off-screen copy of two thirds of the screen.
-class _LeanArt extends StatelessWidget {
-  const _LeanArt({required this.url});
-  final String? url;
-
-  @override
-  Widget build(BuildContext context) {
-    const bg = VyseDark.bg;
-    final u = url;
-    return Stack(
-      fit: StackFit.expand,
-      children: [
-        if (u == null)
-          ColoredBox(color: Color.lerp(bg, VyseDark.surface, .5)!)
-        else
-          LayoutBuilder(
-            builder: (context, c) => CachedNetworkImage(
-              imageUrl: u,
-              fit: BoxFit.cover,
-              alignment: Alignment.topCenter,
-              memCacheWidth: _wideDecode(context, c),
-              fadeInDuration: const Duration(milliseconds: 400),
-              color: bg.withValues(alpha: .5),
-              colorBlendMode: BlendMode.srcOver,
-              placeholder: (_, _) => const ColoredBox(color: bg),
-              errorWidget: (_, _, _) => const ColoredBox(color: bg),
-            ),
-          ),
-        Scrim.left(alphas: [1, .4, 0], stops: [0, .35, .7]),
-        Scrim.bottom(alphas: [1, 0], stops: [0, .45]),
-      ],
-    );
-  }
-}
 
 class _Art extends StatelessWidget {
   const _Art({required this.url});
@@ -1158,7 +1118,7 @@ class _Back extends StatelessWidget {
       duration: const Duration(milliseconds: 150),
       width: 38,
       height: 38,
-      decoration: BoxDecoration(
+      decoration: Look.box(
         shape: BoxShape.circle,
         color: Colors.white.withValues(alpha: hovered ? .14 : .07),
       ),
@@ -1204,8 +1164,8 @@ class _Heading extends StatelessWidget {
         if (info.episode != null) ...[
           SizedBox(height: compact ? 10 : 16),
           Text(
-            info.episode!.toUpperCase(),
-            style: const TextStyle(fontSize: 11.5, fontWeight: FontWeight.w800, letterSpacing: 1.3, color: VyseDark.textDim),
+            info.episode!,
+            style: const TextStyle(fontSize: 13.5, fontWeight: FontWeight.w600, color: VyseDark.textDim),
           ),
           const SizedBox(height: 3),
           Text(
@@ -1251,8 +1211,9 @@ class _Tab extends StatelessWidget {
               Text(
                 label,
                 style: TextStyle(
-                  fontSize: 14.5,
-                  fontWeight: selected ? FontWeight.w800 : FontWeight.w600,
+                  fontSize: 16,
+                  letterSpacing: -.2,
+                  fontWeight: FontWeight.w700,
                   color: selected || hovered ? VyseDark.text : VyseDark.textDim,
                 ),
               ),
@@ -1272,13 +1233,7 @@ class _Tab extends StatelessWidget {
             ],
           ),
           const SizedBox(height: 9),
-          AnimatedContainer(
-            duration: const Duration(milliseconds: 200),
-            curve: Curves.easeOutCubic,
-            height: 2,
-            width: selected ? 24 : 0,
-            decoration: BoxDecoration(color: VyseColors.accent, borderRadius: BorderRadius.circular(1)),
-          ),
+          Visor(on: selected),
         ],
       ),
     ),
@@ -1307,7 +1262,7 @@ class _Dropdown<T> extends StatelessWidget {
   Future<void> _open(BuildContext context) async {
     final box = context.findRenderObject()! as RenderBox;
     final at = box.localToGlobal(Offset(0, box.size.height + 6));
-    final picked = await showMenu<Object>(
+    final picked = await showVyseMenu<Object>(
       context: context,
       color: const Color(0xFF1D1D20),
       elevation: 0,
@@ -1349,7 +1304,7 @@ class _Dropdown<T> extends StatelessWidget {
       duration: const Duration(milliseconds: 140),
       height: 34,
       padding: EdgeInsets.fromLTRB(icon == null ? 13 : 10, 0, 9, 0),
-      decoration: BoxDecoration(
+      decoration: Look.box(
         borderRadius: BorderRadius.circular(12),
         color: active ? Colors.white.withValues(alpha: hovered ? .18 : .13) : Colors.white.withValues(alpha: hovered ? .08 : .04),
       ),
@@ -1724,7 +1679,7 @@ class _Primary extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Pressable(
     onTap: onTap,
-    builder: (context, hovered, pressed) => AnimatedScale(
+    builder: (context, hovered, pressed) => Squish(
       scale: pressed ? .97 : 1,
       duration: const Duration(milliseconds: 100),
       child: AnimatedContainer(
@@ -1761,7 +1716,7 @@ class _Secondary extends StatelessWidget {
       height: 42,
       padding: const EdgeInsets.symmetric(horizontal: 18),
       alignment: Alignment.center,
-      decoration: BoxDecoration(
+      decoration: Look.box(
         borderRadius: BorderRadius.circular(14),
         color: Colors.white.withValues(alpha: hovered ? .16 : .09),
       ),

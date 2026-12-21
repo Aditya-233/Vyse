@@ -4,11 +4,13 @@ import 'package:qr_flutter/qr_flutter.dart';
 import '../../core/theme.dart';
 import '../../data/phone_edit/phone_session.dart';
 import '../../dpad/dpad_traversal.dart' show DpadStart;
+import '../../widgets/liquid.dart';
+import '../../core/look.dart';
 
 /// Settings → Edit on your phone (on a TV): a QR code for the phone's camera, the same code to
 /// type for a phone that can't scan, and how it's going. Changes from the phone apply while this
 /// is open; closing it (Close, or Back) ends the session for the phone too.
-Future<void> showPhoneEditDialog(BuildContext context) => showDialog<void>(
+Future<void> showPhoneEditDialog(BuildContext context) => showVyseDialog<void>(
   context: context,
   useRootNavigator: true,
   barrierColor: Colors.black.withValues(alpha: .6),
@@ -38,7 +40,7 @@ class _PhoneEditDialogState extends State<_PhoneEditDialog> {
   }
 
   @override
-  Widget build(BuildContext context) => Dialog(
+  Widget build(BuildContext context) => VyseDialog(
     backgroundColor: VyseColors.surfaceHi,
     shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(30)),
     insetPadding: const EdgeInsets.all(24),
@@ -137,7 +139,7 @@ class _QrBox extends StatelessWidget {
   Widget build(BuildContext context) => Container(
     width: _size,
     height: _size,
-    decoration: BoxDecoration(color: url == null ? VyseColors.ink.withValues(alpha: .06) : Colors.white, borderRadius: BorderRadius.circular(22)),
+    decoration: Look.box(color: url == null ? VyseColors.ink.withValues(alpha: .06) : Colors.white, borderRadius: BorderRadius.circular(22)),
     padding: const EdgeInsets.all(12),
     child: url == null
         ? Center(

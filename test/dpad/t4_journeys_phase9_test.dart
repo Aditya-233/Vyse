@@ -353,9 +353,9 @@ void main() {
       await Bed.right(t);
       expect(Bed.focused(), contains('PlayKey'), reason: 'Right steps onto its controls, at Play');
       await Bed.picture(t, 'phase9/piece_film_tile_2_on_play');
-      await Bed.up(t);
-      expect(Bed.focused(), contains('PlayerRail'), reason: 'Up from its buttons is its own seek bar, not the page above');
       await Bed.down(t);
+      expect(Bed.focused(), contains('PlayerRail'), reason: 'Down from Play is its own seek bar, not the page below');
+      await Bed.up(t);
       expect(Bed.focused(), contains('PlayKey'));
       for (var i = 0; i < 6 && _label() != 'room player tile'; i++) {
         await Bed.left(t);

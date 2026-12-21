@@ -9,6 +9,8 @@ import '../../core/lean.dart';
 import '../../core/theme.dart';
 import '../../data/telegram/telegram.dart';
 import '../../widgets/common.dart';
+import '../../widgets/liquid.dart';
+import '../../core/look.dart';
 
 /// Colours a chat with no picture is drawn in, picked by its key (Telegram does the same).
 const _palette = [0xFFE17076, 0xFFFAA774, 0xFFA695E7, 0xFF7BC862, 0xFF6EC9CB, 0xFF65AADD, 0xFFEE7AAE];
@@ -123,13 +125,13 @@ class TgChatTile extends StatelessWidget {
     return Pressable(
       onTap: onTap,
       focusScale: 1.02,
-      builder: (context, hovered, pressed) => AnimatedScale(
+      builder: (context, hovered, pressed) => Squish(
         scale: pressed ? .98 : 1,
         duration: const Duration(milliseconds: 120),
         child: AnimatedContainer(
           duration: Lean.time(const Duration(milliseconds: 160)),
           padding: const EdgeInsets.symmetric(horizontal: 12),
-          decoration: BoxDecoration(
+          decoration: Look.box(
             borderRadius: BorderRadius.circular(18),
             color: VyseColors.ink.withValues(alpha: hovered ? .1 : .045),
           ),
@@ -298,7 +300,7 @@ class TgVideoCard extends StatelessWidget {
       onLongPress: onLongPress,
       focusScale: 1.03,
       focusRadius: 14,
-      builder: (context, hovered, pressed) => AnimatedScale(
+      builder: (context, hovered, pressed) => Squish(
         scale: pressed ? .97 : 1,
         duration: const Duration(milliseconds: 120),
         child: LayoutBuilder(
@@ -328,7 +330,7 @@ class TgVideoCard extends StatelessWidget {
 }
 
 /// Paste or type a proxy link. The proxy chosen, or null (cancelled); [TgRemove] to remove it.
-Future<Object?> askTelegramProxy(BuildContext context) => showDialog<Object>(context: context, builder: (_) => const _ProxyDialog());
+Future<Object?> askTelegramProxy(BuildContext context) => showVyseDialog<Object>(context: context, builder: (_) => const _ProxyDialog());
 
 /// What the dialogs answer when what was set is to go (the proxy, your own key).
 class TgRemove {
@@ -364,7 +366,7 @@ class _ProxyDialogState extends State<_ProxyDialog> {
   @override
   Widget build(BuildContext context) {
     final had = Telegram.i.proxy.value;
-    return AlertDialog(
+    return VyseAlertDialog(
       backgroundColor: VyseColors.surfaceHi,
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(30)),
       title: const Text('Proxy for Telegram', style: TextStyle(fontSize: 18, fontWeight: FontWeight.w800)),
@@ -409,7 +411,7 @@ class _ProxyDialogState extends State<_ProxyDialog> {
 
 /// Type your own app key from my.telegram.org. (api_id, api_hash), null (cancelled), or
 /// [TgRemove] to go back to VyseTV's own.
-Future<Object?> askTelegramAppKey(BuildContext context) => showDialog<Object>(context: context, builder: (_) => const _KeyDialog());
+Future<Object?> askTelegramAppKey(BuildContext context) => showVyseDialog<Object>(context: context, builder: (_) => const _KeyDialog());
 
 class _KeyDialog extends StatefulWidget {
   const _KeyDialog();
@@ -447,7 +449,7 @@ class _KeyDialogState extends State<_KeyDialog> {
   InputDecoration _field(String hint) => InputDecoration(hintText: hint, hintStyle: TextStyle(color: VyseColors.textFaint, fontSize: 14));
 
   @override
-  Widget build(BuildContext context) => AlertDialog(
+  Widget build(BuildContext context) => VyseAlertDialog(
         backgroundColor: VyseColors.surfaceHi,
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(30)),
         title: const Text('Your own Telegram app key', style: TextStyle(fontSize: 18, fontWeight: FontWeight.w800)),

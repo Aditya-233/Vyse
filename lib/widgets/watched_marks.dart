@@ -7,6 +7,7 @@ import '../data/trackers/tracker_hub.dart';
 import 'common.dart';
 import '../core/look.dart';
 import '../core/tv_theme.dart' show tvLook;
+import 'liquid.dart';
 
 /// The green History uses for "finished": a watched tick is the same thing.
 const watchedGreen = Color(0xFF3DDC97);
@@ -45,14 +46,14 @@ class WatchedButton extends StatelessWidget {
       final on = WatchProgress.isSeen(media);
       return Pressable(
         onTap: () => setFilmWatched(context, media, watched: !on, runtime: runtime),
-        builder: (context, hovered, pressed) => AnimatedScale(
+        builder: (context, hovered, pressed) => Squish(
           scale: pressed ? .95 : 1,
           duration: const Duration(milliseconds: 120),
           child: AnimatedContainer(
             duration: const Duration(milliseconds: 200),
             height: tvLook ? 40 : 46,
             padding: const EdgeInsets.symmetric(horizontal: 18),
-            decoration: BoxDecoration(
+            decoration: Look.box(
               borderRadius: BorderRadius.circular(tvLook ? 14 : Look.control),
               color: hovered ? Look.fillStrong : Look.fillHover,
             ),
@@ -149,9 +150,9 @@ class _SeriesWatchedButtonState extends State<SeriesWatchedButton> {
   }
 
   Future<bool> _askToUnmark() async =>
-      await showDialog<bool>(
+      await showVyseDialog<bool>(
         context: context,
-        builder: (ctx) => AlertDialog(
+        builder: (ctx) => VyseAlertDialog(
           backgroundColor: VyseColors.surfaceHi,
           shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(30)),
           title: const Text('Mark all unwatched?', style: TextStyle(fontSize: 18, fontWeight: FontWeight.w800)),
@@ -181,14 +182,14 @@ class _SeriesWatchedButtonState extends State<SeriesWatchedButton> {
       final on = _on;
       return Pressable(
         onTap: _press,
-        builder: (context, hovered, pressed) => AnimatedScale(
+        builder: (context, hovered, pressed) => Squish(
           scale: pressed ? .95 : 1,
           duration: const Duration(milliseconds: 120),
           child: AnimatedContainer(
             duration: const Duration(milliseconds: 200),
             height: tvLook ? 40 : 46,
             padding: const EdgeInsets.symmetric(horizontal: 18),
-            decoration: BoxDecoration(
+            decoration: Look.box(
               borderRadius: BorderRadius.circular(tvLook ? 14 : Look.control),
               color: hovered ? Look.fillStrong : Look.fillHover,
             ),

@@ -8,6 +8,8 @@ import '../../dpad/dpad_seek.dart';
 import '../../dpad/input_mode_tracker.dart';
 import '../../widgets/common.dart';
 import 'party_widgets.dart' show PartyAvatar, showPartyProfile, showReportDialog;
+import '../../widgets/liquid.dart';
+import '../../core/look.dart';
 
 const _red = Color(0xFFFF8A8C);
 
@@ -31,7 +33,7 @@ Future<void> showMemberMenu(
     onControl: onControl,
   );
   if (Layout.isPhone(context)) {
-    return showModalBottomSheet<void>(
+    return showVyseSheet<void>(
       context: context,
       isScrollControlled: true,
       useSafeArea: true,
@@ -39,10 +41,10 @@ Future<void> showMemberMenu(
       builder: (_) => Padding(padding: const EdgeInsets.fromLTRB(10, 0, 10, 10), child: SingleChildScrollView(child: body)),
     );
   }
-  return showDialog<void>(
+  return showVyseDialog<void>(
     context: context,
     barrierColor: Colors.black.withValues(alpha: .5),
-    builder: (_) => Dialog(
+    builder: (_) => VyseDialog(
       backgroundColor: Colors.transparent,
       insetPadding: const EdgeInsets.all(24),
       child: ConstrainedBox(constraints: const BoxConstraints(maxWidth: 360), child: SingleChildScrollView(child: body)),
@@ -136,7 +138,7 @@ class _MemberMenuState extends State<_MemberMenu> {
           // their volume, for you only
           Container(
             padding: const EdgeInsets.fromLTRB(6, 6, 14, 6),
-            decoration: BoxDecoration(color: VyseColors.ink.withValues(alpha: .04), borderRadius: BorderRadius.circular(18)),
+            decoration: Look.box(color: VyseColors.ink.withValues(alpha: .04), borderRadius: BorderRadius.circular(18)),
             child: Row(
               children: [
                 // (with a D-pad the slider beside it is the stop: Left and Right are their
@@ -171,7 +173,7 @@ class _MemberMenuState extends State<_MemberMenu> {
                       onChanged: _set,
                       onSelect: _toggleMute,
                       focusInset: const EdgeInsets.symmetric(horizontal: 2, vertical: 2),
-                      child: Slider(value: _volume.clamp(0, 2), max: 2, onChanged: _set),
+                      child: VyseSlider(value: _volume.clamp(0, 2), max: 2, onChanged: _set),
                     ),
                   ),
                 ),
@@ -235,7 +237,7 @@ class _Action extends StatelessWidget {
         duration: const Duration(milliseconds: 120),
         height: 46,
         padding: const EdgeInsets.symmetric(horizontal: 12),
-        decoration: BoxDecoration(
+        decoration: Look.box(
           color: hovered ? (danger ? _red.withValues(alpha: .08) : VyseColors.ink.withValues(alpha: .06)) : Colors.transparent,
           borderRadius: BorderRadius.circular(16),
         ),

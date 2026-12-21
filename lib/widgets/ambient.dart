@@ -20,11 +20,16 @@ import '../data/net.dart' show learnedHotlinkHeaders;
 /// The page says what it is about with [Ambient.show]. A card under the pointer may lend the
 /// page its light for as long as it is there, with [Ambient.lend].
 class Ambient extends StatefulWidget {
-  const Ambient({super.key, required this.child, this.art});
+  const Ambient({super.key, required this.child, this.art, this.dark = false});
   final Widget child;
 
   /// The artwork to begin with.
   final String? art;
+
+  /// On black whatever the app's mode (the pages around the player).
+  final bool dark;
+
+  Color get _base => dark ? const Color(0xFF000000) : VyseColors.bg;
 
   /// The page around [context] is about [url] from now on (null: plain black).
   static void show(BuildContext context, String? url) => _of(context)?._show(url);
@@ -92,7 +97,7 @@ class _AmbientState extends State<Ambient> with SingleTickerProviderStateMixin {
     if (url == _shown) return;
     _shown = url;
     // (one already made is there at once, in the page's first frame)
-    final next = url == null ? null : AmbientBake.held(url, VyseColors.bg) ?? await AmbientBake.of(url, VyseColors.bg);
+    final next = url == null ? null : AmbientBake.held(url, widget._base) ?? await AmbientBake.of(url, widget._base);
     if (!mounted || _shown != url) return;
     if (url != null && next == null) return; // (couldn't be fetched: the light stays as it is)
     void put() {
@@ -130,7 +135,7 @@ class _AmbientState extends State<Ambient> with SingleTickerProviderStateMixin {
         RepaintBoundary(
           child: CustomPaint(
             isComplex: true,
-            painter: _AmbientPainter(from: _from, to: _to, fade: _fade, base: VyseColors.bg),
+            painter: _AmbientPainter(from: _from, to: _to, fade: _fade, base: widget._base),
           ),
         ),
         widget.child,

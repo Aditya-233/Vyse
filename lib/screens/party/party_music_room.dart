@@ -21,6 +21,8 @@ import 'party_music_view.dart';
 import 'party_strip.dart' show MicLeakPrompt;
 import 'rooms_view.dart' show openRoom;
 import 'party_widgets.dart' show dismissKeyboard;
+import '../../widgets/liquid.dart';
+import '../../core/look.dart';
 
 void _say(BuildContext context, String text, {IconData icon = Icons.groups_rounded}) => showToast(
   context,
@@ -191,7 +193,7 @@ class _PartyMusicRoomState extends State<PartyMusicRoom> {
 Future<void> showPartyMusicPicker(BuildContext context) {
   const body = _Picker();
   if (Layout.isPhone(context)) {
-    return showModalBottomSheet<void>(
+    return showVyseSheet<void>(
       context: context,
       isScrollControlled: true,
       useSafeArea: true,
@@ -200,10 +202,10 @@ Future<void> showPartyMusicPicker(BuildContext context) {
       builder: (_) => const FractionallySizedBox(heightFactor: .86, child: body),
     );
   }
-  return showDialog<void>(
+  return showVyseDialog<void>(
     context: context,
     barrierColor: Colors.black.withValues(alpha: .6),
-    builder: (_) => Dialog(
+    builder: (_) => VyseDialog(
       backgroundColor: VyseColors.surfaceHi,
       insetPadding: const EdgeInsets.all(24),
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(30)),
@@ -321,7 +323,7 @@ class _Found extends StatelessWidget {
     builder: (context, hovered, _) => AnimatedContainer(
       duration: const Duration(milliseconds: 140),
       padding: const EdgeInsets.fromLTRB(8, 7, 4, 7),
-      decoration: BoxDecoration(borderRadius: BorderRadius.circular(16), color: VyseColors.ink.withValues(alpha: hovered ? .07 : 0)),
+      decoration: Look.box(borderRadius: BorderRadius.circular(16), color: VyseColors.ink.withValues(alpha: hovered ? .07 : 0)),
       child: Row(
         children: [
           Artwork(url: track.coverUrl, size: 46, radius: 8),

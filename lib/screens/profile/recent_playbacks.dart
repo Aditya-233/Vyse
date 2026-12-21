@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../../core/theme.dart';
 import '../../data/playback/playback_report.dart';
 import '../../widgets/common.dart' show Pressable;
+import '../../core/look.dart';
 
 /// Settings → Playback → Recent playbacks: the last [PlaybackReport.keepCount] videos opened,
 /// newest first, each with how it ended. Picking one opens its report card. Laid out for the
@@ -63,7 +64,7 @@ class _Entry extends StatelessWidget {
       builder: (context, hovered, pressed) => AnimatedContainer(
         duration: const Duration(milliseconds: 160),
         padding: const EdgeInsets.fromLTRB(14, 10, 10, 10),
-        decoration: BoxDecoration(
+        decoration: Look.box(
           borderRadius: BorderRadius.circular(14),
           color: Colors.white.withValues(alpha: pressed ? .12 : (hovered ? .09 : .04)),
         ),

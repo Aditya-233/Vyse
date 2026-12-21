@@ -14,6 +14,7 @@ import 'simkl_tracker.dart';
 import 'token_store.dart';
 import 'tracker.dart';
 import 'trakt_tracker.dart';
+import 'wetrakr_tracker.dart';
 
 /// What an import would bring in, worked out before anything changes.
 class ImportPlan {
@@ -54,15 +55,15 @@ class ImportPlan {
   bool get isEmpty => list.isEmpty && history.isEmpty && resume.isEmpty && watched.isEmpty;
 }
 
-/// Brings what's on Trakt, Simkl and AniList into VyseTV: the watchlist into My
+/// Brings what's on Trakt, Simkl, WeTrakr and AniList into VyseTV: the watchlist into My
 /// List, the newest watches into History, resume points into Continue watching. After that,
 /// titles added to the watchlist there (or taken off it) follow into My List at app start.
 ///
 /// From Trakt and AniList only the newest [historyCap] watches and [resumeCap] resume points
 /// come in, and one only replaces what's here when it's newer, so History stays light and
-/// Continue watching stays yours. Simkl lists the whole library with every episode watched, so
-/// from there it all comes in (the newest [libraryCap] titles): everything on plan to watch,
-/// watching or on hold into My List, and every film and episode watched ticked here, as
+/// Continue watching stays yours. Simkl and WeTrakr list the whole library with every episode
+/// watched, so from there it all comes in (the newest [libraryCap] titles): everything on plan to
+/// watch, watching or on hold (WeTrakr: planning) into My List, and every film and episode watched ticked here, as
 /// watches from elsewhere are ([WatchProgress.applyWatched]: nothing marked unwatched here
 /// since comes back). Nothing is sent back: an import doesn't change anything on the service.
 class LibraryImport {
@@ -83,6 +84,7 @@ class LibraryImport {
     TrackerId.trakt => TraktTracker.library(watchlistOnly: watchlistOnly),
     TrackerId.simkl => SimklTracker.library(),
     TrackerId.anilist => AniListTracker.library(),
+    TrackerId.wetrakr => WeTrakrTracker.library(watchlistOnly: watchlistOnly),
   };
 
   /// Reads [id]'s lists and works out what's new to VyseTV. Changes nothing.
@@ -260,7 +262,7 @@ class LibraryImport {
 
   /// At app start, at most every six hours a service: titles added to a watchlist you imported
   /// come into My List, and ones taken off it there leave, unless you've started them here.
-  /// On Trakt and Simkl this needs "Sync My List" on.
+  /// On Trakt, Simkl and WeTrakr this needs "Sync My List" on.
   static Future<void> follow() async {
     final p = await SharedPreferences.getInstance();
     for (final id in TrackerId.values) {
@@ -269,6 +271,7 @@ class LibraryImport {
       if (raw == null || DateTime.now().difference(last) < _followEvery) continue;
       if (id == TrackerId.trakt && !AppSettings.traktList.value) continue;
       if (id == TrackerId.simkl && !AppSettings.simklList.value) continue;
+      if (id == TrackerId.wetrakr && !AppSettings.wetrakrList.value) continue;
       if (await TokenStore.read(id) == null) continue;
       try {
         await _followOne(id, (json.decode(raw) as List).cast<String>().toSet(), p.getString(_k(id, 'cursor')));
@@ -307,7 +310,7 @@ class LibraryImport {
       ];
       // on AniList only a title off the list altogether was removed; one that
       // moved on to Watching stays
-      final onList = id == TrackerId.trakt ? after : {for (final t in lib.listed) ?t.key};
+      final onList = id == TrackerId.trakt || id == TrackerId.wetrakr ? after : {for (final t in lib.listed) ?t.key};
       if (complete) gone = before.difference(onList);
     }
     if (added.isNotEmpty) {

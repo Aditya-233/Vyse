@@ -15,6 +15,7 @@ import '../../widgets/page_scrollbar.dart';
 import '../../widgets/section_chrome.dart';
 import 'audiobook_player_page.dart';
 import '../../widgets/ambient.dart';
+import '../../core/look.dart';
 
 /// A book: cover, author, Listen / Resume, and its chapter list.
 class AudiobookDetailsPage extends StatefulWidget {
@@ -232,7 +233,7 @@ class _ChapterTile extends StatelessWidget {
           builder: (context, hovered, _) => AnimatedContainer(
             duration: const Duration(milliseconds: 160),
             padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 13),
-            decoration: BoxDecoration(
+            decoration: Look.box(
               borderRadius: BorderRadius.circular(16),
               color: VyseColors.ink.withValues(alpha: current ? .08 : (hovered ? .06 : 0)),
             ),

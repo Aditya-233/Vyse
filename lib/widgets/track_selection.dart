@@ -14,6 +14,8 @@ import '../screens/music/music_detail_pages.dart' show playTracks;
 import '../core/platform/platform_detector.dart';
 import '../screens/music/music_ui.dart' show RoundAction, showAddToPlaylist, songCount;
 import 'common.dart';
+import 'liquid.dart';
+import '../core/look.dart';
 
 /// Songs ticked in a list, to act on together: like them all, put them all in a playlist, queue
 /// them. A listener, 2026-12-12: "I would like to be able to select multiple songs in a
@@ -331,7 +333,7 @@ class _BarButton extends StatelessWidget {
       builder: (context, hovered, pressed) => AnimatedOpacity(
         opacity: off ? .38 : 1,
         duration: const Duration(milliseconds: 160),
-        child: AnimatedScale(
+        child: Squish(
           scale: pressed && !off ? .94 : 1,
           duration: const Duration(milliseconds: 110),
           child: AnimatedContainer(
@@ -339,7 +341,7 @@ class _BarButton extends StatelessWidget {
             height: 40,
             constraints: const BoxConstraints(minWidth: 40),
             padding: EdgeInsets.symmetric(horizontal: label == null ? 0 : 14),
-            decoration: BoxDecoration(
+            decoration: Look.box(
               borderRadius: BorderRadius.circular(16),
               color: primary ? accent.withValues(alpha: hovered && !off ? .88 : 1) : VyseColors.ink.withValues(alpha: hovered && !off ? .1 : 0),
             ),

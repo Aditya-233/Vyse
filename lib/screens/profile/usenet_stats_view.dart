@@ -5,6 +5,8 @@ import '../../data/usenet/usenet_sources.dart';
 import '../../data/usenet/usenet_stats.dart';
 import '../../dpad/focusable_wrapper.dart';
 import '../../widgets/common.dart' show Pressable;
+import '../../widgets/liquid.dart';
+import '../../core/look.dart';
 
 const _card = Color(0xFF0D0D0F);
 const _danger = Color(0xFFF26B6B);
@@ -31,10 +33,10 @@ class _UsenetStatisticsSectionState extends State<UsenetStatisticsSection> {
   }
 
   Future<void> _reset() async {
-    final yes = await showDialog<bool>(
+    final yes = await showVyseDialog<bool>(
       context: context,
       useRootNavigator: true,
-      builder: (ctx) => AlertDialog(
+      builder: (ctx) => VyseAlertDialog(
         backgroundColor: VyseColors.surfaceHi,
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(30)),
         title: const Text('Reset statistics', style: TextStyle(fontSize: 18, fontWeight: FontWeight.w800)),
@@ -187,7 +189,7 @@ class _ReadCard extends StatelessWidget {
     useFocusGlow: true,
     child: Container(
       padding: const EdgeInsets.fromLTRB(18, 16, 18, 14),
-      decoration: BoxDecoration(color: _card, borderRadius: BorderRadius.circular(18)),
+      decoration: Look.box(color: _card, borderRadius: BorderRadius.circular(18)),
       child: child,
     ),
   );
@@ -342,7 +344,7 @@ class _PickerRow<T> extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Container(
     padding: const EdgeInsets.fromLTRB(18, 14, 14, 14),
-    decoration: BoxDecoration(color: _card, borderRadius: BorderRadius.circular(18)),
+    decoration: Look.box(color: _card, borderRadius: BorderRadius.circular(18)),
     child: LayoutBuilder(
       builder: (context, box) {
         final wide = box.maxWidth >= 600;
@@ -402,7 +404,7 @@ class _Segments<T> extends StatelessWidget {
         duration: const Duration(milliseconds: 180),
         padding: EdgeInsets.symmetric(horizontal: fill ? 8 : 16, vertical: 9),
         alignment: fill ? Alignment.center : null,
-        decoration: BoxDecoration(
+        decoration: Look.box(
           borderRadius: BorderRadius.circular(11),
           color: o == value ? Colors.white.withValues(alpha: .16) : Colors.white.withValues(alpha: hovered ? .06 : 0),
         ),
@@ -418,7 +420,7 @@ class _Segments<T> extends StatelessWidget {
 
     return Container(
       padding: const EdgeInsets.all(4),
-      decoration: BoxDecoration(color: Colors.white.withValues(alpha: .05), borderRadius: BorderRadius.circular(14)),
+      decoration: Look.box(color: Colors.white.withValues(alpha: .05), borderRadius: BorderRadius.circular(14)),
       child: Row(
         mainAxisSize: fill ? MainAxisSize.max : MainAxisSize.min,
         children: [for (final o in options) fill ? Expanded(child: option(o)) : option(o)],
@@ -434,7 +436,7 @@ class _ResetRow extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Container(
     padding: const EdgeInsets.fromLTRB(18, 14, 14, 14),
-    decoration: BoxDecoration(color: _card, borderRadius: BorderRadius.circular(18)),
+    decoration: Look.box(color: _card, borderRadius: BorderRadius.circular(18)),
     child: LayoutBuilder(
       builder: (context, box) {
         final wide = box.maxWidth >= 480;
@@ -457,7 +459,7 @@ class _DangerButton extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Pressable(
     onTap: onTap,
-    builder: (context, hovered, pressed) => AnimatedScale(
+    builder: (context, hovered, pressed) => Squish(
       scale: pressed ? .95 : 1,
       duration: const Duration(milliseconds: 120),
       child: AnimatedContainer(

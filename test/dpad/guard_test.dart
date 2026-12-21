@@ -26,6 +26,8 @@ class Reviewed {
 const rawTaps = [
   Reviewed('lib/widgets/common.dart', 'child: GestureDetector(', 3,
       'Pressable itself (the mechanism), and the two toasts: a toast comes and goes by itself and is never a focus stop (plan 3.5).'),
+  Reviewed('lib/widgets/liquid_notice.dart', 'child: GestureDetector(', 1,
+      'Liquid Glass\'s notice, as the two toasts: it comes and goes by itself and is never a focus stop.'),
   Reviewed('lib/widgets/section_chrome.dart', 'child: GestureDetector(', 1,
       'The search box: a click anywhere in the box puts the caret in its text field. The text field is the focus stop.'),
   Reviewed('lib/screens/search/search_page.dart', 'child: GestureDetector(', 2,
@@ -44,6 +46,8 @@ const rawTaps = [
       'The seek bar: a pointer clicks or drags along it. It is a focus stop of its own (Left and Right seek, further when held).'),
   Reviewed('lib/screens/player/player_episodes.dart', 'child: GestureDetector(', 1,
       'The episode list swallowing clicks on its background so they do not reach the picture behind. Nothing to press.'),
+  Reviewed('lib/screens/player/player_deck.dart', 'child: GestureDetector(', 1,
+      'only keeps clicks between the choices off the video behind'),
   Reviewed('lib/screens/player/player_menus.dart', 'child: GestureDetector(', 1,
       'The settings menu\'s card, swallowing clicks on its background so they do not close it. Nothing to press.'),
   Reviewed('lib/screens/player/tv_menus.dart', 'Positioned.fill(child: GestureDetector(behavior: HitTestBehavior.opaque, onTap: () {}, child: child)),', 1,
@@ -84,12 +88,15 @@ const rawTaps = [
 
 /// Pressables a D-pad passes over (`focusable: false`), each with what it uses instead.
 const passedOver = [
-  Reviewed('lib/widgets/media_rows.dart', 'focusable: false,', 1, 'A row\'s paging arrows. A D-pad pages a row by moving along it.'),
+  Reviewed('lib/widgets/media_rows.dart', 'focusable: false,', 2, 'A row\'s paging arrows, and See all beside them. A D-pad pages a row by moving along it; what See all opens is a section of the rail (Movies, TV Shows, Top Rated, Discover).'),
   Reviewed('lib/screens/novel/novels_page.dart', 'focusable: false,', 1, 'A saved novel\'s small remove button. With a D-pad, holding OK on the novel removes it.'),
+  Reviewed('lib/widgets/cover_deck.dart', 'focusable: false,', 1, 'The deck\'s back and on arrows, for a pointer. With a D-pad the covers themselves are the stops: OK on one brings it to the front.'),
   Reviewed('lib/widgets/hero_carousel.dart', 'focusable: false,', 2, 'The hero\'s slide dots (4 px each), and on a wide screen the small pictures of the next slides. Slides are browsed in the spotlight: Up from the hero, then Left and Right.'),
   Reviewed('lib/screens/home/continue_watching.dart', 'focusable: false,', 1,
       'The ✓ and × on a Continue watching card, shown under the mouse. Holding OK on the card opens a menu with the same two (t2_controls_test).'),
-  Reviewed('lib/screens/player/player_episodes.dart', 'focusable: false,', 1,
+  Reviewed('lib/screens/player/player_deck.dart', 'focusable: false,', 1,
+      'the menu’s close button: Back closes it'),
+  Reviewed('lib/screens/player/player_episodes.dart', 'focusable: false,', 3,
       'The tick at the end of an episode row (watched or not), for a pointer. Holding OK on the row marks it (t4_journeys_watched_test).'),
   Reviewed('lib/widgets/tv.dart', 'focusable: false,', 1, 'TV M3\'s carousel dots (8 dp each), for a mouse. Slides are browsed in the spotlight: Up from the hero, then Left and Right.'),
   Reviewed('lib/screens/manga/manga_widgets.dart', 'focusable: false,', 1, 'The × on a manga card. Holding OK on the card removes it.'),

@@ -10,6 +10,7 @@ import '../../dpad/dpad_traversal.dart' show DpadStart;
 import '../../widgets/common.dart' show Pressable;
 import 'player_menus.dart';
 import 'tv_menus.dart';
+import '../../widgets/liquid.dart';
 
 /// Stream info, and the report card.
 ///
@@ -139,13 +140,13 @@ class _InfoPaneState extends State<InfoPane> {
                 mainAxisSize: MainAxisSize.min,
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
-                  MenuCaption(section.title.toUpperCase()),
+                  MenuCaption(section.title),
                   for (final f in section.facts) _FactLine(f),
                   const SizedBox(height: 4),
                 ],
               ),
             ),
-        const MenuCaption('REPORT A PROBLEM'),
+        const MenuCaption('Report a problem'),
         MenuRow(
           title: 'Copy report',
           detail: 'All of the above as text, to paste into a message. No link is in it',
@@ -178,10 +179,10 @@ class FactColumn extends StatelessWidget {
                 // (level with the columns' own names beside it)
                 padding: EdgeInsets.fromLTRB(13, i == 0 ? 0 : 8, 12, 6),
                 child: Text(
-                  section.title.toUpperCase(),
+                  section.title,
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
-                  style: const TextStyle(fontSize: 10.5, fontWeight: FontWeight.w700, letterSpacing: 1.3, color: MenuInk.faint),
+                  style: const TextStyle(fontSize: 12.5, fontWeight: FontWeight.w600, color: MenuInk.faint),
                 ),
               ),
               for (final f in section.facts) _Fact(f),
@@ -247,11 +248,11 @@ class _FactLine extends StatelessWidget {
 
 /// The report card by itself, in a box over the page: Settings shows the last playback's with
 /// it, after the player has closed (a film that never started can still be reported).
-Future<void> showReportCard(BuildContext context, PlaybackReport report) => showDialog<void>(
+Future<void> showReportCard(BuildContext context, PlaybackReport report) => showVyseDialog<void>(
   context: context,
   useRootNavigator: true,
   barrierColor: Colors.black.withValues(alpha: .6),
-  builder: (context) => Dialog(
+  builder: (context) => VyseDialog(
     backgroundColor: VyseDark.surface,
     shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(30)),
     insetPadding: const EdgeInsets.all(20),

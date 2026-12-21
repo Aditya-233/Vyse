@@ -25,6 +25,7 @@ import 'music_ui.dart';
 import 'playlist_import.dart';
 import '../../widgets/ambient.dart';
 import '../../core/look.dart';
+import '../../widgets/liquid.dart';
 
 /// Music tab, from YouTube Music. Idle: made for you, your library at a glance, what you played,
 /// then YouTube Music's own home. Typing: everything for the query, or one kind of it.
@@ -181,7 +182,7 @@ class _MusicPageState extends State<MusicPage> {
                         onTap: () => _pick(s),
                         builder: (context, hovered, _) => Container(
                           padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 7),
-                          decoration: BoxDecoration(
+                          decoration: Look.box(
                             borderRadius: BorderRadius.circular(99),
                             color: VyseColors.ink.withValues(alpha: hovered ? .12 : .06),
                           ),
@@ -276,7 +277,7 @@ class _Chip extends StatelessWidget {
       duration: const Duration(milliseconds: 150),
       padding: const EdgeInsets.symmetric(horizontal: 15),
       alignment: Alignment.center,
-      decoration: BoxDecoration(
+      decoration: Look.box(
         borderRadius: BorderRadius.circular(14),
         color: VyseColors.ink.withValues(alpha: hovered ? .14 : .07),
       ),
@@ -454,7 +455,7 @@ class _Arrow extends StatelessWidget {
     builder: (context, hovered, _) => Container(
       width: 36,
       height: 36,
-      decoration: BoxDecoration(shape: BoxShape.circle, color: VyseColors.ink.withValues(alpha: hovered ? .16 : .08)),
+      decoration: Look.box(shape: BoxShape.circle, color: VyseColors.ink.withValues(alpha: hovered ? .16 : .08)),
       child: Icon(icon, size: 22),
     ),
   );
@@ -562,13 +563,13 @@ class _QuickTiles extends StatelessWidget {
                 width: w,
                 child: Pressable(
                   onTap: tap,
-                  builder: (context, hovered, pressed) => AnimatedScale(
+                  builder: (context, hovered, pressed) => Squish(
                     scale: pressed ? .98 : 1,
                     duration: const Duration(milliseconds: 120),
                     child: AnimatedContainer(
                       duration: const Duration(milliseconds: 160),
                       padding: const EdgeInsets.all(14),
-                      decoration: BoxDecoration(
+                      decoration: Look.box(
                         borderRadius: BorderRadius.circular(18),
                         color: VyseColors.ink.withValues(alpha: hovered ? .09 : .05),
                       ),
@@ -653,7 +654,7 @@ class _RecentTile extends StatelessWidget {
               duration: const Duration(milliseconds: 140),
               height: 62,
               padding: const EdgeInsets.symmetric(horizontal: 8),
-              decoration: BoxDecoration(borderRadius: BorderRadius.circular(14), color: VyseColors.ink.withValues(alpha: hovered ? .06 : 0)),
+              decoration: Look.box(borderRadius: BorderRadius.circular(14), color: VyseColors.ink.withValues(alpha: hovered ? .06 : 0)),
               child: Row(children: [
                 Stack(children: [
                   Artwork(url: track.coverUrl, size: 46, radius: 6),
@@ -856,7 +857,7 @@ class _TopResult extends StatelessWidget {
       builder: (context, hovered, _) => AnimatedContainer(
         duration: const Duration(milliseconds: 160),
         padding: const EdgeInsets.all(18),
-        decoration: BoxDecoration(
+        decoration: Look.box(
           borderRadius: BorderRadius.circular(24),
           color: VyseColors.ink.withValues(alpha: hovered ? .09 : .055),
         ),
@@ -868,7 +869,7 @@ class _TopResult extends StatelessWidget {
           Row(children: [
             Container(
               padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
-              decoration: BoxDecoration(borderRadius: BorderRadius.circular(99), color: VyseColors.ink.withValues(alpha: .1)),
+              decoration: Look.box(borderRadius: BorderRadius.circular(99), color: VyseColors.ink.withValues(alpha: .1)),
               child: Text(
                 switch (i.kind) {
                   YtKind.artist => 'Artist',

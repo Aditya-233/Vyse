@@ -11,6 +11,7 @@ import '../../data/app_settings.dart';
 import '../../mpv/mpv.dart';
 import '../../widgets/common.dart';
 import 'picture_shape.dart';
+import '../../core/look.dart';
 
 /// Tells [player] [shape] for a picture drawn in [box] (the box matters for Stretch only): the
 /// picture frame (Media3, an LG's and a Samsung's player), then mpv's own two properties (which
@@ -54,7 +55,7 @@ class PictureShapeButton extends StatelessWidget {
       duration: const Duration(milliseconds: 140),
       height: 40,
       padding: const EdgeInsets.symmetric(horizontal: 12),
-      decoration: BoxDecoration(
+      decoration: Look.box(
         borderRadius: BorderRadius.circular(26),
         color: Colors.white.withValues(alpha: pressed ? .22 : (hovered ? .16 : .1)),
       ),

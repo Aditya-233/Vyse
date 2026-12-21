@@ -20,6 +20,7 @@ import 'chat_view.dart';
 import 'party_widgets.dart';
 import '../../core/look.dart';
 import '../../widgets/ambient.dart';
+import '../../core/liquid.dart';
 
 /// Opens the conversation with [partner] in the current tab.
 void openDm(NavigatorState nav, PartyProfile partner) {
@@ -397,7 +398,7 @@ class _DmPageState extends State<DmPage> {
           else if (page.maxHeight >= 200)
           Container(
             padding: EdgeInsets.fromLTRB(side - 8, Layout.windowChrome(context) + (phone ? 6 : 14), right, 12),
-            decoration: BoxDecoration(
+            decoration: Look.box(
               color: Look.fill,
             ),
             child: Row(
@@ -521,9 +522,9 @@ class _DmPageState extends State<DmPage> {
                 : EdgeInsets.fromLTRB(side, _replying != null ? 0 : 6, right, (phone ? 10 : 18) + MediaQuery.paddingOf(context).bottom),
             child: Container(
               padding: const EdgeInsets.fromLTRB(16, 4, 6, 4),
-              decoration: BoxDecoration(
-                color: partyCard,
-                borderRadius: BorderRadius.circular(22),
+              decoration: Look.box(
+                color: Liquid.on ? Look.fillHover : partyCard,
+                borderRadius: BorderRadius.circular(Liquid.on ? 26 : 22),
               ),
               child: Row(
                 crossAxisAlignment: CrossAxisAlignment.end,
@@ -602,7 +603,7 @@ class _Intro extends StatelessWidget {
         const SizedBox(height: 12),
         Container(
           padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 9),
-          decoration: BoxDecoration(color: VyseColors.ink.withValues(alpha: .05), borderRadius: BorderRadius.circular(14)),
+          decoration: Look.box(color: VyseColors.ink.withValues(alpha: .05), borderRadius: BorderRadius.circular(14)),
           child: Row(
             mainAxisSize: MainAxisSize.min,
             children: [
@@ -688,9 +689,13 @@ class _Bubble extends StatelessWidget {
               child: Container(
                 constraints: BoxConstraints(maxWidth: maxW),
                 padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 9),
-                decoration: BoxDecoration(
+                decoration: Look.box(
                   borderRadius: radius,
-                  color: mine ? VyseColors.accent : (toMe ? Color.alphaBlend(VyseColors.accent.withValues(alpha: .14), VyseColors.surfaceHi) : VyseColors.surfaceHi),
+                  color: mine
+                      ? VyseColors.accent
+                      : Liquid.on
+                      ? (toMe ? VyseColors.accent.withValues(alpha: .22) : Look.fillHover)
+                      : (toMe ? Color.alphaBlend(VyseColors.accent.withValues(alpha: .14), VyseColors.surfaceHi) : VyseColors.surfaceHi),
                   // their reply to you: lit up
                 ),
                 child: Column(

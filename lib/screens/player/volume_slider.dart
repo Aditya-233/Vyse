@@ -5,6 +5,8 @@ import 'package:flutter/material.dart';
 import '../../core/layout.dart';
 import '../../core/theme.dart';
 import '../../mpv/mpv.dart' show Player;
+import '../../widgets/liquid.dart';
+import '../../core/liquid.dart';
 
 /// The video players' volume, with its boost: 100% is the sound as it is, and where mpv plays it
 /// goes on to 130% (mpv's `volume-max`), louder than the film's own sound. The slider marks 100%,
@@ -43,6 +45,7 @@ class VolumeSlider extends StatelessWidget {
     return SliderTheme(
       data: theme.copyWith(
         trackShape: VolumeTrackShape(mark: boost ? fullVolume / max : null),
+        thumbShape: Liquid.on ? const LiquidThumb() : null,
         thumbColor: boost && volumeBoosted(volume) ? VyseColors.accent : theme.thumbColor,
       ),
       child: Slider(

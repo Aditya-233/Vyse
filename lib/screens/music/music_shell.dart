@@ -21,6 +21,8 @@ import 'music_page.dart';
 import 'music_pages.dart';
 import 'music_ui.dart';
 import '../../widgets/ambient.dart';
+import '../../widgets/liquid.dart';
+import '../../core/look.dart';
 
 /// Tells music pages they sit inside the desktop music frame (its top bar has the back button
 /// and the search box, its bottom bar the player).
@@ -252,7 +254,7 @@ class _TopBar extends StatelessWidget {
           builder: (context, hovered, _) => Container(
             width: 38,
             height: 38,
-            decoration: BoxDecoration(shape: BoxShape.circle, color: VyseColors.ink.withValues(alpha: hovered && canPop ? .12 : 0)),
+            decoration: Look.box(shape: BoxShape.circle, color: VyseColors.ink.withValues(alpha: hovered && canPop ? .12 : 0)),
             child: const Icon(Icons.arrow_back_rounded, size: 21),
           ),
         ),
@@ -375,7 +377,7 @@ class _SearchPillState extends State<_SearchPill> {
       child: AnimatedContainer(
         duration: const Duration(milliseconds: 160),
         height: 44,
-        decoration: BoxDecoration(
+        decoration: Look.box(
           borderRadius: BorderRadius.circular(99),
           color: VyseColors.ink.withValues(alpha: focused ? .1 : .065),
         ),
@@ -415,7 +417,7 @@ class _SearchPillState extends State<_SearchPill> {
             Container(
               margin: const EdgeInsets.only(right: 10),
               padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 3),
-              decoration: BoxDecoration(borderRadius: BorderRadius.circular(10), color: VyseColors.ink.withValues(alpha: .08)),
+              decoration: Look.box(borderRadius: BorderRadius.circular(10), color: VyseColors.ink.withValues(alpha: .08)),
               child: Text('Ctrl Space', style: TextStyle(fontSize: 11, color: VyseColors.textDim, fontWeight: FontWeight.w600)),
             ),
         ]),
@@ -449,7 +451,7 @@ class _SidebarState extends State<_Sidebar> {
   Widget build(BuildContext context) => Container(
     width: 268,
     margin: EdgeInsets.fromLTRB(Layout.railCollapsed + 8, widget.top + 10, 0, 10),
-    decoration: BoxDecoration(
+    decoration: Look.box(
       borderRadius: BorderRadius.circular(22),
       color: VyseColors.ink.withValues(alpha: .035),
     ),
@@ -508,7 +510,7 @@ class _SidebarState extends State<_Sidebar> {
               },
               builder: (context, hovered, _) => Container(
                 height: 40,
-                decoration: BoxDecoration(
+                decoration: Look.box(
                   borderRadius: BorderRadius.circular(14),
                   color: VyseColors.ink.withValues(alpha: hovered ? .07 : .02),
                 ),
@@ -567,7 +569,7 @@ class _Segments extends StatelessWidget {
   Widget build(BuildContext context) => Container(
     height: 40,
     padding: const EdgeInsets.all(3),
-    decoration: BoxDecoration(borderRadius: BorderRadius.circular(16), color: VyseColors.ink.withValues(alpha: .05)),
+    decoration: Look.box(borderRadius: BorderRadius.circular(16), color: VyseColors.ink.withValues(alpha: .05)),
     child: Row(children: [
       for (final (v, icon, label) in [(false, Icons.queue_music_rounded, 'Playlists'), (true, Icons.album_rounded, 'Albums')])
         Expanded(
@@ -575,7 +577,7 @@ class _Segments extends StatelessWidget {
             onTap: () => onChanged(v),
             builder: (context, hovered, _) => AnimatedContainer(
               duration: const Duration(milliseconds: 180),
-              decoration: BoxDecoration(
+              decoration: Look.box(
                 borderRadius: BorderRadius.circular(13),
                 color: albums == v ? VyseColors.ink.withValues(alpha: .13) : Colors.transparent,
               ),
@@ -604,7 +606,7 @@ class _SideRow extends StatelessWidget {
     builder: (context, hovered, _) => AnimatedContainer(
       duration: const Duration(milliseconds: 120),
       padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 6),
-      decoration: BoxDecoration(borderRadius: BorderRadius.circular(14), color: VyseColors.ink.withValues(alpha: hovered ? .06 : 0)),
+      decoration: Look.box(borderRadius: BorderRadius.circular(14), color: VyseColors.ink.withValues(alpha: hovered ? .06 : 0)),
       child: Row(children: [
         art,
         const SizedBox(width: 12),
@@ -683,7 +685,7 @@ class MusicBar extends StatelessWidget {
                           Pressable(
                             tooltip: p.playing ? 'Pause' : 'Play',
                             onTap: p.toggle,
-                            builder: (context, hovered, pressed) => AnimatedScale(
+                            builder: (context, hovered, pressed) => Squish(
                               scale: pressed ? .92 : (hovered ? 1.05 : 1),
                               duration: const Duration(milliseconds: 120),
                               child: Container(
@@ -736,7 +738,7 @@ class MusicBar extends StatelessWidget {
                             // volume slider a D-pad can use.
                             child: ExcludeFocus(
                               excluding: InputModeTracker.isKeyboardMode(context),
-                              child: Slider(value: p.volume.clamp(0, 100), max: 100, onChanged: p.setVolume),
+                              child: VyseSlider(value: p.volume.clamp(0, 100), max: 100, onChanged: p.setVolume),
                             ),
                           ),
                         ),
@@ -767,7 +769,7 @@ class _BarIcon extends StatelessWidget {
     builder: (context, hovered, _) => Container(
       width: 36,
       height: 36,
-      decoration: BoxDecoration(shape: BoxShape.circle, color: on ? accentOf(context).withValues(alpha: .14) : VyseColors.ink.withValues(alpha: hovered ? .08 : 0)),
+      decoration: Look.box(shape: BoxShape.circle, color: on ? accentOf(context).withValues(alpha: .14) : VyseColors.ink.withValues(alpha: hovered ? .08 : 0)),
       child: Icon(icon, size: size, color: on ? accentOf(context) : (hovered ? VyseColors.text : VyseColors.textDim)),
     ),
   );
@@ -825,7 +827,7 @@ class _ProgressState extends State<_Progress> {
                     inactiveTrackColor: VyseColors.ink.withValues(alpha: .24),
                     thumbColor: Colors.white,
                   ),
-                  child: Slider(
+                  child: VyseSlider(
                     value: at,
                     onChanged: total <= 0 ? null : (v) => setState(() => _drag = v),
                     onChangeEnd: (v) {
@@ -859,7 +861,7 @@ class _QueuePanel extends StatelessWidget {
     return Container(
       width: 340,
       margin: EdgeInsets.fromLTRB(0, top + 10, 10, 10),
-      decoration: BoxDecoration(borderRadius: BorderRadius.circular(22), color: VyseColors.ink.withValues(alpha: .035)),
+      decoration: Look.box(borderRadius: BorderRadius.circular(22), color: VyseColors.ink.withValues(alpha: .035)),
       child: ListenableBuilder(
         listenable: p,
         builder: (context, _) {
@@ -877,7 +879,7 @@ class _QueuePanel extends StatelessWidget {
               builder: (context, hovered, _) => Container(
                 height: 56,
                 padding: const EdgeInsets.symmetric(horizontal: 8),
-                decoration: BoxDecoration(borderRadius: BorderRadius.circular(14), color: VyseColors.ink.withValues(alpha: hovered ? .06 : 0)),
+                decoration: Look.box(borderRadius: BorderRadius.circular(14), color: VyseColors.ink.withValues(alpha: hovered ? .06 : 0)),
                 child: Row(children: [
                   Artwork(url: t.coverUrl, size: 40, radius: 6),
                   const SizedBox(width: 12),

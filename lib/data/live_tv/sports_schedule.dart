@@ -112,8 +112,13 @@ class Match {
 class SportsSchedule {
   static final _cache = <String, (DateTime, Future<List<Match>>)>{};
 
+  /// A test's own fixtures.
+  @visibleForTesting
+  static Future<List<Match>> Function(DateTime day)? debugDay;
+
   /// Every league's fixtures on [day] (local), soonest first. Cached for two minutes.
   static Future<List<Match>> day(DateTime day, {bool refresh = false}) {
+    if (debugDay case final made?) return made(day);
     final key = _ymd(day);
     final hit = _cache[key];
     if (!refresh && hit != null && DateTime.now().difference(hit.$1) < const Duration(minutes: 2)) return hit.$2;

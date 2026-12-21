@@ -13,6 +13,7 @@ import 'package:flutter/services.dart';
 import '../core/theme.dart';
 import '../core/platform/platform_detector.dart';
 import 'common.dart';
+import '../core/look.dart';
 
 abstract final class VoiceSearch {
   static const _channel = MethodChannel('vyse/voice');
@@ -88,7 +89,7 @@ class _VoiceSearchButtonState extends State<VoiceSearchButton> {
         duration: const Duration(milliseconds: 140),
         width: s,
         height: s,
-        decoration: BoxDecoration(
+        decoration: Look.box(
           shape: BoxShape.circle,
           color: _listening ? VyseColors.accent : VyseColors.ink.withValues(alpha: hovered ? .2 : .1),
         ),

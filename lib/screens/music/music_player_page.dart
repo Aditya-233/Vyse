@@ -27,6 +27,8 @@ import 'music_detail_pages.dart';
 import '../party/party_music_room.dart' show shareMusicWithRoom;
 import '../shell/shell.dart' show WindowBar;
 import 'music_ui.dart' show LikeButton, showAddToPlaylist;
+import '../../widgets/liquid.dart';
+import '../../core/look.dart';
 
 /// Full-screen player: blurred artwork, big cover, seek bar and transport, with Lyrics and Up next
 /// beside it on wide screens (tabs on phones). Space plays / pauses, ← → seek, Esc closes. On a
@@ -423,7 +425,7 @@ class _Backdrop extends StatelessWidget {
               gradient: LinearGradient(
                 begin: Alignment.topCenter,
                 end: Alignment.bottomCenter,
-                colors: [Color(0x99121212), Color(0xE6121212)],
+                colors: [Color(0x99000000), Color(0xE6000000)],
               ),
             ),
           ),
@@ -556,7 +558,7 @@ class _SeekState extends State<_Seek> {
                   thumbShape: const RoundSliderThumbShape(enabledThumbRadius: 6),
                   trackShape: const RoundedRectSliderTrackShape(),
                 ),
-                child: Slider(
+                child: VyseSlider(
                   value: value,
                   max: max,
                   onChanged: (v) => setState(() => _drag = v),
@@ -648,7 +650,7 @@ class _Volume extends StatelessWidget {
               max: 100,
               step: 5,
               onChanged: player.setVolume,
-              child: Slider(value: player.volume, max: 100, onChanged: player.setVolume),
+              child: VyseSlider(value: player.volume, max: 100, onChanged: player.setVolume),
             ),
           ),
         ),
@@ -802,7 +804,7 @@ class _QueueView extends StatelessWidget {
               builder: (context, hovered, _) => Container(
                 height: 58,
                 padding: const EdgeInsets.symmetric(horizontal: 8),
-                decoration: BoxDecoration(
+                decoration: Look.box(
                   borderRadius: BorderRadius.circular(14),
                   color: Colors.white.withValues(alpha: hovered ? .06 : 0),
                 ),
@@ -827,7 +829,7 @@ class _QueueView extends StatelessWidget {
                     Container(
                       margin: const EdgeInsets.only(left: 6),
                       padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
-                      decoration: BoxDecoration(borderRadius: BorderRadius.circular(5), color: Colors.white.withValues(alpha: .08)),
+                      decoration: Look.box(borderRadius: BorderRadius.circular(5), color: Colors.white.withValues(alpha: .08)),
                       child: const Text('Autoplay', style: TextStyle(fontSize: 9.5, fontWeight: FontWeight.w800, color: VyseDark.textFaint)),
                     ),
                   IconButton(

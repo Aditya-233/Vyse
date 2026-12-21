@@ -53,9 +53,13 @@ class DpadRegion extends StatelessWidget {
 
 /// A row or column of like things. See the top of this file.
 class DpadRail extends StatefulWidget {
-  const DpadRail({super.key, this.axis = Axis.horizontal, this.onEdge, required this.child});
+  const DpadRail({super.key, this.axis = Axis.horizontal, this.wholeLine = false, this.onEdge, required this.child});
 
   final Axis axis;
+
+  /// For a row with a gap in it (menus at one end, search and filters at the other): Up and
+  /// Down come into it from anywhere along its box, not only from in line with an item.
+  final bool wholeLine;
 
   /// Focus ran off an end of the rail (for a row: Left at its first item, Right at its last).
   /// True: dealt with. Otherwise the region's exit is asked, and failing that focus stays.
@@ -89,6 +93,7 @@ class _RailMarker extends InheritedWidget {
 /// Everything the rules need to know about one control.
 class _Stop {
   _Stop(this.node) : rect = node.rect;
+  _Stop.at(this.node, this.rect);
   final FocusNode node;
   final Rect rect;
 
@@ -814,7 +819,14 @@ abstract final class Dpad {
     final nested = [for (final s in candidates) if (_container(s.node, scope) != null) s];
     _Stop? best;
     if (outer != null && !horizontal) best = _best(here.rect, nested, direction, beamOnly: true);
-    best ??= _best(here.rect, top, direction, beamOnly: horizontal);
+    _Stop asLine(_Stop s) {
+      final r = s.rail;
+      if (horizontal || r == null || !r.widget.wholeLine || identical(r, rail)) return s;
+      final box = _railBox(r);
+      return box == null ? s : _Stop.at(s.node, Rect.fromLTRB(box.left, s.rect.top, box.right, s.rect.bottom));
+    }
+
+    best ??= _best(here.rect, [for (final s in top) asLine(s)], direction, beamOnly: horizontal);
     // Sideways with nothing in line: a list beside us is entered as a whole. Its rows may all
     // be higher or lower than where we are (a chapter list beside a player's buttons), but
     // the list itself is beside us.
@@ -852,6 +864,10 @@ abstract final class Dpad {
           identical(was.nearestScope, scope) &&
           (into.widget.axis == Axis.vertical || _beamsOverlap(here.rect, was.rect, direction))) {
         return was;
+      }
+      if (into.widget.wholeLine) {
+        double off(_Stop s) => (s.rect.center.dx - here.rect.center.dx).abs();
+        return [for (final s in top) if (identical(s.rail, into)) s].reduce((a, b) => off(b) < off(a) ? b : a).node;
       }
     }
     return best.node;
