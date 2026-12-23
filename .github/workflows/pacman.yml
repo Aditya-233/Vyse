@@ -56,7 +56,7 @@ jobs:
           fi
           if [ -n "$TRACKER_SECRETS" ]; then
             printf '%s' "$TRACKER_SECRETS" | base64 -d > lib/data/tracker_secrets.dart
-          else
+          elif [ -f lib/data/tracker_secrets.example.dart ]; then
             cp lib/data/tracker_secrets.example.dart lib/data/tracker_secrets.dart
           fi
 
