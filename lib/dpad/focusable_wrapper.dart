@@ -11,6 +11,7 @@ class FocusableWrapper extends StatelessWidget {
     this.onSelect,
     this.onFocusChange,
     this.onLongPress,
+    this.onKeyEvent,
     this.enableLongPress = false,
     this.borderRadius,
     this.matchChildShape = false,
@@ -31,7 +32,8 @@ class FocusableWrapper extends StatelessWidget {
   final bool matchChildShape, disableScale, useFocusGlow, enableFocusScale, showFocusHighlight, canRequestFocus;
   final VoidCallback? onSelect, onLongPress;
   final ValueChanged<bool>? onFocusChange;
-  final BorderRadius? borderRadius;
+  final dynamic onKeyEvent;
+  final dynamic borderRadius;
   final EdgeInsetsGeometry focusInset;
   final Color? focusColor;
   final double focusScale, focusBorderWidth, scale;

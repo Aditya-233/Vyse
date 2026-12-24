@@ -58,7 +58,9 @@ class AddonGenreGrid extends StatelessWidget {
 }
 
 class NoMetadata extends StatelessWidget {
-  const NoMetadata({super.key});
+  const NoMetadata({super.key, this.compact = false, this.message});
+  final bool compact;
+  final String? message;
   @override Widget build(BuildContext context) => const SizedBox.shrink();
 }
 

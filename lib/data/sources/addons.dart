@@ -122,7 +122,7 @@ class AddonStream {
     this.release,
     this.qualityRank = 0,
     this.bingeGroup,
-    this.downloadUrl,
+    this.downloadUrl = '',
     this.source = '',
     this.notice,
     this.external = false,
@@ -144,7 +144,8 @@ class AddonStream {
     this.partyKey = '',
   });
   final Addon addon;
-  final String? url, infoHash, externalUrl, filename, plugin, release, bingeGroup, downloadUrl, notice, nzbUrl;
+  final String? url, infoHash, externalUrl, filename, plugin, release, bingeGroup, notice, nzbUrl;
+  final String downloadUrl;
   final int? fileIdx, size;
   final int qualityRank, seeders, sizeBytes, rank;
   final String name, title, description, quality, sourceName, source, audio, channels, bucket, hdr, sizeLabel, partyKey;
