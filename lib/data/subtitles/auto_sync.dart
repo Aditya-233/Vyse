@@ -11,12 +11,13 @@ class SyncMap {
 }
 
 class AutoSync {
+  const AutoSync();
   static bool get available => false;
-  static int get lineCount => 0;
-  static int get maxLines => 0;
-  static Duration get position => Duration.zero;
-  static String get line => '';
-  static dynamic get heard => null;
-  static String? get file => null;
-  static bool get played => false;
+  int get lineCount => 0;
+  int get maxLines => 0;
+  Duration get position => Duration.zero;
+  String get line => '';
+  dynamic get heard => null;
+  String? get file => null;
+  bool get played => false;
 }

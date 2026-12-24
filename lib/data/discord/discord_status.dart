@@ -11,9 +11,22 @@ class NowWatching {
     this.image = '',
     this.start,
     this.end,
+    this.season,
+    this.episode,
+    this.episodeName,
+    this.position,
+    this.duration,
+    this.playing = false,
+    this.tv = false,
+    this.compact = false,
+    this.media,
   });
   final String title, subtitle, image;
-  final int? start, end;
+  final String? episodeName;
+  final int? start, end, season, episode;
+  final Duration? position, duration;
+  final bool playing, tv, compact;
+  final dynamic media;
 }
 
 String? discordImage(String? path) => path;

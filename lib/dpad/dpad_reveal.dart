@@ -1,4 +1,5 @@
 import 'package:flutter/widgets.dart';
+export 'dpad_root.dart' show afterBuild;
 
 class DpadRevealBlock extends StatelessWidget {
   const DpadRevealBlock({

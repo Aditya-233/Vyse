@@ -1,4 +1,5 @@
 import 'package:flutter/widgets.dart';
+export 'dpad_navigator.dart' show backBindings;
 
 class Dpad {
   static final ValueNotifier<bool> active = ValueNotifier(false);
