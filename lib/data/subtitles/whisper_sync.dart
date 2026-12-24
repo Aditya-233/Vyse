@@ -7,15 +7,17 @@ class WhisperRuntime {
   static String get status => 'disabled';
 }
 
-enum WhisperModel { tiny, base, small }
+enum WhisperModel { tiny, base, small, forDevice }
 
 class WhisperModels {
+  static final WhisperModels instance = WhisperModels();
   static bool get hasAny => false;
+  Future<String?> find() async => null;
   static Future<bool> available([dynamic m]) async => false;
   static dynamic pathFor([dynamic m]) => null;
 }
 
-bool whisperOffered() => false;
+const bool whisperOffered = false;
 
 class WhisperEngine {
   static Future<WhisperEngine?> open([dynamic model, dynamic dir]) async => null;

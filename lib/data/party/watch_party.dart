@@ -2,8 +2,8 @@ import 'dart:async';
 import 'package:flutter/foundation.dart';
 
 class WatchCommand {
-  const WatchCommand({this.action = '', this.position, this.by = ''});
-  final String action, by;
+  const WatchCommand({this.action = '', this.position, this.by = '', this.byName = ''});
+  final String action, by, byName;
   final double? position;
 }
 

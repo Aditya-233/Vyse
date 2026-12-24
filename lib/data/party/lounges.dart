@@ -1,12 +1,7 @@
 import 'dart:async';
 import 'package:flutter/foundation.dart';
+import 'alerts.dart' show ReplyNotice;
 export 'party.dart' show Lounge;
-
-class ReplyNotice {
-  const ReplyNotice({this.id = '', this.text = ''});
-  final String id, text;
-  dynamic noSuchMethod(Invocation i) => null;
-}
 
 class Lounges {
   static final mine = ValueNotifier<List<dynamic>>(const []);

@@ -1,3 +1,5 @@
+const int minLines = 3;
+
 enum AutoSyncKind { none, subtitles, sound, whisper, fits, unclear, done, failed }
 
 class AutoSyncVerdict {
@@ -9,10 +11,9 @@ class AutoSyncVerdict {
 
 class SyncMap {
   const SyncMap();
-  static SyncMap? from(dynamic a) => null;
   bool get simple => true;
   (double, double) partAt(dynamic t) => (1.0, 0.0);
-  SyncMap fromPart(double from, double speed, double shift) => this;
+  SyncMap from(double from, double speed, double shift) => this;
   List<dynamic> get parts => const [];
   double delayAt(dynamic t) => 0.0;
   dynamic noSuchMethod(Invocation i) => null;
@@ -21,10 +22,10 @@ class SyncMap {
 class AutoSync {
   AutoSync([dynamic file]);
   static bool get available => false;
+  static const int maxLines = 200;
   int get lineCount => 0;
-  int get maxLines => 0;
   void position(double secs) {}
-  String get line => '';
+  void line(double start, double end) {}
   dynamic get heard => null;
   String? get file => null;
   bool get played => false;

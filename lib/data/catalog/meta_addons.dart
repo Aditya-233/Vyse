@@ -3,16 +3,35 @@ import '../catalog/tmdb.dart';
 import '../sources/addons.dart';
 
 class AddonVideo {
-  const AddonVideo({this.id = '', this.title = '', this.season = 0, this.episode = 0});
-  final String id, title;
+  const AddonVideo({
+    this.id = '',
+    this.title = '',
+    this.name = '',
+    this.overview = '',
+    this.thumbnail,
+    this.released,
+    this.runtime,
+    this.season = 0,
+    this.episode = 0,
+  });
+  final String id, title, name, overview;
+  final String? thumbnail, released;
+  final int? runtime;
   final int season, episode;
   dynamic noSuchMethod(Invocation i) => null;
 }
 
 class AddonMeta {
-  const AddonMeta({this.id = '', this.type = 'movie', this.name = '', this.videos = const []});
+  const AddonMeta({
+    this.id = '',
+    this.type = 'movie',
+    this.name = '',
+    this.videos = const [],
+    this.media = const Media(id: 0, title: '', isTv: false),
+  });
   final String id, type, name;
   final List<AddonVideo> videos;
+  final Media media;
   List<AddonVideo> season(int n) => const [];
   dynamic noSuchMethod(Invocation i) => null;
 }
@@ -43,7 +62,7 @@ abstract final class MetaAddons {
   static bool get searchable => false;
   static Future<List<Media>> page(Addon a, AddonCatalog c, {String? genre, String? search, int skip = 0}) async => const [];
   static Future<List<(String, Media)>> search(String q, {dynamic a}) async => const [];
-  static Future<AddonMeta?> meta(dynamic a, [dynamic b, dynamic c]) async => null;
+  static Future<AddonMeta> meta(dynamic a, [dynamic b, dynamic c]) async => const AddonMeta();
   static Future<MediaDetails> details(dynamic a, [dynamic b, dynamic c]) async => throw StateError('No meta addon');
   static Future<String?> logo(dynamic a, [dynamic b]) async => null;
   static String typeLabel(String type) => type;
@@ -51,7 +70,7 @@ abstract final class MetaAddons {
   static String shapeOf(dynamic ref) => 'poster';
   static Future<dynamic> tmdbEpisode(dynamic a, [dynamic b, dynamic c]) async => null;
   static Future<Media?> twin(Media m) async => null;
-  static Media bare(String type, String id) => Media(id: 0, title: id, mediaType: type == 'movie' ? MediaType.movie : MediaType.tv);
+  static Media bare(String type, String id) => Media(id: 0, title: id, isTv: type != 'movie');
   static dynamic partToPlay(dynamic a, [dynamic b]) => null;
   static bool isAnimeOrigin(dynamic a) => false;
 }

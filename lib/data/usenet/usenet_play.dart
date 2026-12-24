@@ -2,7 +2,7 @@ import 'usenet_engine.dart' show UsenetSession;
 export 'usenet.dart' show UsenetFallback, UsenetStartupTrace;
 
 class UsenetPlay {
-  static Future<UsenetSession> open(dynamic a, {int? season, int? episode, dynamic allowance}) async =>
+  static Future<UsenetSession> open(dynamic a, {int? season, int? episode, dynamic allowance, dynamic trace}) async =>
       const UsenetSession();
   static Future<void> release([dynamic a]) async {}
   static void cancelPrefetch([dynamic a]) {}

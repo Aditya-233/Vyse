@@ -1,6 +1,7 @@
 import 'package:flutter/foundation.dart';
 import 'badges.dart';
 import 'sources.dart' show StreamSource;
+import '../subtitles/subtitles.dart' show SubtitleTrack;
 import '../anime/anilist.dart';
 import '../catalog/tmdb.dart';
 
@@ -69,12 +70,17 @@ class AddonVideoRef {
   dynamic noSuchMethod(Invocation i) => null;
 }
 
+class PluginRef {
+  const PluginRef({this.name = '', this.id = ''});
+  final String name, id;
+}
+
 class AddonTarget {
   const AddonTarget({
     this.type = 'movie',
     this.id = '',
     this.media,
-    this.anime,
+    this.anime = false,
     this.season,
     this.episode,
     this.imdbId,
@@ -83,7 +89,7 @@ class AddonTarget {
   });
   final String type, id, title;
   final Media? media;
-  final Anime? anime;
+  final bool anime;
   final int? season, episode, year;
   final String? imdbId;
   bool matchesStream(dynamic s) => true;
@@ -157,12 +163,13 @@ class AddonStream {
   });
   final Addon addon;
   final String url, downloadUrl;
-  final String? infoHash, externalUrl, filename, plugin, release, bingeGroup, external, nzbUrl;
+  final String? infoHash, externalUrl, filename, release, bingeGroup, external, nzbUrl;
+  final PluginRef? plugin;
   final int? fileIdx, size;
   final int qualityRank, seeders, sizeBytes, rank;
   final String name, title, description, quality, sourceName, source, audio, channels, bucket, hdr, sizeLabel, partyKey;
   final Map<String, String> headers;
-  final List<dynamic> subtitles;
+  final List<SubtitleTrack> subtitles;
   final List<SourceBadge> badges;
   final List<String> sources, trackers, languages;
   final bool isDirect, isTorrent, isUsenet, torrent, usenet, playable, notice, isCam, findHere, cached;
@@ -206,7 +213,7 @@ class AddonPick {
         headers = const {};
   final Addon addon;
   final AddonStream stream;
-  final AddonTarget? target;
+  final AddonTarget target;
   final String? url;
   final Map<String, String> headers;
   final List<AddonStream> rest;
@@ -237,11 +244,11 @@ class Addons {
   static Future<void> refresh({bool force = false}) async {}
   static String normalize(String input) => input.trim();
   static Future<AddonTarget> target(Media m, {int? season, int? episode, Anime? anime}) async =>
-      AddonTarget(type: m.isTv ? 'series' : 'movie', id: '${m.id}', media: m, anime: anime, season: season, episode: episode, title: m.title);
+      AddonTarget(type: m.isTv ? 'series' : 'movie', id: '${m.id}', media: m, anime: anime != null, season: season, episode: episode, title: m.title);
   static Future<List<AddonStream>> best(AddonTarget t, {Duration patience = const Duration(seconds: 8), bool Function(AddonStream)? where}) async => const [];
   static Future<({List<AddonStream> streams, int torrents})?> streams(Addon a, AddonTarget t, {void Function(List<AddonStream> soFar)? onSome}) async =>
       (streams: const <AddonStream>[], torrents: 0);
-  static Future<List<dynamic>> subtitles(AddonTarget t, {String? filename, int? size}) async => const [];
+  static Future<List<SubtitleTrack>> subtitles(AddonTarget t, {String? filename, int? size}) async => const [];
   static int byBest(AddonStream a, AddonStream b) => 0;
   static StreamSource sourceOf(dynamic s) => const StreamSource(url: '', server: '', quality: '', referrer: '', userAgent: '');
   static Future<dynamic> follow(dynamic a, dynamic b, [dynamic c]) async => null;

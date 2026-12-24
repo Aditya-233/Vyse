@@ -1,8 +1,8 @@
 enum UsenetFailureScope { none, provider, indexer, nzb, engine, network, source }
 
 class UsenetEngineError implements Exception {
-  const UsenetEngineError([this.message = '', this.scope = UsenetFailureScope.none, this.kind = '']);
-  const UsenetEngineError.withKind(this.message, {this.kind = '', this.scope = UsenetFailureScope.none});
+  const UsenetEngineError([this.message = '', this.kind = '', this.scope = UsenetFailureScope.none]);
+  const UsenetEngineError.withArgs(this.message, {this.kind = '', this.scope = UsenetFailureScope.none});
   final String message, kind;
   final UsenetFailureScope scope;
   @override String toString() => message;

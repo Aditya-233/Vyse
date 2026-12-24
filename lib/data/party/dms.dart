@@ -2,8 +2,9 @@ import 'dart:async';
 import 'package:flutter/foundation.dart';
 
 class DmMessage {
-  const DmMessage({this.id = '', this.text = ''});
-  final String id, text;
+  const DmMessage({this.id = '', this.text = '', this.mine = false, this.sender = '', this.body = ''});
+  final String id, text, sender, body;
+  final bool mine;
   dynamic noSuchMethod(Invocation i) => null;
 }
 

@@ -1,3 +1,5 @@
+import 'auto_sync.dart' show AutoSyncVerdict;
+
 class Heard {
   const Heard(this.at, this.speech, {this.words});
   final double at;
@@ -7,23 +9,23 @@ class Heard {
 }
 
 class HeardWords {
-  const HeardWords([this.words = const [], this.language = '', this.start = 0.0]);
-  final List<dynamic> words;
+  const HeardWords(this.start, this.end, this.words, {this.language = ''});
+  final List<SpokenWord> words;
   final String language;
-  final double start;
+  final double start, end;
   dynamic noSuchMethod(Invocation i) => null;
 }
 
 class SpokenWord {
-  const SpokenWord([this.word = '', this.start = Duration.zero, this.end = Duration.zero]);
-  final String word;
-  final Duration start, end;
+  const SpokenWord([this.start = 0.0, this.end = 0.0, this.text = '', this.sure = 1.0]);
+  final String text;
+  final double start, end, sure;
 }
 
 bool tooHeavyToHear({int? lines, bool tv = false}) => true;
-Future<dynamic> fitInBackground(dynamic a, dynamic b, dynamic c, {bool whole = false}) async => null;
-Future<dynamic> fitToSpeechInBackground(dynamic a, dynamic b, dynamic c, {dynamic whisper}) async => null;
-Future<dynamic> fitThroughBridgeInBackground(dynamic a, dynamic b, dynamic c) async => null;
+Future<AutoSyncVerdict> fitInBackground(dynamic a, dynamic b, dynamic c, {bool whole = false}) async => const AutoSyncVerdict();
+Future<AutoSyncVerdict> fitToSpeechInBackground(dynamic a, dynamic b, [dynamic c, dynamic whisper]) async => const AutoSyncVerdict();
+Future<AutoSyncVerdict> fitThroughBridgeInBackground(dynamic a, dynamic b, dynamic c) async => const AutoSyncVerdict();
 double? checkSpeech(dynamic a, dynamic b, dynamic c) => null;
 double? checkWords(dynamic a, dynamic b, dynamic c) => null;
 List<double> listenAt(dynamic lines, double duration, [double position = 0.0]) => const [];

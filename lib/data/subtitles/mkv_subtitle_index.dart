@@ -15,5 +15,5 @@ class MkvSubtitleTrack {
 
 class MkvSubtitleIndex {
   static Future<List<MkvSubtitleTrack>?> read(String url, {Map<String, String>? headers}) async => null;
-  static Future<List<dynamic>?> audioTracks(String url, {Map<String, String>? headers}) async => null;
+  static Future<List<({String lang, String name})>?> audioTracks(String url, {Map<String, String>? headers}) async => null;
 }

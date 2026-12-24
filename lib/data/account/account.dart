@@ -10,7 +10,7 @@ class AccountUser {
 class Account {
   static final user = ValueNotifier<AccountUser?>(null);
   static Future<void> initialize() async {}
-  static String describe() => '';
+  static String describe([Object? e]) => e == null ? '' : '$e';
   static bool get signedIn => false;
   static Future<void> signOut() async {}
 }

@@ -3326,7 +3326,7 @@ class _PlayerPageState extends State<_PlayerView> with WidgetsBindingObserver {
     if (_usenetTrying) return;
     UsenetPlay.unplayable(s, kind);
     final fb = _usenetFallback;
-    fb?.failed(s, UsenetEngineError('Usenet stream stopped', kind: kind, scope: kind.startsWith('provider') ? UsenetFailureScope.provider : UsenetFailureScope.source), Duration.zero);
+    fb?.failed(s, UsenetEngineError.withArgs('Usenet stream stopped', kind: kind, scope: kind.startsWith('provider') ? UsenetFailureScope.provider : UsenetFailureScope.source), Duration.zero);
     final next = fb?.next();
     if (next == null || _pick == null) {
       _startTimer?.cancel();
@@ -3345,7 +3345,7 @@ class _PlayerPageState extends State<_PlayerView> with WidgetsBindingObserver {
     _resumeOverride = _position.value > const Duration(seconds: 1) ? _position.value : _resumeAt;
     _pick = AddonPick(next, _pick!.target);
     _usenetGoesOn = true;
-    final why = UsenetPlay.shortReason(UsenetEngineError('', kind: kind)).replaceAll(RegExp(r'[.\s]+$'), '');
+    final why = UsenetPlay.shortReason(UsenetEngineError.withArgs('', kind: kind)).replaceAll(RegExp(r'[.\s]+$'), '');
     _switch('$why. Trying the next release…', () {});
     try {
       await _loadAndPlay();

@@ -31,8 +31,8 @@ class NowWatching {
     this.media,
   });
   final String title, subtitle;
-  final String? image, link, episodeName;
-  final int? year, start, end, season, episode;
+  final String? image, link, episodeName, year;
+  final int? start, end, season, episode;
   final Duration? position, duration;
   final DateTime? at;
   final bool playing, paused, watchParty, show, anime, adult, tv, compact;

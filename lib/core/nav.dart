@@ -83,6 +83,8 @@ Future<bool> openStremioLink(BuildContext context, String link) async {
       return true;
     case null:
       return false;
+    default:
+      return false;
   }
 }
 

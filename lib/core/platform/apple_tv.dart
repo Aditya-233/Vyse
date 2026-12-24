@@ -9,5 +9,5 @@ class AppleTv {
   static Future<List<String>> externalPlayers() async => const [];
   static Future<bool> openExternal(dynamic a, [dynamic b]) async => false;
   static Future<void> keepAwake(bool v) async {}
-  static Config cacheConfig(String key, {FileService? fileService}) => Config(key, fileService: fileService);
+  static Config cacheConfig(String key, {FileService? fileService}) => Config(key, fileService: fileService ?? HttpFileService());
 }

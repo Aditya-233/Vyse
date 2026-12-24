@@ -20,10 +20,9 @@ class UsenetFallback {
   static dynamic take([dynamic a]) => null;
   int get attempts => 0;
   String? get failureMessage => null;
-  bool get failed => false;
   bool get enabledNow => false;
   void opened([dynamic a]) {}
-  void recordFailure([dynamic a, dynamic b, dynamic c]) {}
+  void failed([dynamic a, dynamic b, dynamic c]) {}
   dynamic next([dynamic a]) => null;
   static dynamic hand([dynamic a, dynamic b]) => null;
 }
