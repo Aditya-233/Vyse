@@ -1,6 +1,12 @@
 import 'dart:async';
 import 'package:flutter/foundation.dart';
 
+class WatchCommand {
+  const WatchCommand({this.action = '', this.position, this.by = ''});
+  final String action, by;
+  final double? position;
+}
+
 class WatchState {
   const WatchState({
     this.isMusic = false,
@@ -10,24 +16,32 @@ class WatchState {
     this.episodeName,
     this.position,
     this.playing = false,
+    this.rate = 1.0,
+    this.subtitle,
+    this.subDelay = 0.0,
+    this.audio,
     this.by,
     this.source,
+    this.sources,
+    this.server,
+    this.link,
   });
   final bool isMusic, playing;
-  final dynamic media, season, episode, episodeName, position, by, source;
+  final double rate, subDelay;
+  final dynamic media, season, episode, episodeName, position, by, source, subtitle, audio, sources, server, link;
   dynamic noSuchMethod(Invocation i) => null;
 }
 
 class WatchParty {
   static final state = ValueNotifier<dynamic>(null);
-  static final sourcePick = ValueNotifier<dynamic>(null);
+  static dynamic sourcePick(dynamic s) => null;
   static final p2pReplies = ValueNotifier<Map<String, dynamic>>(const {});
   static final p2pAsks = StreamController<String>.broadcast().stream;
-  static final commands = StreamController<dynamic>.broadcast().stream;
+  static final commands = StreamController<WatchCommand>.broadcast().stream;
   static bool get canCommand => false;
   static bool get canControl => false;
-  static bool get host => false;
-  static bool get blocking => false;
+  static Future<void> host(dynamic media, {int? season, int? episode, String? episodeName, dynamic position}) async {}
+  static List<String> blocking() => const [];
   static dynamic get hostState => null;
   static dynamic get me => null;
   static Future<void> start() async {}
@@ -37,6 +51,6 @@ class WatchParty {
   static Map<String, dynamic>? sourceJson([dynamic a]) => null;
   static Future<void> replyP2p(dynamic a, [dynamic b]) async {}
   static void askP2p(dynamic a) {}
-  static void command(dynamic a, [dynamic b]) {}
+  static Future<void> command(String action, {double? position}) async {}
   static void report(dynamic a) {}
 }

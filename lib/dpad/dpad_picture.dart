@@ -1,4 +1,5 @@
 import 'package:flutter/widgets.dart';
+import 'dpad_traversal.dart' show DpadRegionNode;
 
 class DpadPicture {
   DpadPicture({
@@ -16,7 +17,7 @@ class DpadPicture {
   bool backToPicture({dynamic shown = false}) => false;
   void attach([dynamic a]) {}
   void dispose() => node.dispose();
-  bool menuIs(dynamic a) => false;
+  bool menuIs(dynamic a, {dynamic returned}) => false;
   void toWindowBar() {}
-  FocusNode? get windowBar => null;
+  DpadRegionNode? get windowBar => null;
 }

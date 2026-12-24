@@ -5,7 +5,7 @@ enum VoiceState { off, on, connecting, connected, error }
 class Voice {
   static final state = ValueNotifier<VoiceState>(VoiceState.off);
   static final micOn = ValueNotifier<bool>(false);
-  static final talking = ValueNotifier<Set<String>>(const {});
+  static final talking = ValueNotifier<bool>(false);
   static final speaking = ValueNotifier<Set<String>>(const {});
   static final noMic = ValueNotifier<bool>(false);
   static final deafened = ValueNotifier<bool>(false);

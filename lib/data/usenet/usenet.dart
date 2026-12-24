@@ -21,6 +21,9 @@ class UsenetFallback {
   int get attempts => 0;
   String? get failureMessage => null;
   bool get failed => false;
+  bool get enabledNow => false;
+  void opened([dynamic a]) {}
+  void recordFailure([dynamic a, dynamic b, dynamic c]) {}
   dynamic next([dynamic a]) => null;
   static dynamic hand([dynamic a, dynamic b]) => null;
 }
@@ -46,5 +49,6 @@ class UsenetSearch {
 }
 
 class UsenetDiagnostics {
-  static void record([dynamic a, dynamic b]) {}
+  static final UsenetDiagnostics instance = UsenetDiagnostics();
+  Future<void> record([dynamic a, dynamic b]) async {}
 }

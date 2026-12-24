@@ -1,8 +1,9 @@
-enum UsenetFailureScope { none, provider, indexer, nzb, engine, network }
+enum UsenetFailureScope { none, provider, indexer, nzb, engine, network, source }
 
 class UsenetEngineError implements Exception {
-  const UsenetEngineError([this.message = '', this.scope = UsenetFailureScope.none]);
-  final String message;
+  const UsenetEngineError([this.message = '', this.scope = UsenetFailureScope.none, this.kind = '']);
+  const UsenetEngineError.withKind(this.message, {this.kind = '', this.scope = UsenetFailureScope.none});
+  final String message, kind;
   final UsenetFailureScope scope;
   @override String toString() => message;
 }
@@ -23,6 +24,6 @@ class UsenetEngine {
   bool isEngineUrl(String? u) => false;
   Future<void> release([dynamic a]) async {}
   Future<void> prewarm([dynamic a]) async {}
-  Map<String, dynamic> diagnostics() => const {};
+  Future<Map<String, dynamic>?> diagnostics([String? id]) async => null;
   dynamic noSuchMethod(Invocation i) => null;
 }

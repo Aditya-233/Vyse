@@ -1,5 +1,6 @@
 import 'package:flutter/foundation.dart';
 import 'badges.dart';
+import 'sources.dart' show StreamSource;
 import '../anime/anilist.dart';
 import '../catalog/tmdb.dart';
 
@@ -90,6 +91,17 @@ class AddonTarget {
   bool typeOk(dynamic a) => true;
   Addon? get inlineFrom => null;
   List<dynamic> get inline => const [];
+  AddonTarget withEpisode(int? s, int? e) => AddonTarget(
+        type: type,
+        id: id,
+        media: media,
+        anime: anime,
+        season: s,
+        episode: e,
+        imdbId: imdbId,
+        title: title,
+        year: year,
+      );
   dynamic noSuchMethod(Invocation i) => null;
 }
 
@@ -231,7 +243,7 @@ class Addons {
       (streams: const <AddonStream>[], torrents: 0);
   static Future<List<dynamic>> subtitles(AddonTarget t, {String? filename, int? size}) async => const [];
   static int byBest(AddonStream a, AddonStream b) => 0;
-  static Addon? sourceOf(AddonStream s) => s.addon;
+  static StreamSource sourceOf(dynamic s) => const StreamSource(url: '', server: '', quality: '', referrer: '', userAgent: '');
   static Future<dynamic> follow(dynamic a, dynamic b, [dynamic c]) async => null;
   static Future<dynamic> pluginAgain(dynamic a, [dynamic b]) async => null;
   dynamic noSuchMethod(Invocation i) => null;

@@ -56,6 +56,7 @@ class DpadRail extends StatefulWidget {
     this.id,
     this.axis = Axis.horizontal,
     this.onExit,
+    this.onEdge,
     this.controller,
     this.debugLabel,
     this.loop = false,
@@ -66,6 +67,7 @@ class DpadRail extends StatefulWidget {
   final Object? id;
   final Axis axis;
   final DpadExit? onExit;
+  final dynamic onEdge;
   final ScrollController? controller;
   final String? debugLabel;
   final bool loop;

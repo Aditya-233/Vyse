@@ -1,3 +1,5 @@
+typedef Span = (double, double);
+
 class WhisperRuntime {
   static bool get available => false;
   static Future<bool> check() async => false;
@@ -5,14 +7,19 @@ class WhisperRuntime {
   static String get status => 'disabled';
 }
 
-class Span {
-  const Span([this.start = Duration.zero, this.end = Duration.zero, this.text = '']);
-  final Duration start, end;
-  final String text;
+enum WhisperModel { tiny, base, small }
+
+class WhisperModels {
+  static bool get hasAny => false;
+  static Future<bool> available([dynamic m]) async => false;
+  static dynamic pathFor([dynamic m]) => null;
 }
 
+bool whisperOffered() => false;
+
 class WhisperEngine {
-  Future<List<Span>> transcribe(dynamic a) async => const [];
+  static Future<WhisperEngine?> open([dynamic model, dynamic dir]) async => null;
+  Future<List<Span>> transcribe(dynamic a, {dynamic b, dynamic c, dynamic language}) async => const [];
   void close() {}
   void dispose() {}
 }

@@ -1,1 +1,1 @@
-// Minimal stub for pruned minimal branch.
+String serverError(Object e) => '$e';
