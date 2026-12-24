@@ -57,10 +57,23 @@ jobs:
       - name: Analyze Dart code (error report)
         run: |
           flutter analyze --no-fatal-warnings --no-fatal-infos > analyze.log 2>&1 || true
-          echo "=== TOTAL ANALYZE ERROR LINES ==="
-          grep -c 'error - ' analyze.log || true
-          echo "=== ERRORS ==="
-          grep 'error - ' analyze.log | head -n 400 || true
+          echo "=== ANALYZE ERRORS ==="
+          grep -E '^[[:space:]]*error[[:space:]]' analyze.log > analyze-errors.log || true
+          wc -l analyze-errors.log
+          cat analyze-errors.log | head -n 500
+          if [ ! -s analyze-errors.log ]; then
+            tail -n 100 analyze.log
+          fi
+
+      - name: Upload analyze log
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: analyze-logs
+          path: |
+            analyze.log
+            analyze-errors.log
+          if-no-files-found: ignore
 
       - name: Build Linux release from source
         env:
