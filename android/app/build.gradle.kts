@@ -26,22 +26,13 @@ val promoteDirectory = extra["promoteDirectory"] as (File, File) -> Unit
 // authentication. The repository is this project's, not settings': every
 // project here declares its own (root allprojects, the Flutter plugin), and
 // Gradle then ignores the settings' repositories.
-val mpvLockFile = rootProject.file("../mpv-build.lock.json")
-val mpvAndroid = run {
-  @Suppress("UNCHECKED_CAST")
-  val lock = groovy.json.JsonSlurper().parse(mpvLockFile) as Map<String, Any?>
-  @Suppress("UNCHECKED_CAST")
-  ((lock["artifacts"] as? Map<String, Any?>)?.get("android") as? Map<String, Any?>)
-    ?: throw GradleException("$mpvLockFile has no android group; run scripts/set_native_revision.sh")
-}
-
-@Suppress("UNCHECKED_CAST")
-val mpvAar = mpvAndroid["aar"] as? Map<String, String>
-  ?: throw GradleException("$mpvLockFile artifacts.android has no aar; run scripts/set_native_revision.sh")
+val mpvAssetBase = "https://github.com/edde746/mpv-build/releases/download/binaries-f78e66727714"
+val mpvAarKey = "d633bbc71269"
+val mpvAarChecksum = "4bf8a9720bfdec00cb854fc73095ee3d322afc3caaa66d6322ad1dd4abc69df7"
 val mpvVerificationFile = rootProject.file("gradle/verification-metadata.xml")
-if (!mpvVerificationFile.readText().contains("<sha256 value=\"${mpvAar.getValue("checksum")}\"")) {
+if (!mpvVerificationFile.readText().contains("<sha256 value=\"$mpvAarChecksum\"")) {
   throw GradleException(
-    "$mpvVerificationFile doesn't check mpv-android against $mpvLockFile's sha256; run scripts/set_native_revision.sh"
+    "$mpvVerificationFile doesn't check mpv-android against sha256 $mpvAarChecksum"
   )
 }
 repositories {
@@ -49,7 +40,7 @@ repositories {
     forRepository {
       ivy {
         name = "mpv-build"
-        url = uri(mpvAndroid.getValue("assetBase") as String)
+        url = uri(mpvAssetBase)
         patternLayout { artifact("[artifact]-[revision].[ext]") }
         metadataSources { artifact() }
       }
@@ -57,7 +48,7 @@ repositories {
     filter { includeModule("edde746", "mpv-android") }
   }
 }
-val mpvAarDependency = "edde746:mpv-android:${mpvAar.getValue("key")}@aar"
+val mpvAarDependency = "edde746:mpv-android:$mpvAarKey@aar"
 
 // The AAR's native libraries this build reads itself: the FFmpeg libraries the
 // Media3 adapter links (CMake then packages those same bytes), and the libc++

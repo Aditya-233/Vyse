@@ -4,6 +4,7 @@ on:
   push:
     branches:
       - main
+      - minimal
   workflow_dispatch:
 
 permissions:
@@ -19,8 +20,6 @@ jobs:
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
-        with:
-          submodules: recursive
 
       - name: Install Linux build dependencies
         run: |
@@ -41,27 +40,27 @@ jobs:
           channel: stable
           cache: true
 
-      - name: Fetch libmpv (mpv-build)
-        run: python3 scripts/fetch_linux_libmpv.py --dest libmpv-prefix
-
-      - name: Prepare server_config.dart and tracker_secrets.dart
-        env:
-          SERVER_CONFIG: ${{ secrets.SERVER_CONFIG }}
-          TRACKER_SECRETS: ${{ secrets.TRACKER_SECRETS }}
+      - name: Fetch libmpv (mpv-build, pinned)
         run: |
-          if [ -n "$SERVER_CONFIG" ]; then
-            printf '%s' "$SERVER_CONFIG" | base64 -d > lib/data/server_config.dart
-          else
-            cp lib/data/server_config.example.dart lib/data/server_config.dart
-          fi
-          if [ -n "$TRACKER_SECRETS" ]; then
-            printf '%s' "$TRACKER_SECRETS" | base64 -d > lib/data/tracker_secrets.dart
-          elif [ -f lib/data/tracker_secrets.example.dart ]; then
-            cp lib/data/tracker_secrets.example.dart lib/data/tracker_secrets.dart
-          fi
+          URL="https://github.com/edde746/mpv-build/releases/download/binaries-42bac6793cc8/libmpv-linux-4ac45772c2fc-x86_64.tar.zst"
+          SHA="d62483d76d3b0f988c2117bb1843c10f9d008954824f14775a549afe41fbda89"
+          TMP=$(mktemp --suffix=.tar.zst)
+          curl -fsSL "$URL" -o "$TMP"
+          echo "$SHA  $TMP" | sha256sum -c -
+          mkdir -p libmpv-prefix
+          tar --zstd -xf "$TMP" -C libmpv-prefix
+          rm -f "$TMP"
 
       - name: Fetch Dart dependencies
         run: flutter pub get
+
+      - name: Analyze Dart code (error report)
+        run: |
+          flutter analyze --no-fatal-warnings --no-fatal-infos > analyze.log 2>&1 || true
+          echo "=== TOTAL ANALYZE ERROR LINES ==="
+          grep -c 'error - ' analyze.log || true
+          echo "=== ERRORS ==="
+          grep 'error - ' analyze.log | head -n 400 || true
 
       - name: Build Linux release from source
         env:
@@ -93,7 +92,107 @@ jobs:
               rm -f "$B/lib/$lib"
               removed=$((removed + 1))
             fi
-          done < arch-host-libs.txt
+          done <<'HOST_LIBS_EOF'
+          libXau.so.6
+          libXcomposite.so.1
+          libXcursor.so.1
+          libXdamage.so.1
+          libXdmcp.so.6
+          libXfixes.so.3
+          libXi.so.6
+          libXinerama.so.1
+          libXrandr.so.2
+          libXrender.so.1
+          libasyncns.so.0
+          libatk-1.0.so.0
+          libatk-bridge-2.0.so.0
+          libatspi.so.0
+          libavahi-client.so.3
+          libavahi-common.so.3
+          libblkid.so.1
+          libbrotlicommon.so.1
+          libbrotlidec.so.1
+          libbz2.so.1.0
+          libcairo-gobject.so.2
+          libcairo.so.2
+          libcap.so.2
+          libcolord.so.2
+          libcom_err.so.2
+          libcrypto.so.3
+          libcups.so.2
+          libdatrie.so.1
+          libdbus-1.so.3
+          libdeflate.so.0
+          libduktape.so.207
+          libdw.so.1
+          libelf.so.1
+          libexpat.so.1
+          libffi.so.8
+          libfontconfig.so.1
+          libfreetype.so.6
+          libfribidi.so.0
+          libgcc_s.so.1
+          libgcrypt.so.20
+          libgdk-3.so.0
+          libgdk_pixbuf-2.0.so.0
+          libgio-2.0.so.0
+          libglib-2.0.so.0
+          libgmodule-2.0.so.0
+          libgmp.so.10
+          libgnutls.so.30
+          libgobject-2.0.so.0
+          libgpg-error.so.0
+          libgraphite2.so.3
+          libgssapi_krb5.so.2
+          libgtk-3.so.0
+          libharfbuzz.so.0
+          libidn2.so.0
+          libjpeg.so.8
+          libk5crypto.so.3
+          libkeyutils.so.1
+          libkrb5.so.3
+          libkrb5support.so.0
+          liblber.so.2
+          liblcms2.so.2
+          libldap.so.2
+          liblz4.so.1
+          liblzma.so.5
+          libmount.so.1
+          libmp3lame.so.0
+          libmpg123.so.0
+          libnghttp2.so.14
+          libogg.so.0
+          libopus.so.0
+          libp11-kit.so.0
+          libpango-1.0.so.0
+          libpangocairo-1.0.so.0
+          libpangoft2-1.0.so.0
+          libpcre2-8.so.0
+          libpipewire-0.3.so.0
+          libpixman-1.so.0
+          libpng16.so.16
+          libproxy.so.1
+          libpsl.so.5
+          libpulse-simple.so.0
+          libpulse.so.0
+          libsecret-1.so.0
+          libsharpyuv.so.0
+          libsndfile.so.1
+          libstdc++.so.6
+          libsystemd.so.0
+          libtasn1.so.6
+          libthai.so.0
+          libtiff.so.6
+          libudev.so.1
+          libunistring.so.5
+          libunwind.so.8
+          libvorbis.so.0
+          libvorbisenc.so.2
+          libwebp.so.7
+          libxkbcommon.so.0
+          libz.so.1
+          libzstd.so.1
+          HOST_LIBS_EOF
           echo "Trimmed $removed libraries provided by host Arch packages."
 
           # Drop duplicate GTK/GIO/gdk-pixbuf/glib modules (provided by host Arch)
@@ -124,11 +223,68 @@ jobs:
           BUILD_DIR="${GITHUB_WORKSPACE}/build_dir"
           mkdir -p "${ARCH_REPO}" "${BUILD_DIR}"
 
-          cp -a PKGBUILD vysetv-linux-x64.tar.gz linux/packaging/com.vyse.vyse_tv.desktop linux/packaging/vysetv.png "${BUILD_DIR}/"
+          cat <<'PKGBUILD_EOF' > "${BUILD_DIR}/PKGBUILD"
+          pkgname=vyse
+          pkgver=1.1.4
+          pkgrel=1
+          pkgdesc="VyseTV 1.1.4 built from source — movies, shows, anime, live TV, music, manga and audiobooks"
+          arch=('x86_64')
+          url="https://github.com/Aditya-233/Vyse"
+          license=('GPL-3.0-only')
+          depends=(
+            'at-spi2-core' 'avahi' 'brotli' 'bzip2' 'cairo' 'dbus' 'duktape'
+            'e2fsprogs' 'expat' 'fontconfig' 'freetype2' 'fribidi' 'gdk-pixbuf2'
+            'glib2' 'glibc' 'gmp' 'gnutls' 'graphite' 'gtk3' 'harfbuzz'
+            'hicolor-icon-theme' 'keyutils' 'krb5' 'lame' 'lcms2' 'libasyncns'
+            'libcap' 'libcolord' 'libcups' 'libdatrie' 'libdeflate' 'libelf'
+            'libffi' 'libgcc' 'libgcrypt' 'libgpg-error' 'libidn2' 'libjpeg-turbo'
+            'libldap' 'libnghttp2' 'libogg' 'libp11-kit' 'libpipewire' 'libpng'
+            'libproxy' 'libpsl' 'libpulse' 'libsecret' 'libsndfile' 'libstdc++'
+            'libtasn1' 'libthai' 'libtiff' 'libunistring' 'libunwind' 'libvorbis'
+            'libwebp' 'libxau' 'libxcomposite' 'libxcursor' 'libxdamage' 'libxdmcp'
+            'libxfixes' 'libxi' 'libxinerama' 'libxkbcommon' 'libxrandr' 'libxrender'
+            'lz4' 'mpg123' 'openssl-3' 'opus' 'pango' 'pcre2' 'pixman'
+            'systemd-libs' 'util-linux-libs' 'xz' 'zlib' 'zstd'
+          )
+          provides=('vysetv')
+          conflicts=('vysetv' 'vysetv-bin')
+          options=('!strip')
+          source=(
+            "vysetv-linux-x64.tar.gz"
+            "com.vyse.vyse_tv.desktop"
+            "vysetv.png"
+          )
+          sha256sums=('SKIP' 'SKIP' 'SKIP')
+          noextract=("vysetv-linux-x64.tar.gz")
+          
+          package() {
+            install -dm755 "${pkgdir}/opt/vysetv"
+            tar -xzf "${srcdir}/vysetv-linux-x64.tar.gz" -C "${pkgdir}/opt/vysetv"
+          
+            chmod 755 "${pkgdir}/opt/vysetv/vyse_tv" "${pkgdir}/opt/vysetv/vysetv.sh"
+            if [[ -f "${pkgdir}/opt/vysetv/lib/torrserver" ]]; then
+              chmod 755 "${pkgdir}/opt/vysetv/lib/torrserver"
+            fi
+          
+            install -dm755 "${pkgdir}/usr/bin"
+            ln -s /opt/vysetv/vysetv.sh "${pkgdir}/usr/bin/vysetv"
+          
+            sed 's|^Exec=.*|Exec=vysetv|' "${srcdir}/com.vyse.vyse_tv.desktop" > "${srcdir}/com.vyse.vyse_tv.desktop.patched"
+            install -Dm644 "${srcdir}/com.vyse.vyse_tv.desktop.patched" "${pkgdir}/usr/share/applications/com.vyse.vyse_tv.desktop"
+            install -Dm644 "${srcdir}/vysetv.png" "${pkgdir}/usr/share/icons/hicolor/256x256/apps/vysetv.png"
+          }
+          PKGBUILD_EOF
+          sed -i 's/^          //' "${BUILD_DIR}/PKGBUILD"
+          cp -a vysetv-linux-x64.tar.gz linux/packaging/com.vyse.vyse_tv.desktop linux/packaging/vysetv.png "${BUILD_DIR}/"
+
+          TAG="repo"
+          if [ "${{ github.ref_name }}" != "main" ]; then
+            TAG="repo-${{ github.ref_name }}"
+          fi
 
           cd "${ARCH_REPO}"
-          if gh release view repo -R "${{ github.repository }}" >/dev/null 2>&1; then
-            gh release download repo -R "${{ github.repository }}" -p "custom-vyse.db.tar.gz" -p "custom-vyse.files.tar.gz" 2>/dev/null || true
+          if gh release view "$TAG" -R "${{ github.repository }}" >/dev/null 2>&1; then
+            gh release download "$TAG" -R "${{ github.repository }}" -p "custom-vyse.db.tar.gz" -p "custom-vyse.files.tar.gz" 2>/dev/null || true
           fi
 
           docker run --rm \
@@ -160,12 +316,17 @@ jobs:
               cp -f custom-vyse.files.tar.gz custom-vyse.files
             '
 
+          TAG="repo"
+          if [ "${{ github.ref_name }}" != "main" ]; then
+            TAG="repo-${{ github.ref_name }}"
+          fi
+
           cd "${ARCH_REPO}"
           ls -la
-          if gh release view repo -R "${{ github.repository }}" >/dev/null 2>&1; then
-            gh release upload repo * -R "${{ github.repository }}" --clobber
+          if gh release view "$TAG" -R "${{ github.repository }}" >/dev/null 2>&1; then
+            gh release upload "$TAG" * -R "${{ github.repository }}" --clobber
           else
-            gh release create repo * -R "${{ github.repository }}" \
-              --title "Vyse Arch Linux Repository" \
-              --notes "Automated Pacman repository for Vyse (VyseTV 1.1.4 built from source). Add [custom-vyse] to /etc/pacman.conf to install via pacman."
+            gh release create "$TAG" * -R "${{ github.repository }}" \
+              --title "Vyse Arch Linux Repository (${TAG})" \
+              --notes "Automated Pacman repository for Vyse (VyseTV 1.1.4 minimal built from source). Add [custom-vyse] to /etc/pacman.conf to install via pacman."
           fi

@@ -35,7 +35,6 @@ dependencies:
   # Use with the CupertinoIcons class for iOS style icons.
   cupertino_icons: ^1.0.8
   # The player (lib/mpv) needs these
-  audioplayers: ^6.5.1 # party alert tones (keeps them off the mpv cores)
   collection: ^1.18.0
   freezed_annotation: ^3.1.0
   path: ^1.9.0
@@ -66,52 +65,22 @@ dependencies:
   url_launcher: ^6.3.3
   html: ^0.15.5
   shared_preferences: ^2.3.3
-  # (registered by hand on an Apple TV, where Flutter's tool writes no plugin registrant: lib/core/platform/apple_tv.dart)
-  shared_preferences_foundation: ^2.5.7
-  # Samsung TVs (Tizen): the TV's own player, Samsung's plugin (lib/mpv/player/platform/player_tizen.dart).
-  # Its only native side is Tizen's; on every other platform it is Dart that is never used.
-  video_player_avplay: 0.8.23
   crypto: ^3.0.5
   pointycastle: 4.0.0
-  # Telegram: a pure-Dart MTProto client (no native library, every platform). Pinned: its
-  # repository is gone, pub keeps this version. docs/telegram/RESEARCH.md, lib/data/telegram/.
-  mtflute: 0.5.0
-  # Edit on your phone: the QR code a TV shows
-  qr_flutter: ^4.1.0
   screen_brightness: ^2.1.11
-  pocketbase: ^0.25.3
-  livekit_client: 2.13.2
-  flutter_webrtc: 1.6.3
+  qr_flutter: ^4.1.0
+  flutter_js: ^0.8.7
   flutter_displaymode: ^0.7.0
   flutter_foreground_task: ^11.0.3
   flutter_local_notifications: ^22.3.3
-  # our own torrent engine (TorrServer), kept in the repo rather than fetched from pub
-  torrserver_flutter:
-    path: packages/torrserver_flutter
-  # our own Usenet engine, shipped with the app on every platform (packages/vyse_usenet)
-  vyse_usenet:
-    path: packages/vyse_usenet
-  # whisper.cpp for automatic subtitle sync on macOS and iPhone (packages/vyse_whisper; the
-  # Apple TV app links the same library by hand, the other platforms build it into vysetv_llama)
-  vyse_whisper:
-    path: packages/vyse_whisper
   path_provider: ^2.1.6
   flutter_secure_storage: ^10.3.4
-  # (named for lib/core/platform/webos_secrets.dart, which stands in front of the plugin's store on an LG TV)
-  flutter_secure_storage_platform_interface: ^2.1.1
-  flutter_js: ^0.8.7
   ffi: ^2.2.0
   # Material You's colours on Android 12+, the accent on Windows and macOS (Settings > Appearance >
   # Vyse); never asked on a TV
   dynamic_color: ^1.8.1
   # Inter, VyseTV's own look's font (Settings > Appearance > Style: VyseTV, on phones and computers)
   google_fonts: ^9.0.0
-  mobile_scanner: ^7.5.0
-
-dependency_overrides:
-  # Only phones use brightness. This keeps the real Windows part, which talks to the monitor, out.
-  screen_brightness_windows:
-    path: packages/screen_brightness_windows
 
 dev_dependencies:
   flutter_test:
@@ -126,7 +95,7 @@ dev_dependencies:
   flutter_launcher_icons: ^0.14.4
 
 flutter_launcher_icons:
-  image_path: "branding/vysetv_icon.png"
+  image_path: "assets/brand/vysetv_icon.png"
   android: true
   ios: true
   remove_alpha_ios: true
@@ -155,16 +124,10 @@ flutter:
   assets:
     - assets/brand/
     - assets/logos/
-    - assets/avatars/
-    - assets/sounds/
-    - assets/plugins/
     # upscaling shaders for the player (MIT: Anime4K by bloc97, ArtCNN, NVIDIA Image Scaling)
     - assets/shaders/anime4k/
     - assets/shaders/artcnn/
     - assets/shaders/nvscaler/
-    # Silero's voice detector (MIT, Silero Team; whisper.cpp's ggml file): automatic subtitle
-    # sync hears where people speak with it (lib/data/subtitles/silero_vad.dart)
-    - assets/models/silero/
     # Go Noto (OFL, from upstream): the default subtitle font; covers almost every script, and the
     # only fonts libass can reach on Android. The Hangul file fills in Korean syllables.
     - assets/fonts/
