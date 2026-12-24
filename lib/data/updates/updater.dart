@@ -32,8 +32,9 @@ class Updater extends ChangeNotifier {
   bool get hasUpdate => false;
   bool get isBusy => false;
   bool get busy => false;
-  bool shouldOffer() => false;
+  bool shouldOffer([dynamic a]) => false;
 
+  Future<void> initialize() async {}
   Future<void> check({bool manual = false, bool force = false}) async {}
   Future<void> download() async {}
   Future<void> install() async {}

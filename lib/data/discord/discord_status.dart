@@ -1,9 +1,11 @@
+import 'package:flutter/foundation.dart';
+
 class DiscordStatus {
+  static final section = ValueNotifier<String>('');
+  static final inSettings = ValueNotifier<bool>(false);
+  static final video = ValueNotifier<dynamic>(null);
   static Future<void> start() async {}
   static void update([dynamic a]) {}
   static void clear() {}
-  static void section(String s) {}
-  static void inSettings(bool v) {}
-  static void video([dynamic a, dynamic b, dynamic c, dynamic d]) {}
   static void clearVideo() {}
 }

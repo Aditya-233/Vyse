@@ -10,3 +10,13 @@ class PartyMutes {
   static final muted = ValueNotifier<Set<String>>(const {});
   static bool isMuted(String id) => false;
 }
+
+class Lounge {
+  const Lounge({this.id = '', this.name = ''});
+  final String id, name;
+}
+
+class RoomMember {
+  const RoomMember({this.id = '', this.name = ''});
+  final String id, name;
+}

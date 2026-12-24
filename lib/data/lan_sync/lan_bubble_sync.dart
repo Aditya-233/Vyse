@@ -8,6 +8,8 @@ class LanBubbleSync {
   final pendingPairOffer = ValueNotifier<dynamic>(null);
   bool get enabled => false;
   void dismissOffer() {}
-  bool handleDeepLinkUri(Uri uri) => false;
+  bool handleDeepLinkUri(dynamic uri) => false;
   dynamic noSuchMethod(Invocation i) => null;
 }
+
+Future<void> showBubbleOfferDialogIfPending(dynamic context) async {}

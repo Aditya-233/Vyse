@@ -5,21 +5,59 @@ class AddonHome {
   static bool get hasRows => false;
   static List<dynamic> get rows => const [];
   static List<dynamic> get catalogs => const [];
+  static bool isAllowedOnHome(dynamic a) => false;
+  static Future<dynamic> hero([dynamic a]) async => null;
+  static dynamic split([dynamic a]) => null;
+  static dynamic get genreSource => null;
   static Future<void> load([dynamic a]) async {}
   dynamic noSuchMethod(Invocation i) => null;
 }
 
 class ShelfLook {
-  const ShelfLook({this.title = '', this.shape, this.items = const []});
+  const ShelfLook({
+    this.title = '',
+    this.shape,
+    this.items = const [],
+    this.landscapeWidth,
+    this.logos = false,
+    this.names = false,
+    this.standIns = false,
+  });
   final String title;
-  final dynamic shape;
+  final dynamic shape, landscapeWidth;
+  final bool logos, names, standIns;
   final List<dynamic> items;
   dynamic noSuchMethod(Invocation i) => null;
 }
 
 class AddonSection extends StatelessWidget {
-  const AddonSection({super.key, this.shelf, this.onTap, this.catalog, this.shape});
-  final dynamic shelf, onTap, catalog, shape;
+  const AddonSection({
+    super.key,
+    this.shelf,
+    this.onTap,
+    this.catalog,
+    this.shape,
+    this.addon,
+    this.posterWidth,
+    this.looks,
+    this.collections,
+  });
+  final dynamic shelf, onTap, catalog, shape, addon, posterWidth, looks, collections;
+  static List<Widget> pieces({
+    dynamic addon,
+    dynamic posterWidth,
+    dynamic looks,
+    dynamic collections,
+    dynamic catalog,
+    dynamic onTap,
+    dynamic shape,
+  }) => const [];
+  @override Widget build(BuildContext context) => const SizedBox.shrink();
+}
+
+class AddonGenreGrid extends StatelessWidget {
+  const AddonGenreGrid({super.key, this.onTap, this.source, this.addon});
+  final dynamic onTap, source, addon;
   @override Widget build(BuildContext context) => const SizedBox.shrink();
 }
 

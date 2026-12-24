@@ -8,7 +8,7 @@ class Dpad {
   static bool handleBack(BuildContext context) => false;
   static Map<ShortcutActivator, VoidCallback> backBindings(VoidCallback onBack) => const {};
   static List<FocusNode> stopsUnder(dynamic a) => const [];
-  static bool enter(dynamic a, [dynamic b]) => false;
+  static bool enter(dynamic a, [dynamic b, dynamic prefer]) => false;
   static bool stepOut(dynamic a, [dynamic b]) => false;
 }
 
@@ -31,6 +31,23 @@ class DpadBackScope extends StatelessWidget {
   final Widget child;
   final VoidCallback? onBack;
   final bool enabled;
+  static bool handle([dynamic a]) => false;
   @override
   Widget build(BuildContext context) => child;
+}
+
+class DpadInsets extends StatelessWidget {
+  const DpadInsets({super.key, required this.child, this.padding});
+  final Widget child;
+  final EdgeInsetsGeometry? padding;
+  @override
+  Widget build(BuildContext context) => child;
+}
+
+class BackKeyCoordinator {
+  static bool handle([dynamic a]) => false;
+}
+
+void afterBuild(VoidCallback fn) {
+  WidgetsBinding.instance.addPostFrameCallback((_) => fn());
 }

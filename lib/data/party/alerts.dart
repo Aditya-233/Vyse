@@ -8,7 +8,7 @@ class ReplyNotice {
 }
 
 class PartyAlerts {
-  static final onOpen = StreamController<dynamic>.broadcast();
-  static final roomChatsOpen = ValueNotifier<Set<String>>(const {});
+  static void Function(dynamic)? onOpen;
+  static int roomChatsOpen = 0;
   static Future<void> start() async {}
 }
