@@ -5,7 +5,7 @@ class MiniChat {
   static final now = ValueNotifier<dynamic>(null);
   static void close() => now.value = null;
   static void open(dynamic p) => now.value = p;
-  static void toggle(dynamic p) => now.value = now.value == null ? p : null;
+  static void toggle([dynamic p]) => now.value = now.value == null ? p : null;
 }
 
 class MiniChatPanel extends StatelessWidget {

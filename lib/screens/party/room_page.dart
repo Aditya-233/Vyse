@@ -1,4 +1,10 @@
-import 'package:flutter/foundation.dart';
+import 'package:flutter/widgets.dart';
+
+class RoomMiniPlayer extends StatelessWidget {
+  const RoomMiniPlayer({super.key});
+  @override
+  Widget build(BuildContext context) => const SizedBox.shrink();
+}
 
 class DmMessage {
   const DmMessage({this.id = '', this.text = ''});
@@ -29,4 +35,4 @@ class WhisperEngine {
 }
 
 List<Span> spokenLines(dynamic a, [dynamic b]) => const [];
-Future<void> openRoom(dynamic context, dynamic room, {bool theater = false}) async {}
+Future<void> openRoom(dynamic context, {dynamic room, bool theater = false}) async {}

@@ -1,6 +1,7 @@
 class WhisperRuntime {
   static bool get available => false;
   static Future<bool> check() async => false;
+  static dynamic open() => null;
   static String get status => 'disabled';
 }
 

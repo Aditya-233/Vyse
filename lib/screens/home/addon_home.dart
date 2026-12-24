@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import '../../data/catalog/tmdb.dart';
+export '../../dpad/dpad_root.dart' show afterBuild;
 
 class AddonHome {
   static bool get enabled => false;

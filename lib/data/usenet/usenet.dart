@@ -1,11 +1,11 @@
 import 'package:flutter/foundation.dart';
 
-enum UsenetBadgeKind { none, available, unavailable, checking, pending, unknown, failed, ok, cached, expired }
+enum UsenetBadgeKind { none, available, unavailable, checking, pending, unknown, failed, ok, cached, expired, played, pack, other }
 
 class UsenetBadge {
-  const UsenetBadge({this.kind = UsenetBadgeKind.none, this.label = ''});
+  const UsenetBadge({this.kind = UsenetBadgeKind.none, this.label = '', this.text = ''});
   final UsenetBadgeKind kind;
-  final String label;
+  final String label, text;
 }
 
 class Usenet {
@@ -41,7 +41,7 @@ class UsenetReleases {
 class UsenetSearch {
   static final UsenetSearch instance = UsenetSearch();
   static Future<List<dynamic>> search(dynamic a, [dynamic b]) async => const [];
-  static List<dynamic> arrange(dynamic a, [dynamic b]) => const [];
+  List<T> arrange<T>(List<T> items, [dynamic b]) => items;
   static List<UsenetBadge> badgesOf(dynamic a) => const [];
 }
 

@@ -1,3 +1,5 @@
+import '../downloads/downloads.dart' show DownloadItem;
+
 class MangaSeriesSummary {
   const MangaSeriesSummary({this.id = '', this.title = '', this.coverNormal, this.type = ''});
   final String id, title, type;
@@ -6,7 +8,7 @@ class MangaSeriesSummary {
 }
 
 MangaSeriesSummary seriesOf(dynamic items) => const MangaSeriesSummary();
-Map<String, List<dynamic>> savedSeries([dynamic a]) => const {};
+Map<String, List<DownloadItem>> savedSeries([dynamic a]) => const {};
 dynamic chapterOf(dynamic a, [dynamic b]) => null;
 void openReader(dynamic context, {dynamic manga, dynamic chapters, dynamic index}) {}
 String siteUA = '';

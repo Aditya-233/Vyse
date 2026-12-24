@@ -10,7 +10,7 @@ class Voice {
   static final noMic = ValueNotifier<bool>(false);
   static final deafened = ValueNotifier<bool>(false);
   static final pushToTalk = ValueNotifier<bool>(false);
-  static final inCall = ValueNotifier<bool>(false);
+  static final inCall = ValueNotifier<Map<String, dynamic>>(const {});
   static Future<void> start() async {}
   static void toggleMic() {}
   static void toggleDeafen() {}

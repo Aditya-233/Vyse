@@ -83,9 +83,9 @@ class DpadRailState extends State<DpadRail> {
 }
 
 class DpadStart extends StatelessWidget {
-  const DpadStart({super.key, required this.child, this.enabled = true, this.node});
+  const DpadStart({super.key, required this.child, this.enabled = true, this.start = false, this.node});
   final Widget child;
-  final bool enabled;
+  final bool enabled, start;
   final FocusNode? node;
   @override
   Widget build(BuildContext context) => child;

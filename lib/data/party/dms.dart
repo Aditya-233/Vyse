@@ -10,7 +10,7 @@ class DmMessage {
 class Dms {
   static final threads = ValueNotifier<List<dynamic>>(const []);
   static final badge = ValueNotifier<int>(0);
-  static final events = StreamController<dynamic>.broadcast().stream;
+  static final events = StreamController<(String, DmMessage)>.broadcast().stream;
   static Future<void> start() async {}
   static Future<void> openWith(dynamic a) async {}
 }

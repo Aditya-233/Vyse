@@ -20,7 +20,7 @@ class FocusableWrapper extends StatelessWidget {
     this.focusInset = EdgeInsets.zero,
     this.useFocusGlow = false,
     this.focusColor,
-    this.focusBorderWidth = 2.0,
+    this.focusBorderWidth,
     this.scale = 1.0,
     this.enableFocusScale = false,
     this.showFocusHighlight = false,
@@ -36,6 +36,7 @@ class FocusableWrapper extends StatelessWidget {
   final dynamic borderRadius;
   final EdgeInsetsGeometry focusInset;
   final Color? focusColor;
-  final double focusScale, focusBorderWidth, scale;
+  final double focusScale, scale;
+  final double? focusBorderWidth;
   @override Widget build(BuildContext context) => child;
 }

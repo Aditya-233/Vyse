@@ -13,7 +13,7 @@ class Dpad {
   static bool enter(dynamic a, {dynamic b, dynamic prefer}) => false;
   static bool stepOut(dynamic a, [dynamic b]) => false;
   static bool giveFocus(dynamic a, [dynamic b, dynamic where]) => false;
-  static FocusNode? firstStop(dynamic a) => null;
+  static FocusNode? firstStop(dynamic a, {bool Function(FocusNode)? where}) => null;
 }
 
 class DpadRoot extends StatelessWidget {
@@ -53,6 +53,7 @@ class BackKeyCoordinator {
   static bool consumeIfHandled([dynamic a]) => false;
 }
 
-void afterBuild(VoidCallback fn) {
+bool afterBuild(VoidCallback fn) {
   WidgetsBinding.instance.addPostFrameCallback((_) => fn());
+  return true;
 }

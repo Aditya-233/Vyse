@@ -20,7 +20,7 @@ class DpadRevealBlock extends StatelessWidget {
 class DpadReveal extends StatelessWidget {
   const DpadReveal({super.key, required this.child});
   final Widget child;
-  static const Object startsPageElse = Object();
+  static final Expando<bool> startsPageElse = Expando<bool>();
   @override
   Widget build(BuildContext context) => child;
 }

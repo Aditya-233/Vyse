@@ -2,11 +2,12 @@ class DpadSeekKeys {
   DpadSeekKeys({
     this.position,
     this.duration,
-    this.stepSeconds = 10,
+    this.stepSeconds,
     this.onChanged,
+    this.onSeek,
   });
-  final dynamic position, duration, onChanged;
-  final int stepSeconds;
+  final dynamic position, duration, onChanged, onSeek;
+  final int Function()? stepSeconds;
   Duration? target;
   void reset() => target = null;
   void dispose() {}

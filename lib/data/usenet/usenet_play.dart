@@ -4,7 +4,7 @@ class UsenetPlay {
   static Future<String?> open(dynamic a, {dynamic b, dynamic c}) async => null;
   static Future<void> release([dynamic a]) async {}
   static void cancelPrefetch([dynamic a]) {}
-  static void prefetch([dynamic a, dynamic b]) {}
+  static void prefetch(dynamic a, {int? season, int? episode}) {}
   static void played([dynamic a]) {}
   static const permanentKinds = <dynamic>{};
   static bool unplayable(dynamic a) => false;

@@ -13,6 +13,7 @@ class AddonMeta {
   const AddonMeta({this.id = '', this.type = 'movie', this.name = '', this.videos = const []});
   final String id, type, name;
   final List<AddonVideo> videos;
+  List<AddonVideo> season(int n) => const [];
   dynamic noSuchMethod(Invocation i) => null;
 }
 
@@ -39,18 +40,18 @@ class CatalogRef {
 abstract final class MetaAddons {
   static List<CatalogRef> get catalogs => const [];
   static List<CatalogRef> get allCatalogs => const [];
-  static List<CatalogRef> searchable() => const [];
+  static bool get searchable => false;
   static Future<List<Media>> page(Addon a, AddonCatalog c, {String? genre, String? search, int skip = 0}) async => const [];
-  static Future<List<Media>> search(String q, {dynamic a}) async => const [];
-  static Future<Media?> meta(dynamic a, [dynamic b, dynamic c]) async => null;
-  static Future<Media?> details(dynamic a, [dynamic b, dynamic c]) async => null;
+  static Future<List<(String, Media)>> search(String q, {dynamic a}) async => const [];
+  static Future<AddonMeta?> meta(dynamic a, [dynamic b, dynamic c]) async => null;
+  static Future<MediaDetails> details(dynamic a, [dynamic b, dynamic c]) async => throw StateError('No meta addon');
   static Future<String?> logo(dynamic a, [dynamic b]) async => null;
   static String typeLabel(String type) => type;
   static bool isPlaceholderArt(String? url) => url == null || url.isEmpty;
   static String shapeOf(dynamic ref) => 'poster';
   static Future<dynamic> tmdbEpisode(dynamic a, [dynamic b, dynamic c]) async => null;
   static Future<Media?> twin(Media m) async => null;
-  static String bare(String id) => id;
+  static Media bare(String type, String id) => Media(id: 0, title: id, mediaType: type == 'movie' ? MediaType.movie : MediaType.tv);
   static dynamic partToPlay(dynamic a, [dynamic b]) => null;
   static bool isAnimeOrigin(dynamic a) => false;
 }

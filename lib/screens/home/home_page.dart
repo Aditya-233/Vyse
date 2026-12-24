@@ -270,7 +270,7 @@ class _HomePageState extends State<HomePage> {
         hero?.next();
       } else if (key == LogicalKeyboardKey.arrowLeft) {
         hero?.prev();
-      } else if (key == LogicalKeyboardKey.arrowDown || key == LogicalKeyboardKey.pageDown || key.isBackKey) {
+      } else if (key == LogicalKeyboardKey.arrowDown || key == LogicalKeyboardKey.pageDown || key == LogicalKeyboardKey.escape || key == LogicalKeyboardKey.goBack) {
         if (e is KeyDownEvent) _setImmersive(false);
       } else if (key != LogicalKeyboardKey.arrowUp) {
         return KeyEventResult.ignored;

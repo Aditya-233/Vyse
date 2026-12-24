@@ -1,1 +1,2 @@
-// Minimal stub for pruned minimal branch.
+import 'package:flutter/material.dart';
+Future<void> openMusicPlayer(BuildContext context, [dynamic a]) async {}

@@ -1,1 +1,1 @@
-// Minimal stub for pruned minimal branch.
+const String siteUA = 'Mozilla/5.0';

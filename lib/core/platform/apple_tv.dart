@@ -1,11 +1,13 @@
+import 'package:flutter_cache_manager/flutter_cache_manager.dart';
+
 bool isAppleTV() => false;
 bool isAppleTv() => false;
 class AppleTv {
   static bool get isTv => false;
   static void install() {}
   static void setMenuToSystem([bool v = true]) {}
-  static List<dynamic> get externalPlayers => const [];
-  static Future<void> openExternal(dynamic a, [dynamic b]) async {}
-  static void keepAwake(bool v) {}
-  static Map<String, dynamic> get cacheConfig => const {};
+  static Future<List<String>> externalPlayers() async => const [];
+  static Future<bool> openExternal(dynamic a, [dynamic b]) async => false;
+  static Future<void> keepAwake(bool v) async {}
+  static Config cacheConfig(String key, {FileService? fileService}) => Config(key, fileService: fileService);
 }

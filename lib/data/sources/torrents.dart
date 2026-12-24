@@ -11,7 +11,7 @@ class Torrents {
   static void forgetPrepared([dynamic a]) {}
   static Future<dynamic> fileOf(dynamic a) async => null;
   static Future<List<dynamic>> subtitleFiles(dynamic a) async => const [];
-  static String? magnet(dynamic a, [dynamic b, dynamic trackers, dynamic title]) => null;
-  static bool downloadDone([dynamic a]) => false;
-  static Future<bool> holdForDownload([dynamic a]) async => false;
+  static String magnet(dynamic a, {dynamic trackers, dynamic title}) => '';
+  static Future<void> downloadDone([dynamic a]) async {}
+  static Future<String> holdForDownload(dynamic a, [dynamic b, {dynamic trackers, dynamic title}]) async => '';
 }
