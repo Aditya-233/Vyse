@@ -17,6 +17,12 @@ class UsenetFallback {
   static bool get enabled => false;
   static final enabledNotifier = ValueNotifier<bool>(false);
   static bool allow([dynamic a]) => false;
+  static dynamic take([dynamic a]) => null;
+  int get attempts => 0;
+  String? get failureMessage => null;
+  bool get failed => false;
+  dynamic next([dynamic a]) => null;
+  dynamic hand([dynamic a]) => null;
 }
 
 class UsenetStartupTrace {
@@ -27,6 +33,7 @@ class UsenetStartupTrace {
 }
 
 class UsenetReleases {
+  static final changed = ValueNotifier<int>(0);
   static dynamic badgeOf(dynamic a) => UsenetBadgeKind.none;
   static dynamic noSuchMethodStatic() => null;
 }

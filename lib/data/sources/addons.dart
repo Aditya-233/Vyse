@@ -88,7 +88,7 @@ class AddonTarget {
   bool matchesStream(dynamic s) => true;
   static bool typeMatches(String mediaType, {bool anime = false, List<String> streamTypes = const []}) => true;
   bool typeOk(dynamic a) => true;
-  static AddonTarget? inlineFrom(dynamic a) => null;
+  static Addon? inlineFrom(dynamic a) => null;
   bool get inline => false;
   dynamic noSuchMethod(Invocation i) => null;
 }
@@ -136,21 +136,28 @@ class AddonStream {
     this.findHere = false,
     this.bucket = '',
     this.nzbUrl,
+    this.rank = 0,
+    this.hls = false,
+    this.hdr = '',
+    this.sizeLabel = '',
+    this.cached = false,
+    this.partyKey = '',
   });
   final Addon addon;
   final String? url, infoHash, externalUrl, filename, plugin, release, bingeGroup, downloadUrl, notice, nzbUrl;
   final int? fileIdx, size;
-  final int qualityRank, seeders, sizeBytes;
-  final String name, title, description, quality, sourceName, source, audio, channels, bucket;
+  final int qualityRank, seeders, sizeBytes, rank;
+  final String name, title, description, quality, sourceName, source, audio, channels, bucket, hdr, sizeLabel, partyKey;
   final Map<String, String> headers;
   final List<dynamic> subtitles, badges;
   final List<String> sources, trackers, languages;
-  final bool isDirect, isTorrent, isUsenet, playable, external, isCam, findHere;
+  final bool isDirect, isTorrent, isUsenet, playable, external, isCam, findHere, hls, cached;
   final dynamic torrent, usenet;
   final Map<String, dynamic> behaviorHints;
   bool get isPlayable => playable || (url != null && url!.isNotEmpty);
   String get text => title.isNotEmpty ? title : name;
   bool sameAs(AddonStream other) => url == other.url && infoHash == other.infoHash;
+  static AddonStream? parse(Addon addon, dynamic j) => null;
   dynamic noSuchMethod(Invocation i) => null;
 }
 
