@@ -11,11 +11,14 @@ class SyncSource {
     this.delete,
     this.snapshot,
     this.apply,
+    this.changes,
+    this.timeOf,
+    this.remoteWinsFirst = false,
     this.whole = false,
   });
   final String kind;
-  final dynamic read, write, revision, onChange, keys, get, set, delete, snapshot, apply;
-  final bool whole;
+  final dynamic read, write, revision, onChange, keys, get, set, delete, snapshot, apply, changes, timeOf;
+  final bool remoteWinsFirst, whole;
 }
 
 class AccountSync {

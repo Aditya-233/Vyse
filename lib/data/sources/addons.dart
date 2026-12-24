@@ -92,16 +92,25 @@ class AddonStream {
     this.isUsenet = false,
     this.sourceName = '',
     this.behaviorHints = const {},
+    this.torrent,
+    this.usenet,
+    this.playable = false,
+    this.filename,
+    this.sources = const [],
+    this.trackers = const [],
   });
   final Addon addon;
-  final String? url, infoHash, externalUrl;
+  final String? url, infoHash, externalUrl, filename;
   final int? fileIdx, size;
   final String name, title, description, quality, sourceName;
   final Map<String, String> headers;
   final List<dynamic> subtitles;
-  final bool isDirect, isTorrent, isUsenet;
+  final List<String> sources, trackers;
+  final bool isDirect, isTorrent, isUsenet, playable;
+  final dynamic torrent, usenet;
   final Map<String, dynamic> behaviorHints;
-  bool get isPlayable => url != null && url!.isNotEmpty;
+  bool get isPlayable => playable || (url != null && url!.isNotEmpty);
+  String get text => title.isNotEmpty ? title : name;
   dynamic noSuchMethod(Invocation i) => null;
 }
 

@@ -164,7 +164,6 @@ Future<void> _prepare() async {
     });
     AppLifecycleListener(onResume: _hideSystemBars); // registers itself for the app's lifetime
   }
-  await StartLog.step('the Live TV settings', IptvSettings.initialize);
   await StartLog.step('the settings', AppSettings.initialize);
   // 90/120 Hz screens on an Android phone: Settings > Appearance > Smooth motion
   _safely(SmoothMotion.start);
@@ -175,9 +174,7 @@ Future<void> _prepare() async {
   _safely(NetImage.installCache);
   // On a TV the interface is drawn the lean way (fewer frames, less paint), unless Settings says not
   _safely(Lean.decide);
-  await StartLog.step('the torrent engine', Torrents.initialize); // iPhone and iPad: is the engine in this build (instant elsewhere)
   _safely(Downloads.instance.initialize); // the saved list; nothing starts by itself
-  _safely(Addons.start);
   _safely(Badges.start);
   // Read together: each of these reads only its own saved data and the settings above, never
   // what another of them reads, and the first frame waits for all of them. One after another,
@@ -190,129 +187,11 @@ Future<void> _prepare() async {
     WatchProgress.initialize(),
     UpNext.initialize(), // Continue watching's next episodes, as last found
     MyList.initialize(),
-    MusicLibrary.initialize(),
-    NovelFavorites.reload(),
-    LocalEpubs.initialize(), // (EPUB books of your own, for Novels)
-    NovelSourcesPrefs.reload(),
-    NovelReaderSettings.reload(),
-    MergedNovelLinks.reload(),
-    MergedMangaLinks.reload(),
-    RadioLibrary.reload(),
-    AiTranslationSettings.reload(),
-    LocalModelManager.instance.refresh(),
-    Debrid.initialize(),
-    FebBox.initialize(), // (its token, from the keychain: the FebBox source is asked with one)
     TmdbKey.initialize(), // (your own TMDB key, from the keychain: TMDB is asked with it)
     // Usenet: your providers and indexers (keychain), what releases did; no engine unless kept warm
-    Usenet.initialize(),
-    Account.initialize(),
     ])
       step.then<void>((_) {}, onError: _startFailed),
   ]);
-  // Party and the rest that follow the account: most of it runs only once someone is signed in,
-  // so a part that fails as it starts stays off, and the app opens all the same.
-  _safely(PartyPresence.start);
-  _safely(Friends.start);
-  _safely(Dms.start);
-  _safely(Rooms.start);
-  _safely(Lounges.start);
-  _safely(Voice.start);
-  _safely(WatchParty.start);
-  _safely(PartyMusic.start);
-  // music and audiobooks in the media notification and on the lock screen (phones and tablets)
-  _safely(NowPlaying.start);
-  // this device, in the count of devices that use VyseTV (Settings > About turns it off)
-  _safely(UsageCount.start);
-  _safely(MusicDownloads.ensureWired);
-  _safely(PartyLive.start);
-  _safely(PartyAlerts.start);
-  final syncSources = <SyncSource>[
-    SyncSource(
-      kind: 'progress',
-      snapshot: WatchProgress.syncSnapshot,
-      apply: WatchProgress.syncApply,
-      changes: WatchProgress.entries,
-      timeOf: (d) => (d['u'] as num?)?.toInt(),
-      merge: WatchProgress.syncMerge,
-    ),
-    SyncSource(
-      kind: 'mylist',
-      snapshot: MyList.syncSnapshot,
-      apply: MyList.syncApply,
-      changes: MyList.items,
-      timeOf: (d) => (d['a'] as num?)?.toInt(),
-    ),
-    SyncSource(
-      kind: 'settings',
-      snapshot: AppSettings.syncSnapshot,
-      apply: AppSettings.syncApply,
-      changes: AppSettings.anySynced,
-      remoteWinsFirst: true,
-    ),
-    SyncSource(kind: 'manga_fav', snapshot: MangaFavorites.syncSnapshot, apply: MangaFavorites.syncApply, changes: MangaFavorites.items),
-    SyncSource(
-      kind: 'manga_read',
-      snapshot: MangaHistory.syncSnapshot,
-      apply: MangaHistory.syncApply,
-      changes: MangaHistory.revision,
-      timeOf: (d) => (d['t'] as num?)?.toInt(),
-    ),
-    SyncSource(
-      kind: 'manga_sites',
-      snapshot: MangaSites.syncSnapshot,
-      apply: MangaSites.syncApply,
-      changes: MangaSites.changes,
-      remoteWinsFirst: true,
-    ),
-    SyncSource(kind: 'novel_fav', snapshot: NovelFavorites.syncSnapshot, apply: NovelFavorites.syncApply, changes: NovelFavorites.items),
-    SyncSource(
-      kind: 'novel_read',
-      snapshot: NovelHistory.syncSnapshot,
-      apply: NovelHistory.syncApply,
-      changes: NovelHistory.revision,
-      timeOf: (d) => (d['t'] as num?)?.toInt(),
-    ),
-    SyncSource(
-      kind: 'novel_prefs',
-      snapshot: NovelSourcesPrefs.syncSnapshot,
-      apply: NovelSourcesPrefs.syncApply,
-      changes: NovelSourcesPrefs.changes,
-      remoteWinsFirst: true,
-    ),
-    SyncSource(kind: 'live_fav', snapshot: LiveFavorites.syncSnapshot, apply: LiveFavorites.syncApply, changes: LiveFavorites.changes),
-    SyncSource(
-      kind: 'iptv_settings',
-      snapshot: IptvSettings.syncSnapshot,
-      apply: IptvSettings.syncApply,
-      changes: IptvSettings.changeNotifier,
-      remoteWinsFirst: true,
-    ),
-    SyncSource(kind: 'iptv_portals', snapshot: IptvStore.syncSnapshot, apply: IptvStore.syncApply, changes: IptvStore.changes),
-    SyncSource(kind: 'iptv_m3u', snapshot: M3uStore.syncSnapshot, apply: M3uStore.syncApply, changes: M3uStore.changes),
-    SyncSource(kind: 'radio_fav', snapshot: RadioLibrary.syncSnapshot, apply: RadioLibrary.syncApply, changes: RadioLibrary.favorites),
-    SyncSource(kind: 'radio_custom', snapshot: RadioLibrary.syncCustomSnapshot, apply: RadioLibrary.syncCustomApply, changes: RadioLibrary.custom),
-    SyncSource(kind: 'radio_recents', snapshot: RadioLibrary.syncRecentsSnapshot, apply: RadioLibrary.syncRecentsApply, changes: RadioLibrary.recents),
-    SyncSource(kind: 'novel_merged', snapshot: MergedNovelLinks.syncSnapshot, apply: MergedNovelLinks.syncApply, changes: MergedNovelLinks.revision),
-    SyncSource(kind: 'manga_merged', snapshot: MergedMangaLinks.syncSnapshot, apply: MergedMangaLinks.syncApply, changes: MergedMangaLinks.revision),
-    SyncSource(
-      kind: 'audiobooks',
-      snapshot: AudiobookPlayer.syncSnapshot,
-      apply: AudiobookPlayer.syncApply,
-      changes: AudiobookPlayer.syncRevision,
-    ),
-    SyncSource(
-      kind: 'debrid_keys',
-      snapshot: Debrid.syncSnapshot,
-      apply: Debrid.syncApply,
-      changes: Debrid.syncRevision,
-      timeOf: (d) => (d['u'] as num?)?.toInt(),
-    ),
-    ...MusicLibrary.syncSources,
-  ];
-  await AccountSync.initialize(syncSources).then<void>((_) {}, onError: _startFailed);
-  unawaited(LanBubbleSync.initialize(syncSources));
-  // Trakt, Simkl, AniList: sign-ins on this device, and updates still waiting to go out
-  unawaited(TrackerHub.initialize());
 
   // Full-screen backdrops are ~15 MB each at 1440p. With Flutter's default 100 MB cache, flipping
   // in and out of the spotlight evicted and re-decoded them (and the posters) mid-animation,

@@ -1,1 +1,21 @@
-// Minimal stub for pruned minimal branch.
+import 'package:flutter/material.dart';
+
+class MiniChat {
+  static final now = ValueNotifier<dynamic>(null);
+  static void close() => now.value = null;
+  static void open(dynamic p) => now.value = p;
+}
+
+class MiniChatPanel extends StatelessWidget {
+  const MiniChatPanel({super.key, this.partner, this.size, this.handle});
+  final dynamic partner, size, handle;
+  @override
+  Widget build(BuildContext context) => const SizedBox.shrink();
+}
+
+class MiniChatBubble extends StatelessWidget {
+  const MiniChatBubble({super.key, this.partner});
+  final dynamic partner;
+  @override
+  Widget build(BuildContext context) => const SizedBox.shrink();
+}

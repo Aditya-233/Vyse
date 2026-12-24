@@ -1,1 +1,7 @@
-// Minimal stub for pruned minimal branch.
+import 'package:flutter/foundation.dart';
+
+class MusicDownloads {
+  static final items = ValueNotifier<List<dynamic>>(const []);
+  static void ensureWired() {}
+  static bool isDownloaded(String id) => false;
+}
