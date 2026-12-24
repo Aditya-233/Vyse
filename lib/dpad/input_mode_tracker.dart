@@ -7,6 +7,7 @@ class InputModeTracker extends StatelessWidget {
   final Widget child;
 
   static final ValueNotifier<InputMode> mode = ValueNotifier(InputMode.pointer);
+  static ValueNotifier<InputMode> get currentMode => mode;
 
   static InputMode of(BuildContext context, {bool listen = true}) => InputMode.pointer;
   static bool isKeyboardMode(BuildContext context, {bool listen = true}) => false;

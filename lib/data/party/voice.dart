@@ -1,6 +1,6 @@
 import 'package:flutter/foundation.dart';
 
-enum VoiceState { off, connecting, connected, error }
+enum VoiceState { off, on, connecting, connected, error }
 
 class Voice {
   static final state = ValueNotifier<VoiceState>(VoiceState.off);

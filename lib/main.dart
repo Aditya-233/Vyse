@@ -11,11 +11,9 @@ import 'data/live_tv/live_favorites.dart' show LiveFavorites;
 import 'services/iptv/iptv_settings.dart' show IptvSettings;
 import 'services/iptv/iptv_storage.dart' show IptvStore;
 import 'services/iptv/m3u_store.dart' show M3uStore;
-import 'data/discord/discord_presence.dart' show DiscordPresence;
 import 'data/playback/now_playing.dart';
 import 'data/usage/usage_count.dart';
 import 'data/manga/manga_library.dart' show MangaFavorites, MangaHistory;
-import 'data/manga/sites/site_list.dart' show MangaSites;
 import 'data/merge/cross_source_merge.dart' show MergedMangaLinks, MergedNovelLinks;
 import 'data/novel/local_epub.dart';
 import 'data/novel/novel_library.dart' show NovelFavorites, NovelHistory, NovelReaderSettings, NovelSourcesPrefs;
@@ -114,20 +112,15 @@ Future<void> main() async {
   } catch (e, s) {
     StartLog.failed('the start', e, s);
   }
-  NetImage.headersFor = MangaSites.headersFor;
-  NetImage.localFile = LocalEpubs.fileFor; // (pictures of an EPUB of your own)
   runApp(const VyseApp());
   // game controllers, as the remote's keys (Settings can turn them off)
-  Gamepad.instance.start();
   // (an LG TV: the remote's Back key is asked for again once the first page is up)
-  if (WebOS.isTv) WidgetsBinding.instance.addPostFrameCallback((_) => unawaited(WebosWindow.keepBackKey()));
   // (an Android TV: a renderer picked in Settings drew, so it stays picked)
   confirmRendererOnceDrawn();
   startPerfLog();
   StallLog.start(); // a computer: freezes of a second or more, to %TEMP%\vyse_stalls.log
   // (a computer: your Discord status, once the intro is over and the app is up; nothing at all on
   // a phone or a TV)
-  Timer(const Duration(seconds: 6), DiscordPresence.startForApp);
   // (a computer: the settings file didn't read at this start, and what was done about it)
   _tellOfRepair();
 }
@@ -138,12 +131,9 @@ Future<void> _prepare() async {
   // reads a setting (core/platform/computer_prefs.dart)
   ComputerPrefs.install();
   // An LG TV older than webOS 24 has no key service for sign-ins and keys: see the class.
-  if (LinuxTv.isTv) TvSecrets.install();
   // Apple TV: the plugins Flutter's tool does not register there, and the rest of what an
   // Apple TV needs first (core/platform/apple_tv.dart)
-  AppleTv.install();
   // the profile picked last time is put in place before anything reads its data
-  await Profiles.prepare();
   // Android TV and Google TV: known before anything is drawn, so the app opens in D-pad mode
   // there, with the ring on its first control (an LG, a Samsung and an Apple TV likewise)
   if (!kIsWeb && (defaultTargetPlatform == TargetPlatform.android || LinuxTv.isTv || AppleTv.isTv)) {

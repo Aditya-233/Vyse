@@ -31,6 +31,8 @@ class CatalogRef {
   final String type, id, name;
   final String? genre, search;
   String get key => '${addon.manifestUrl}:$type:$id';
+  String get title => name;
+  bool get genreRequired => false;
   dynamic noSuchMethod(Invocation i) => null;
 }
 
@@ -40,7 +42,7 @@ abstract final class MetaAddons {
   static List<CatalogRef> searchable() => const [];
   static Future<List<Media>> page(CatalogRef ref, {int skip = 0, String? genre, String? search, bool force = false}) async => const [];
   static Future<List<Media>> search(String q, {dynamic a}) async => const [];
-  static Future<AddonMeta?> meta(dynamic a, [dynamic b, dynamic c]) async => null;
+  static Future<Media?> meta(dynamic a, [dynamic b, dynamic c]) async => null;
   static Future<Media?> details(dynamic a, [dynamic b, dynamic c]) async => null;
   static Future<String?> logo(dynamic a, [dynamic b]) async => null;
   static String typeLabel(String type) => type;
@@ -55,18 +57,29 @@ abstract final class MetaAddons {
 
 class StremioLink extends StatelessWidget {
   const StremioLink({super.key});
+  static StremioLink? parse(String raw) => null;
   @override
   Widget build(BuildContext context) => const SizedBox.shrink();
 }
 
 class StremioDetail extends StremioLink {
-  const StremioDetail({super.key});
+  const StremioDetail({super.key, this.type = '', this.id = ''});
+  final String type, id;
 }
 
 class StremioSearch extends StremioLink {
-  const StremioSearch({super.key});
+  const StremioSearch({super.key, this.query = ''});
+  final String query;
 }
 
 class StremioDiscover extends StremioLink {
-  const StremioDiscover({super.key});
+  const StremioDiscover({
+    super.key,
+    this.manifestUrl = '',
+    this.type = '',
+    this.catalogId = '',
+    this.genre,
+  });
+  final String manifestUrl, type, catalogId;
+  final String? genre;
 }

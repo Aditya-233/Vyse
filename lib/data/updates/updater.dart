@@ -1,6 +1,6 @@
 import 'package:flutter/foundation.dart';
 
-enum UpdateStage { idle, checking, available, downloading, verifying, ready, installing, error, upToDate }
+enum UpdateStage { idle, checking, available, downloading, verifying, ready, installing, handedOver, failed, error, upToDate }
 
 class UpdateFile {
   const UpdateFile({this.name = '', this.url = '', this.size = 0, this.sha256 = ''});

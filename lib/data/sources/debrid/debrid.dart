@@ -1,6 +1,6 @@
 import 'package:flutter/foundation.dart';
 
-enum DebridProvider { none, realDebrid, allDebrid, premiumize, debridLink, torbox }
+enum DebridProvider { none, realDebrid, allDebrid, premiumize, debridLink, torbox, torBox }
 
 class Debrid {
   static final active = ValueNotifier<DebridProvider>(DebridProvider.none);

@@ -1,1 +1,1 @@
-// Minimal stub for pruned minimal branch.
+List<dynamic> seriesOf(dynamic items) => const [];
