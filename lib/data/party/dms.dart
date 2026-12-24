@@ -1,1 +1,10 @@
-// Minimal stub for pruned minimal branch.
+import 'dart:async';
+import 'package:flutter/foundation.dart';
+
+class Dms {
+  static final threads = ValueNotifier<List<dynamic>>(const []);
+  static final badge = ValueNotifier<int>(0);
+  static final events = StreamController<dynamic>.broadcast().stream;
+  static Future<void> start() async {}
+  static Future<void> openWith(dynamic a) async {}
+}

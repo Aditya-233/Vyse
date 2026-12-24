@@ -1,1 +1,6 @@
-// Minimal stub for pruned minimal branch.
+import 'package:flutter/foundation.dart';
+
+class Rooms {
+  static final mine = ValueNotifier<List<dynamic>>(const []);
+  static Future<void> start() async {}
+}

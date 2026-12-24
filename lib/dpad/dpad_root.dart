@@ -1,1 +1,33 @@
-// Minimal stub for pruned minimal branch.
+import 'package:flutter/widgets.dart';
+
+class Dpad {
+  static final ValueNotifier<bool> active = ValueNotifier(false);
+  static bool get enabled => false;
+  static bool isBackKey(dynamic event) => false;
+  static bool isSelectKey(dynamic event) => false;
+  static bool handleBack(BuildContext context) => false;
+  static Map<ShortcutActivator, VoidCallback> backBindings(VoidCallback onBack) => const {};
+}
+
+class DpadRoot extends StatelessWidget {
+  const DpadRoot({
+    super.key,
+    required this.child,
+    this.onBack,
+    this.debugLabel,
+  });
+  final Widget child;
+  final VoidCallback? onBack;
+  final String? debugLabel;
+  @override
+  Widget build(BuildContext context) => child;
+}
+
+class DpadBackScope extends StatelessWidget {
+  const DpadBackScope({super.key, required this.child, this.onBack, this.enabled = true});
+  final Widget child;
+  final VoidCallback? onBack;
+  final bool enabled;
+  @override
+  Widget build(BuildContext context) => child;
+}
