@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-export 'dpad_root.dart' show Dpad, afterBuild;
+export 'dpad_root.dart' show Dpad, afterBuild, DpadInsets, BackKeyCoordinator;
 export 'dpad_navigator.dart' show backBindings;
 
 typedef DpadExit = bool Function(TraversalDirection direction);

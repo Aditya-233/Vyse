@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+export 'party_widgets.dart' show openDm;
 
 class MiniChat {
   static final now = ValueNotifier<dynamic>(null);

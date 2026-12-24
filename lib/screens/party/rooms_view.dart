@@ -1,1 +1,1 @@
-// Minimal stub for pruned minimal branch.
+export 'room_page.dart' show openRoom;

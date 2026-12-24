@@ -1,4 +1,5 @@
 import 'package:flutter/foundation.dart';
+export 'party.dart' show RoomMember;
 
 class _RoomItem {
   const _RoomItem({this.id = '', this.members = const []});
