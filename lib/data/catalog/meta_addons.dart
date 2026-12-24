@@ -40,7 +40,7 @@ abstract final class MetaAddons {
   static List<CatalogRef> get catalogs => const [];
   static List<CatalogRef> get allCatalogs => const [];
   static List<CatalogRef> searchable() => const [];
-  static Future<List<Media>> page(CatalogRef ref, {int skip = 0, String? genre, String? search, bool force = false}) async => const [];
+  static Future<List<Media>> page(Addon a, AddonCatalog c, {String? genre, String? search, int skip = 0}) async => const [];
   static Future<List<Media>> search(String q, {dynamic a}) async => const [];
   static Future<Media?> meta(dynamic a, [dynamic b, dynamic c]) async => null;
   static Future<Media?> details(dynamic a, [dynamic b, dynamic c]) async => null;

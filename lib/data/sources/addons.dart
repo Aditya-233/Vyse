@@ -218,9 +218,10 @@ class Addons {
   static String normalize(String input) => input.trim();
   static Future<AddonTarget> target(Media m, {int? season, int? episode, Anime? anime}) async =>
       AddonTarget(type: m.type, id: '${m.id}', media: m, anime: anime, season: season, episode: episode, title: m.title);
-  static Future<AddonPick?> best(AddonTarget t, {dynamic onProgress, dynamic cancel, dynamic onSome}) async => null;
-  static Future<List<AddonStream>> streams(Addon a, AddonTarget t) async => const [];
-  static Future<List<dynamic>> subtitles(AddonTarget t, {String? filename, int? size, dynamic a}) async => const [];
+  static Future<List<AddonStream>> best(AddonTarget t, {Duration patience = const Duration(seconds: 8), bool Function(AddonStream)? where}) async => const [];
+  static Future<({List<AddonStream> streams, int torrents})?> streams(Addon a, AddonTarget t, {void Function(List<AddonStream> soFar)? onSome}) async =>
+      (streams: const <AddonStream>[], torrents: 0);
+  static Future<List<dynamic>> subtitles(AddonTarget t, {String? filename, int? size}) async => const [];
   static List<AddonStream> byBest(Iterable<AddonStream> s) => s.toList();
   static Addon? sourceOf(AddonStream s) => s.addon;
   static Future<dynamic> follow(dynamic a, dynamic b) async => null;
