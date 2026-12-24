@@ -1,5 +1,6 @@
 import 'package:flutter/widgets.dart';
 export 'dpad_navigator.dart' show backBindings;
+export 'key_event_utils.dart';
 
 class Dpad {
   static final ValueNotifier<bool> active = ValueNotifier(false);

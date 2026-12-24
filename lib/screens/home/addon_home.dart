@@ -1,12 +1,13 @@
 import 'package:flutter/material.dart';
+import '../../data/catalog/tmdb.dart';
 
 class AddonHome {
   static bool get enabled => false;
   static bool get hasRows => false;
   static List<dynamic> get rows => const [];
   static List<dynamic> get catalogs => const [];
-  static bool isAllowedOnHome(dynamic a) => false;
-  static Future<dynamic> hero([dynamic a]) async => null;
+  static bool isAllowedOnHome(dynamic a, [dynamic b]) => false;
+  static Future<List<Media>> hero([dynamic a]) async => const [];
   static dynamic split([dynamic a]) => null;
   static dynamic get genreSource => null;
   static Future<void> load([dynamic a]) async {}
@@ -43,15 +44,10 @@ class AddonSection extends StatelessWidget {
     this.collections,
   });
   final dynamic shelf, onTap, catalog, shape, addon, posterWidth, looks, collections;
-  static List<Widget> pieces({
-    dynamic addon,
-    dynamic posterWidth,
-    dynamic looks,
-    dynamic collections,
-    dynamic catalog,
-    dynamic onTap,
-    dynamic shape,
-  }) => const [];
+  List<Widget> pieces([
+    dynamic a,
+    dynamic b,
+  ]) => const [];
   @override Widget build(BuildContext context) => const SizedBox.shrink();
 }
 

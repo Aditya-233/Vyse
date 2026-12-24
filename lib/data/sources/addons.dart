@@ -88,7 +88,7 @@ class AddonTarget {
   bool matchesStream(dynamic s) => true;
   static bool typeMatches(String mediaType, {bool anime = false, List<String> streamTypes = const []}) => true;
   bool typeOk(dynamic a) => true;
-  static Addon? inlineFrom(dynamic a) => null;
+  Addon? get inlineFrom => null;
   bool get inline => false;
   dynamic noSuchMethod(Invocation i) => null;
 }
