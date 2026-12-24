@@ -1,1 +1,5 @@
-// Minimal stub for pruned minimal branch.
+import 'package:flutter/material.dart';
+class MangaPage extends StatelessWidget {
+  const MangaPage({super.key});
+  @override Widget build(BuildContext context) => const SizedBox.shrink();
+}

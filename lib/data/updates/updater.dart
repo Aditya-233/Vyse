@@ -25,10 +25,14 @@ class Updater extends ChangeNotifier {
 
   UpdateStage stage = UpdateStage.idle;
   UpdateInfo? available;
+  UpdateInfo? newer;
   double progress = 0;
   String? error;
+  bool shownThisRun = false;
   bool get hasUpdate => false;
   bool get isBusy => false;
+  bool get busy => false;
+  bool shouldOffer() => false;
 
   Future<void> check({bool manual = false, bool force = false}) async {}
   Future<void> download() async {}

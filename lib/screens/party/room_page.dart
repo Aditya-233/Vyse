@@ -1,1 +1,32 @@
-// Minimal stub for pruned minimal branch.
+import 'package:flutter/foundation.dart';
+
+class DmMessage {
+  const DmMessage({this.id = '', this.text = ''});
+  final String id, text;
+  dynamic noSuchMethod(Invocation i) => null;
+}
+
+class ReplyNotice {
+  const ReplyNotice({this.id = '', this.text = ''});
+  final String id, text;
+  dynamic noSuchMethod(Invocation i) => null;
+}
+
+class WatchState {
+  const WatchState();
+  dynamic noSuchMethod(Invocation i) => null;
+}
+
+class Span {
+  const Span([this.start = Duration.zero, this.end = Duration.zero, this.text = '']);
+  final Duration start, end;
+  final String text;
+}
+
+class WhisperEngine {
+  Future<List<Span>> transcribe(dynamic a) async => const [];
+  void dispose() {}
+}
+
+List<Span> spokenLines(dynamic a, [dynamic b]) => const [];
+void openRoom(dynamic context, dynamic room) {}

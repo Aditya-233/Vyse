@@ -20,6 +20,7 @@ class AddonCatalog {
 
 class Addon {
   const Addon({
+    this.id = '',
     this.manifestUrl = '',
     this.name = '',
     this.enabled = false,
@@ -33,7 +34,7 @@ class Addon {
     this.isPlugin = false,
     this.pluginRepo = '',
   });
-  final String manifestUrl, name, pluginRepo;
+  final String id, manifestUrl, name, pluginRepo;
   final bool enabled, builtIn, metadata, subtitles, streams, isPlugin;
   final List<AddonCatalog> catalogs;
   final List<String> idPrefixes, types;
@@ -98,10 +99,16 @@ class AddonStream {
     this.filename,
     this.sources = const [],
     this.trackers = const [],
+    this.plugin,
+    this.release,
+    this.qualityRank = 0,
+    this.bingeGroup,
+    this.downloadUrl,
   });
   final Addon addon;
-  final String? url, infoHash, externalUrl, filename;
+  final String? url, infoHash, externalUrl, filename, plugin, release, bingeGroup, downloadUrl;
   final int? fileIdx, size;
+  final int qualityRank;
   final String name, title, description, quality, sourceName;
   final Map<String, String> headers;
   final List<dynamic> subtitles;
@@ -141,12 +148,14 @@ class AddonPick {
     this.target,
     this.url,
     this.headers = const {},
+    this.rest = const [],
   });
   final Addon addon;
   final AddonStream stream;
   final AddonTarget? target;
   final String? url;
   final Map<String, String> headers;
+  final List<AddonPick> rest;
   dynamic noSuchMethod(Invocation i) => null;
 }
 

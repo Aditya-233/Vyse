@@ -1,6 +1,11 @@
 import 'dart:async';
 import 'package:flutter/foundation.dart';
 
+class WatchState {
+  const WatchState();
+  dynamic noSuchMethod(Invocation i) => null;
+}
+
 class WatchParty {
   static final state = ValueNotifier<dynamic>(null);
   static final sourcePick = ValueNotifier<dynamic>(null);
@@ -14,7 +19,7 @@ class WatchParty {
   static dynamic get hostState => null;
   static dynamic get me => null;
   static Future<void> start() async {}
-  static void playerOpen(bool open) {}
+  static bool playerOpen = false;
   static void wait([dynamic a]) {}
   static void skipWaiting([dynamic a]) {}
   static Map<String, dynamic>? sourceJson([dynamic a]) => null;

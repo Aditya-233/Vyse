@@ -1,1 +1,5 @@
-// Minimal stub for pruned minimal branch.
+import 'package:flutter/foundation.dart';
+class PartyMusic {
+  static final active = ValueNotifier<bool>(false);
+  static Future<void> start() async {}
+}

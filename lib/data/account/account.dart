@@ -3,8 +3,8 @@ import 'package:flutter/foundation.dart';
 const accountServer = '';
 
 class AccountUser {
-  const AccountUser({this.id = '', this.email = '', this.name = '', this.username = ''});
-  final String id, email, name, username;
+  const AccountUser({this.id = '', this.email = '', this.name = '', this.username = '', this.statusMode = ''});
+  final String id, email, name, username, statusMode;
 }
 
 class Account {

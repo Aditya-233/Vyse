@@ -1,6 +1,12 @@
 import 'dart:async';
 import 'package:flutter/foundation.dart';
 
+class DmMessage {
+  const DmMessage({this.id = '', this.text = ''});
+  final String id, text;
+  dynamic noSuchMethod(Invocation i) => null;
+}
+
 class Dms {
   static final threads = ValueNotifier<List<dynamic>>(const []);
   static final badge = ValueNotifier<int>(0);
