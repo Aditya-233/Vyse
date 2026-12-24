@@ -10,10 +10,10 @@ class DpadPicture {
   final String debugLabel;
   final dynamic ownsKey, onChanged, onKeyOnControls;
   final FocusNode node = FocusNode();
-  bool get dpad => false;
+  static bool get dpad => false;
   void toPicture() {}
-  void toControls({bool shown = false}) {}
-  bool backToPicture({bool shown = false}) => false;
+  void toControls({dynamic shown = false}) {}
+  bool backToPicture({dynamic shown = false}) => false;
   void attach([dynamic a]) {}
   void dispose() => node.dispose();
   bool menuIs(dynamic a) => false;

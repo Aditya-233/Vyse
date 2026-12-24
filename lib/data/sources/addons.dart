@@ -231,7 +231,7 @@ class Addons {
   static Future<List<dynamic>> subtitles(AddonTarget t, {String? filename, int? size}) async => const [];
   static AddonPick? byBest(Iterable<AddonStream> s, [dynamic a]) => s.isEmpty ? null : AddonPick(s.first);
   static Addon? sourceOf(AddonStream s) => s.addon;
-  static Future<dynamic> follow(dynamic a, dynamic b) async => null;
-  static Future<dynamic> pluginAgain(dynamic a, dynamic b) async => null;
+  static Future<dynamic> follow(dynamic a, dynamic b, [dynamic c]) async => null;
+  static Future<dynamic> pluginAgain(dynamic a, [dynamic b]) async => null;
   dynamic noSuchMethod(Invocation i) => null;
 }

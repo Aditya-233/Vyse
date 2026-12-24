@@ -29,4 +29,4 @@ class WhisperEngine {
 }
 
 List<Span> spokenLines(dynamic a, [dynamic b]) => const [];
-void openRoom(dynamic context, [dynamic room, bool theater = false]) {}
+Future<void> openRoom(dynamic context, dynamic room, {bool theater = false}) async {}

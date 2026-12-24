@@ -10,7 +10,7 @@ class Dpad {
   static bool handleBack(BuildContext context) => false;
   static Map<ShortcutActivator, VoidCallback> backBindings(VoidCallback onBack) => const {};
   static List<FocusNode> stopsUnder(dynamic a) => const [];
-  static bool enter(dynamic a, [dynamic b, dynamic c]) => false;
+  static bool enter(dynamic a, {dynamic b, dynamic prefer}) => false;
   static bool stepOut(dynamic a, [dynamic b]) => false;
   static bool giveFocus(dynamic a, [dynamic b, dynamic where]) => false;
   static FocusNode? firstStop(dynamic a) => null;

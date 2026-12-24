@@ -4,8 +4,8 @@ class Torrents {
   static bool get supported => false;
   static final stats = ValueNotifier<dynamic>(null);
   static Future<void> initialize() async {}
-  static Future<dynamic> open(dynamic a, {dynamic b, dynamic c, dynamic d, dynamic e, bool ask = false, dynamic trackers, dynamic title}) async => null;
-  static Future<dynamic> prepare(dynamic a, {dynamic b, dynamic c, dynamic d, dynamic trackers, dynamic title}) async => null;
+  static Future<dynamic> open(dynamic a, {dynamic b, dynamic c, dynamic d, dynamic e, bool ask = false, dynamic trackers, dynamic title, int? fileIdx, String? filename, int? season, int? episode, String? episodeTitle}) async => null;
+  static Future<dynamic> prepare(dynamic a, {dynamic b, dynamic c, dynamic d, dynamic trackers, dynamic title, int? fileIdx, String? filename, int? season, int? episode, String? episodeTitle}) async => null;
   static Future<void> warmUp([dynamic a]) async {}
   static Future<void> release([dynamic a]) async {}
   static void forgetPrepared([dynamic a]) {}

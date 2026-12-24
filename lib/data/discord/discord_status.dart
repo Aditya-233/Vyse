@@ -1,7 +1,7 @@
 import 'package:flutter/foundation.dart';
 
 class _DiscordVideo {
-  void hide() {}
+  void hide([dynamic a]) {}
 }
 
 class NowWatching {
