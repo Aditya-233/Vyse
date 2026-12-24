@@ -47,7 +47,7 @@ abstract final class BrandColors {
   static const Color bg = Color(0xFF07070F);
 }
 
-ColorScheme tvColorScheme([dynamic seed, dynamic brightness]) =>
+ColorScheme tvColorScheme({Color? seed, Brightness? brightness}) =>
     const ColorScheme.dark();
 
 TvTheme tvThemeFor([dynamic a, dynamic b]) => const TvTheme(
