@@ -1,1 +1,3 @@
-// Minimal stub for pruned minimal branch.
+class LogRedactionManager {
+  static String redact(String s) => s;
+}

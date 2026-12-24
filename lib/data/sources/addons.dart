@@ -11,8 +11,15 @@ class AddonCatalog {
     this.name = '',
     this.genres = const [],
     this.extra = const [],
+    this.genreRequired = false,
+    this.board = '',
+    this.browsable = false,
+    this.search = false,
+    this.skip = false,
+    this.isAdult = false,
   });
-  final String type, id, name;
+  final String type, id, name, board;
+  final bool genreRequired, browsable, search, skip, isAdult;
   final List<String> genres;
   final List<dynamic> extra;
   dynamic noSuchMethod(Invocation i) => null;
@@ -33,11 +40,18 @@ class Addon {
     this.types = const [],
     this.isPlugin = false,
     this.pluginRepo = '',
+    this.plugins = const [],
+    this.streamTypes = const [],
+    this.logo,
+    this.isAdult = false,
   });
   final String id, manifestUrl, name, pluginRepo;
-  final bool enabled, builtIn, metadata, subtitles, streams, isPlugin;
+  final String? logo;
+  final bool enabled, builtIn, metadata, subtitles, streams, isPlugin, isAdult;
   final List<AddonCatalog> catalogs;
-  final List<String> idPrefixes, types;
+  final List<String> idPrefixes, types, streamTypes;
+  final List<dynamic> plugins;
+  bool catalogOn(dynamic c) => false;
 
   static const knaben = Addon(manifestUrl: 'builtin://knaben', name: 'Knaben', builtIn: true);
   static const tmdb = Addon(manifestUrl: 'builtin://tmdb', name: 'TMDB', builtIn: true, enabled: true, metadata: true);
@@ -71,6 +85,11 @@ class AddonTarget {
   final Anime? anime;
   final int? season, episode, year;
   final String? imdbId;
+  bool matchesStream(dynamic s) => true;
+  static bool typeMatches(String mediaType, {bool anime = false, List<String> streamTypes = const []}) => true;
+  bool typeOk(dynamic a) => true;
+  static AddonTarget? inlineFrom(dynamic a) => null;
+  bool get inline => false;
   dynamic noSuchMethod(Invocation i) => null;
 }
 
@@ -104,20 +123,32 @@ class AddonStream {
     this.qualityRank = 0,
     this.bingeGroup,
     this.downloadUrl,
+    this.source = '',
+    this.notice,
+    this.external = false,
+    this.badges = const [],
+    this.isCam = false,
+    this.languages = const [],
+    this.seeders = 0,
+    this.sizeBytes = 0,
+    this.audio = '',
+    this.channels = '',
+    this.findHere = false,
   });
   final Addon addon;
-  final String? url, infoHash, externalUrl, filename, plugin, release, bingeGroup, downloadUrl;
+  final String? url, infoHash, externalUrl, filename, plugin, release, bingeGroup, downloadUrl, notice;
   final int? fileIdx, size;
-  final int qualityRank;
-  final String name, title, description, quality, sourceName;
+  final int qualityRank, seeders, sizeBytes;
+  final String name, title, description, quality, sourceName, source, audio, channels;
   final Map<String, String> headers;
-  final List<dynamic> subtitles;
-  final List<String> sources, trackers;
-  final bool isDirect, isTorrent, isUsenet, playable;
+  final List<dynamic> subtitles, badges;
+  final List<String> sources, trackers, languages;
+  final bool isDirect, isTorrent, isUsenet, playable, external, isCam, findHere;
   final dynamic torrent, usenet;
   final Map<String, dynamic> behaviorHints;
   bool get isPlayable => playable || (url != null && url!.isNotEmpty);
   String get text => title.isNotEmpty ? title : name;
+  bool sameAs(AddonStream other) => url == other.url && infoHash == other.infoHash;
   dynamic noSuchMethod(Invocation i) => null;
 }
 

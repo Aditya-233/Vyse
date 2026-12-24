@@ -10,6 +10,7 @@ class Usenet {
 class UsenetFallback {
   static bool get enabled => false;
   static final enabledNotifier = ValueNotifier<bool>(false);
+  static bool allow([dynamic a]) => false;
 }
 
 class UsenetStartupTrace {
@@ -17,4 +18,17 @@ class UsenetStartupTrace {
   final String label;
   void mark(String step) {}
   void done() {}
+}
+
+class UsenetReleases {
+  static dynamic badgeOf(dynamic a) => UsenetBadgeKind.none;
+  static dynamic noSuchMethodStatic() => null;
+}
+
+class UsenetSearch {
+  static Future<List<dynamic>> search(dynamic a, [dynamic b]) async => const [];
+}
+
+class UsenetDiagnostics {
+  static void record([dynamic a, dynamic b]) {}
 }

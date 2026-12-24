@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+export 'dpad_root.dart' show Dpad;
 
 typedef DpadExit = bool Function(TraversalDirection direction);
 

@@ -8,8 +8,9 @@ class UsenetEngineError implements Exception {
 }
 
 class UsenetSession {
-  const UsenetSession({this.url = ''});
-  final String url;
+  const UsenetSession({this.id = '', this.url = '', this.subtitles = const [], this.filename = ''});
+  final String id, url, filename;
+  final List<dynamic> subtitles;
   Future<void> close() async {}
   dynamic noSuchMethod(Invocation i) => null;
 }
@@ -18,5 +19,10 @@ class UsenetEngine {
   static final UsenetEngine instance = UsenetEngine();
   static bool get supported => false;
   static Future<void> initialize() async {}
+  bool get owned => false;
+  bool isEngineUrl(String? u) => false;
+  Future<void> release([dynamic a]) async {}
+  Future<void> prewarm([dynamic a]) async {}
+  Map<String, dynamic> diagnostics() => const {};
   dynamic noSuchMethod(Invocation i) => null;
 }

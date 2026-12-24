@@ -1,1 +1,6 @@
-// Minimal stub for pruned minimal branch.
+class SoundListener {
+  const SoundListener();
+  Future<dynamic> listenAt(dynamic a, [dynamic b, dynamic c]) async => null;
+  void dispose() {}
+}
+Future<dynamic> listenAt(dynamic a, [dynamic b, dynamic c]) async => null;
