@@ -12,4 +12,4 @@ class LanBubbleSync {
   dynamic noSuchMethod(Invocation i) => null;
 }
 
-Future<void> showBubbleOfferDialogIfPending(dynamic context) async {}
+Future<void> showBubbleOfferDialogIfPending(dynamic context, [dynamic a]) async {}

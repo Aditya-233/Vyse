@@ -6,7 +6,7 @@ class Voice {
   static final state = ValueNotifier<VoiceState>(VoiceState.off);
   static final micOn = ValueNotifier<bool>(false);
   static final talking = ValueNotifier<Set<String>>(const {});
-  static final speaking = ValueNotifier<Set<String>>(const {});
+  static final speaking = ValueNotifier<Map<String, dynamic>>(const {});
   static final noMic = ValueNotifier<bool>(false);
   static final deafened = ValueNotifier<bool>(false);
   static final pushToTalk = ValueNotifier<bool>(false);

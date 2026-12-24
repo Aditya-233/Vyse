@@ -1,6 +1,12 @@
 import 'package:flutter/foundation.dart';
 
-enum UsenetBadgeKind { none, available, unavailable, checking }
+enum UsenetBadgeKind { none, available, unavailable, checking, pending, unknown, failed, ok, cached, expired }
+
+class UsenetBadge {
+  const UsenetBadge({this.kind = UsenetBadgeKind.none, this.label = ''});
+  final UsenetBadgeKind kind;
+  final String label;
+}
 
 class Usenet {
   static Future<void> initialize() async {}

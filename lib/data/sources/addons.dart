@@ -134,12 +134,14 @@ class AddonStream {
     this.audio = '',
     this.channels = '',
     this.findHere = false,
+    this.bucket = '',
+    this.nzbUrl,
   });
   final Addon addon;
-  final String? url, infoHash, externalUrl, filename, plugin, release, bingeGroup, downloadUrl, notice;
+  final String? url, infoHash, externalUrl, filename, plugin, release, bingeGroup, downloadUrl, notice, nzbUrl;
   final int? fileIdx, size;
   final int qualityRank, seeders, sizeBytes;
-  final String name, title, description, quality, sourceName, source, audio, channels;
+  final String name, title, description, quality, sourceName, source, audio, channels, bucket;
   final Map<String, String> headers;
   final List<dynamic> subtitles, badges;
   final List<String> sources, trackers, languages;
@@ -166,8 +168,9 @@ class AutoplayOrder {
 }
 
 class SourceSearchFailed implements Exception {
-  const SourceSearchFailed([this.message = '']);
+  const SourceSearchFailed([this.message = '', this.notes = const []]);
   final String message;
+  final List<String> notes;
   @override
   String toString() => message;
 }

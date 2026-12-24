@@ -1,1 +1,1 @@
-export 'usenet.dart' show UsenetBadgeKind;
+export 'usenet.dart' show UsenetBadgeKind, UsenetBadge, UsenetReleases;

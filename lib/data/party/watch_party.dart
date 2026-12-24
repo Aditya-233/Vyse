@@ -11,7 +11,7 @@ class WatchParty {
   static final state = ValueNotifier<dynamic>(null);
   static final sourcePick = ValueNotifier<dynamic>(null);
   static final p2pReplies = ValueNotifier<Map<String, dynamic>>(const {});
-  static final p2pAsks = ValueNotifier<List<dynamic>>(const []);
+  static final p2pAsks = StreamController<dynamic>.broadcast().stream;
   static final commands = StreamController<dynamic>.broadcast().stream;
   static bool get canCommand => false;
   static bool get canControl => false;

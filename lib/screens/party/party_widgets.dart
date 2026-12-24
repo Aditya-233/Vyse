@@ -5,8 +5,8 @@ export '../../data/party/party.dart' show PartyMutes, Lounge, RoomMember;
 export 'room_page.dart' show DmMessage, ReplyNotice, WatchState, openRoom;
 
 class PartyAvatar extends StatelessWidget {
-  const PartyAvatar({super.key, this.user, this.name, this.size = 28});
-  final dynamic user, name;
+  const PartyAvatar({super.key, this.user, this.name, this.url, this.size = 28});
+  final dynamic user, name, url;
   final double size;
   @override Widget build(BuildContext context) => const SizedBox.shrink();
 }
