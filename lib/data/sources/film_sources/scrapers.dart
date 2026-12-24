@@ -99,9 +99,6 @@ const portedSources = [
   FilmSource(id: 'vegamovies', name: 'Vegamovies', note: 'Films and shows, as video files up to 4K', scraper: vegamovies),
   FilmSource(id: 'subsl', name: 'SubSL', note: 'Films and shows, as video files', scraper: subSL),
   FilmSource(id: 'tattooin', name: 'Tattooin', note: 'Films and shows, Russian audio, as video files', scraper: tattooin),
-  // (not from the SDK: it plays from your own FebBox account, and is only asked once its token
-  // is on this device; Settings then switches it on and puts it first)
-  FilmSource(id: 'febbox', name: 'FebBox', note: 'Films and shows from your own FebBox account, up to 4K', scraper: febbox, ready: febboxReady), // febbox.js
 ];
 
 /// vidlink.js — token from enc-dec.app, streams from vidlink.pro

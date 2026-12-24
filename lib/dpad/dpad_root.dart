@@ -9,6 +9,7 @@ class Dpad {
   static Map<ShortcutActivator, VoidCallback> backBindings(VoidCallback onBack) => const {};
   static List<FocusNode> stopsUnder(dynamic a) => const [];
   static bool enter(dynamic a, [dynamic b]) => false;
+  static bool stepOut(dynamic a, [dynamic b]) => false;
 }
 
 class DpadRoot extends StatelessWidget {
