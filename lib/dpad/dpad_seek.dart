@@ -1,7 +1,14 @@
-import 'package:flutter/widgets.dart';
-class DpadSeekKeys extends StatelessWidget {
-  const DpadSeekKeys({super.key, required this.child, this.onSeek, this.onStep});
-  final Widget child;
-  final dynamic onSeek, onStep;
-  @override Widget build(BuildContext context) => child;
+class DpadSeekKeys {
+  DpadSeekKeys({
+    this.position,
+    this.duration,
+    this.stepSeconds = 10,
+    this.onChanged,
+  });
+  final dynamic position, duration, onChanged;
+  final int stepSeconds;
+  Duration? target;
+  void reset() => target = null;
+  void dispose() {}
+  bool handle(dynamic node, dynamic event) => false;
 }

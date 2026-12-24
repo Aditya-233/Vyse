@@ -22,7 +22,7 @@ class UsenetFallback {
   String? get failureMessage => null;
   bool get failed => false;
   dynamic next([dynamic a]) => null;
-  dynamic hand([dynamic a]) => null;
+  static dynamic hand([dynamic a, dynamic b]) => null;
 }
 
 class UsenetStartupTrace {
@@ -39,7 +39,9 @@ class UsenetReleases {
 }
 
 class UsenetSearch {
+  static final UsenetSearch instance = UsenetSearch();
   static Future<List<dynamic>> search(dynamic a, [dynamic b]) async => const [];
+  List<UsenetBadge> badgesOf(dynamic a) => const [];
 }
 
 class UsenetDiagnostics {

@@ -7,7 +7,7 @@ class Debrid {
   static DebridProvider get provider => DebridProvider.none;
   static String get name => '';
   static Future<void> initialize() async {}
-  static Future<dynamic> resolve(dynamic a, {dynamic b, dynamic where, dynamic season, dynamic episode, dynamic episodeTitle}) async => null;
+  static Future<bool> resolve(dynamic a, {dynamic b, dynamic where, dynamic season, dynamic episode, dynamic episodeTitle}) async => false;
   static Future<dynamic> resolveMagnet(String magnet, {int? fileIdx, String? title, int? season, int? episode, dynamic episodeTitle}) async => null;
   static Map<String, dynamic> syncSnapshot() => const {};
   static Future<void> syncApply(dynamic data, [dynamic rev]) async {}

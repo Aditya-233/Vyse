@@ -2,8 +2,19 @@ import 'dart:async';
 import 'package:flutter/foundation.dart';
 
 class WatchState {
-  const WatchState({this.isMusic = false});
-  final bool isMusic;
+  const WatchState({
+    this.isMusic = false,
+    this.media,
+    this.season,
+    this.episode,
+    this.episodeName,
+    this.position,
+    this.playing = false,
+    this.by,
+    this.source,
+  });
+  final bool isMusic, playing;
+  final dynamic media, season, episode, episodeName, position, by, source;
   dynamic noSuchMethod(Invocation i) => null;
 }
 

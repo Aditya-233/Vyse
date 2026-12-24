@@ -184,20 +184,19 @@ class SourceSearchFailed implements Exception {
 }
 
 class AddonPick {
-  const AddonPick({
-    this.addon = const Addon(),
-    this.stream = const AddonStream(),
-    this.target,
-    this.url,
-    this.headers = const {},
+  const AddonPick(
+    this.stream, [
     this.rest = const [],
-  });
+  ])  : addon = const Addon(),
+        target = null,
+        url = null,
+        headers = const {};
   final Addon addon;
   final AddonStream stream;
   final AddonTarget? target;
   final String? url;
   final Map<String, String> headers;
-  final List<AddonPick> rest;
+  final List<AddonStream> rest;
   dynamic noSuchMethod(Invocation i) => null;
 }
 
@@ -230,7 +229,7 @@ class Addons {
   static Future<({List<AddonStream> streams, int torrents})?> streams(Addon a, AddonTarget t, {void Function(List<AddonStream> soFar)? onSome}) async =>
       (streams: const <AddonStream>[], torrents: 0);
   static Future<List<dynamic>> subtitles(AddonTarget t, {String? filename, int? size}) async => const [];
-  static List<AddonStream> byBest(Iterable<AddonStream> s) => s.toList();
+  static AddonStream? byBest(Iterable<AddonStream> s, [dynamic a]) => s.isEmpty ? null : s.first;
   static Addon? sourceOf(AddonStream s) => s.addon;
   static Future<dynamic> follow(dynamic a, dynamic b) async => null;
   static Future<dynamic> pluginAgain(dynamic a, dynamic b) async => null;

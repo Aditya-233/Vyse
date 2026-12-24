@@ -7,11 +7,11 @@ class Torrents {
   static Future<dynamic> open(dynamic a, {dynamic b, dynamic c, dynamic d, dynamic e, bool ask = false, dynamic trackers, dynamic title}) async => null;
   static Future<dynamic> prepare(dynamic a, {dynamic b, dynamic c, dynamic d, dynamic trackers, dynamic title}) async => null;
   static Future<void> warmUp([dynamic a]) async {}
-  static Future<bool> release([dynamic a]) async => false;
+  static Future<void> release([dynamic a]) async {}
   static void forgetPrepared([dynamic a]) {}
   static Future<dynamic> fileOf(dynamic a) async => null;
   static Future<List<dynamic>> subtitleFiles(dynamic a) async => const [];
-  static String? magnet(dynamic a) => null;
+  static String? magnet(dynamic a, [dynamic b, dynamic trackers, dynamic title]) => null;
   static bool downloadDone([dynamic a]) => false;
   static Future<bool> holdForDownload([dynamic a]) async => false;
 }
