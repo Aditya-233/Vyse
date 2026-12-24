@@ -13,11 +13,13 @@ class PartyAvatar extends StatelessWidget {
 
 class RadioMiniBar extends StatelessWidget {
   const RadioMiniBar({super.key});
+  static final pagesOpen = ValueNotifier<int>(0);
   @override Widget build(BuildContext context) => const SizedBox.shrink();
 }
 
 class ActiveMiniPlayer extends StatelessWidget {
-  const ActiveMiniPlayer({super.key});
+  const ActiveMiniPlayer({super.key, this.radioOnScreen = false});
+  final bool radioOnScreen;
   @override Widget build(BuildContext context) => const SizedBox.shrink();
 }
 

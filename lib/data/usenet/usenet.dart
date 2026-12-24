@@ -41,7 +41,8 @@ class UsenetReleases {
 class UsenetSearch {
   static final UsenetSearch instance = UsenetSearch();
   static Future<List<dynamic>> search(dynamic a, [dynamic b]) async => const [];
-  List<UsenetBadge> badgesOf(dynamic a) => const [];
+  static List<dynamic> arrange(dynamic a, [dynamic b]) => const [];
+  static List<UsenetBadge> badgesOf(dynamic a) => const [];
 }
 
 class UsenetDiagnostics {

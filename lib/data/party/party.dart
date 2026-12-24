@@ -10,6 +10,7 @@ class PartyPresence {
 class PartyMutes {
   static final muted = ValueNotifier<Set<String>>(const {});
   static bool isMuted(String id) => false;
+  static bool has(String id) => false;
 }
 
 class Lounge {
