@@ -15,7 +15,8 @@ class AddonVideo {
     this.episode = 0,
   });
   final String id, title, name, overview;
-  final String? thumbnail, released;
+  final String? thumbnail;
+  final DateTime? released;
   final int? runtime;
   final int season, episode;
   dynamic noSuchMethod(Invocation i) => null;

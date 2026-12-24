@@ -1,8 +1,8 @@
 import 'auto_sync.dart' show SyncMap;
 
 class SyncMemoryEntry {
-  const SyncMemoryEntry({this.map, this.by = ''});
-  final SyncMap? map;
+  const SyncMemoryEntry({this.map = const SyncMap(), this.by = ''});
+  final SyncMap map;
   final String by;
 }
 

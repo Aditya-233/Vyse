@@ -1574,7 +1574,7 @@ class _SourceRow extends StatelessWidget {
       UsenetBadgeKind.played => 0xFF0AA2C0,
       UsenetBadgeKind.pack => 0xFF6F42C1,
       UsenetBadgeKind.other => 0xFF0B5ED7,
-      UsenetBadgeKind.none => 0xFF6C757D,
+      _ => 0xFF6C757D,
     },
     text: 0xFFFFFFFF,
   );

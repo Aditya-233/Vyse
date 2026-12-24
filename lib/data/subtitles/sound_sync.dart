@@ -4,7 +4,7 @@ class Heard {
   const Heard(this.at, this.speech, {this.words});
   final double at;
   final List<dynamic> speech;
-  final dynamic words;
+  final HeardWords? words;
   dynamic noSuchMethod(Invocation i) => null;
 }
 

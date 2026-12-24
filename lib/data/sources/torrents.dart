@@ -17,5 +17,5 @@ class Torrents {
   static Future<List<dynamic>> subtitleFiles(dynamic a) async => const [];
   static String magnet(dynamic a, {dynamic trackers, dynamic title}) => '';
   static Future<void> downloadDone([dynamic a]) async {}
-  static Future<String> holdForDownload(dynamic a, [dynamic b], {dynamic trackers, dynamic title}) async => '';
+  static Future<String> holdForDownload(dynamic a, dynamic b, {dynamic trackers, dynamic title}) async => '';
 }
