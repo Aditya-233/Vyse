@@ -5,7 +5,9 @@ class LanBubbleSync {
   static final active = ValueNotifier<bool>(false);
   static Future<void> initialize([dynamic a]) async {}
   dynamic pendingOffer;
+  final pendingPairOffer = ValueNotifier<dynamic>(null);
   bool get enabled => false;
   void dismissOffer() {}
+  bool handleDeepLinkUri(Uri uri) => false;
   dynamic noSuchMethod(Invocation i) => null;
 }

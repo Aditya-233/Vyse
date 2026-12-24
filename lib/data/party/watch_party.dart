@@ -2,7 +2,8 @@ import 'dart:async';
 import 'package:flutter/foundation.dart';
 
 class WatchState {
-  const WatchState();
+  const WatchState({this.isMusic = false});
+  final bool isMusic;
   dynamic noSuchMethod(Invocation i) => null;
 }
 
