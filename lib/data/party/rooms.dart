@@ -8,6 +8,6 @@ class _RoomItem {
 }
 
 class Rooms {
-  static final mine = ValueNotifier<List<_RoomItem>>(const []);
+  static final mine = ValueNotifier<_RoomItem?>(null);
   static Future<void> start() async {}
 }

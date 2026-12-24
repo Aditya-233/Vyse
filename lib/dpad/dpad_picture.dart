@@ -1,17 +1,22 @@
-import 'package:flutter/material.dart';
+import 'package:flutter/widgets.dart';
 
-class DpadPicture extends StatelessWidget {
-  const DpadPicture({super.key, required this.child});
-  final Widget child;
-  static final dpad = ValueNotifier<bool>(false);
-  static FocusNode? node;
-  static void toPicture() {}
-  static void toControls() {}
-  static void backToPicture() {}
-  static void attach(dynamic a) {}
-  static void dispose() {}
-  static bool menuIs(dynamic a) => false;
-  static void toWindowBar() {}
-  static FocusNode? windowBar;
-  @override Widget build(BuildContext context) => child;
+class DpadPicture {
+  DpadPicture({
+    this.debugLabel = '',
+    this.ownsKey,
+    this.onChanged,
+    this.onKeyOnControls,
+  });
+  final String debugLabel;
+  final dynamic ownsKey, onChanged, onKeyOnControls;
+  final FocusNode node = FocusNode();
+  bool get dpad => false;
+  void toPicture() {}
+  void toControls({bool shown = false}) {}
+  bool backToPicture({bool shown = false}) => false;
+  void attach([dynamic a]) {}
+  void dispose() => node.dispose();
+  bool menuIs(dynamic a) => false;
+  void toWindowBar() {}
+  FocusNode? get windowBar => null;
 }

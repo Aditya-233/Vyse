@@ -3,6 +3,7 @@ import 'package:flutter/foundation.dart';
 class PartyPresence {
   static Future<void> start() async {}
   static void watching([dynamic a, dynamic b, dynamic c]) {}
+  static void stopped([dynamic a]) {}
   static void clear() {}
 }
 

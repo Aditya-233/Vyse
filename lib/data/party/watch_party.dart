@@ -20,7 +20,7 @@ class WatchParty {
   static dynamic get hostState => null;
   static dynamic get me => null;
   static Future<void> start() async {}
-  static bool playerOpen = false;
+  static int playerOpen = 0;
   static void wait([dynamic a]) {}
   static void skipWaiting([dynamic a]) {}
   static Map<String, dynamic>? sourceJson([dynamic a]) => null;

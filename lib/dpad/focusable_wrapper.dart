@@ -6,10 +6,20 @@ class FocusableWrapper extends StatelessWidget {
     required this.child,
     this.focusNode,
     this.autofocus = false,
+    this.autofocusFallback = false,
+    this.railEntry = false,
     this.onSelect,
     this.onFocusChange,
     this.onLongPress,
+    this.enableLongPress = false,
     this.borderRadius,
+    this.matchChildShape = false,
+    this.disableScale = false,
+    this.focusScale = 1.0,
+    this.focusInset = EdgeInsets.zero,
+    this.useFocusGlow = false,
+    this.focusColor,
+    this.focusBorderWidth = 2.0,
     this.scale = 1.0,
     this.enableFocusScale = false,
     this.showFocusHighlight = false,
@@ -17,10 +27,13 @@ class FocusableWrapper extends StatelessWidget {
   });
   final Widget child;
   final FocusNode? focusNode;
-  final bool autofocus, enableFocusScale, showFocusHighlight, canRequestFocus;
+  final bool autofocus, autofocusFallback, railEntry, enableLongPress;
+  final bool matchChildShape, disableScale, useFocusGlow, enableFocusScale, showFocusHighlight, canRequestFocus;
   final VoidCallback? onSelect, onLongPress;
   final ValueChanged<bool>? onFocusChange;
   final BorderRadius? borderRadius;
-  final double scale;
+  final EdgeInsetsGeometry focusInset;
+  final Color? focusColor;
+  final double focusScale, focusBorderWidth, scale;
   @override Widget build(BuildContext context) => child;
 }

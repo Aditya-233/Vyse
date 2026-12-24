@@ -12,6 +12,7 @@ class Span {
 
 class WhisperEngine {
   Future<List<Span>> transcribe(dynamic a) async => const [];
+  void close() {}
   void dispose() {}
 }
 
